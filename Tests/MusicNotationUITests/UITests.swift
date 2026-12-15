@@ -132,3 +132,18 @@ CDEF GABc|cBAG FEDC|CEGc cGEC|C8|]
     #expect(!player.isPlaying)
   }
 }
+
+@Suite struct HighlightingTests {
+  /// The player's sounding notes light only the view that draws the tune it plays, drawn the same way.
+  @MainActor @Test func lightsOnlyTheScoreBeingPlayed() async throws {
+    let player = ScorePlayer()
+    try await player.load(abc: twoSystems)
+    let note = try #require(try await ScoreLayout.make(abc: twoSystems).rendering.notes.first)
+    let mine = LayoutCache.Key(abc: twoSystems, options: EngineOptions())
+    #expect(ScoreView.lit([note], playing: player.loaded, shown: mine) == [note])
+    let other = LayoutCache.Key(abc: twoSystems + "\n", options: EngineOptions())
+    #expect(ScoreView.lit([note], playing: player.loaded, shown: other).isEmpty)
+    let transposed = LayoutCache.Key(abc: twoSystems, options: EngineOptions(transpose: 2))
+    #expect(ScoreView.lit([note], playing: player.loaded, shown: transposed).isEmpty)
+  }
+}
