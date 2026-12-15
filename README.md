@@ -79,6 +79,10 @@ swift run MusicNotationDemo
 The same DSL, on ICM Labs' native engine, with editing, input, practice tools, converters and more.
 See [Open and Pro](Sources/MusicNotationUI/MusicNotationUI.docc/OpenAndPro.md).
 
+To see both editions running, try **Music Notation UI Lab**, a Mac app (macOS 26.4 or later) that shows each feature
+with its code. Pages marked Open run on this package as written; the rest use Pro.
+[Join the Lab's TestFlight beta](https://testflight.apple.com/join/Ptnx5Y1n).
+
 ## Development
 
 ```bash
