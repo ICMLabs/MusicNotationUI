@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/ICMLabs/MusicNotationUI/discussions
+    about: Ask how to write something, or share what you made.

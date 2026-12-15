@@ -1,0 +1,21 @@
+name: Feature request
+description: Something the DSL can't write yet.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check [Open and Pro](https://github.com/ICMLabs/MusicNotationUI/blob/main/Sources/MusicNotationUI/MusicNotationUI.docc/OpenAndPro.md): some features are part of MusicNotationUI Pro.
+  - type: textarea
+    id: music
+    attributes:
+      label: The music you want to write
+      description: What it should look or sound like. A picture of the notation helps.
+    validations:
+      required: true
+  - type: textarea
+    id: syntax
+    attributes:
+      label: How you'd like to write it
+      description: The Swift you'd expect to type, if you have an idea.
+      render: swift

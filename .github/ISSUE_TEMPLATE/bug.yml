@@ -1,0 +1,37 @@
+name: Bug report
+description: Something draws, plays or exports wrongly, or doesn't compile.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please check [Known abcjs issues](https://github.com/ICMLabs/MusicNotationUI/blob/main/Docs/KNOWN-ABCJS-ISSUES.md) first: the engine draws and plays what abcjs 6.7.3 does, and those behaviors are listed there.
+  - type: textarea
+    id: score
+    attributes:
+      label: The smallest Score that shows the problem
+      description: A `Score { … }` we can paste and run.
+      render: swift
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+      description: A screenshot or the exported SVG/MIDI helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and Xcode
+      placeholder: "macOS 15.5, Xcode 26.1"
+    validations:
+      required: true
