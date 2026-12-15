@@ -33,7 +33,44 @@ abcjs 6.7.3 exactly.
 ### Essentials
 
 - <doc:GettingStarted>
-- <doc:OpenAndPro>
+- <doc:CheatSheet>
 - ``Score``
 - ``ScoreView``
 - ``ScorePlayer``
+
+### Writing music
+
+- <doc:WritingNotes>
+- <doc:MarksAndDynamics>
+- <doc:StavesAndLayout>
+- <doc:RepeatsAndNavigation>
+- <doc:WritingHelpers>
+
+### Sound and files
+
+- <doc:PlayingAndExporting>
+
+### Checking a score
+
+- ``DSLDiagnostic``
+
+### Building blocks
+
+The protocols and result builders behind the `{ }` blocks. You need them only to write your own components.
+
+- ``ScoreComponent``
+- ``HeaderComponent``
+- ``VoiceComponent``
+- ``MeasureComponent``
+- ``ChordComponent``
+- ``ScoreBuilder``
+- ``VoiceBuilder``
+- ``MeasureBuilder``
+- ``ChordBuilder``
+- ``StaffBuilder``
+- ``StaffGroupBuilder``
+- ``OverlayBuilder``
+
+### About this edition
+
+- <doc:OpenAndPro>

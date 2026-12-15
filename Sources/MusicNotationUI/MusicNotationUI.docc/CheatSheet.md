@@ -1,0 +1,96 @@
+# Cheat sheet
+
+The whole DSL on one page, with a link to the article for each part.
+
+## A complete score
+
+```swift
+Title("Cheat Sheet"); Composer("Trad."); Key(.gMajor); TimeSignature(4, 4); Tempo(100)
+Voice("Tune") {
+    Measure { Note(.g); Note(.a).eighth; Note(.b).eighth; Note(.d, octave: 5).half }
+    Measure { Chord([.g4, .b4, .d5]).half; Rest(.quarter); Note(.f, accidental: .sharp) }
+    Repeat {
+        Measure { Notes(.g, .a, .b, .c).eighth; Note(.d, octave: 5).half.staccato() }
+    }
+    Measure { Note(.g).whole.fermata() }.barline(.final)
+}
+```
+
+Wrap those lines in `Score { … }` to keep the score, or in `ScoreView { … }` to show it.
+
+## How a score nests
+
+| Level | Holds | Examples |
+|---|---|---|
+| ``Score`` | header fields, settings, voices and staves | ``Title``, ``Key``, ``TimeSignature``, ``Tempo``, ``Setting``, ``Voice``, ``GrandStaff`` |
+| ``Voice`` | measures and voice-level items | ``Measure``, ``Repeat``, ``Ending``, ``Lyrics``, ``SystemBreak`` |
+| ``Measure`` | notes and what sits between them | ``Note``, ``Rest``, ``Chord``, ``Tuplet``, ``Slur``, ``Segno`` |
+| ``Chord`` | notes | ``Note`` |
+
+Putting something at the wrong level is a compile error that says where it belongs.
+
+## Notes
+
+| Write | For |
+|---|---|
+| `Note(.c)` | C in the voice's octave (4 unless the voice or measure says otherwise) |
+| `Note(.c, octave: 5)`, `Note(.c5)` | C one octave up |
+| `Note(.f, accidental: .sharp)`, `Note(.e4.flat)` | accidentals |
+| `.whole` `.half` `.quarter` `.eighth` `.sixteenth` | lengths; a note with none takes the one before it |
+| `.dottedHalf`, `.dotted`, `.length(.custom(3, 4))` | dotted and other lengths |
+| `Rest()`, `Rest(.half)`, `Rest(measures: 2)` | rests |
+| `Chord([.c4, .e4, .g4])`, `Chord { … }` | chords |
+| `Tuplet(3, inTimeOf: 2) { … }` | tuplets |
+| `Grace(main: …) { … }` | grace notes |
+| `.tied()` | a tie to the next note |
+
+See <doc:WritingNotes>.
+
+## Marks
+
+| Write | For |
+|---|---|
+| `.staccato()` `.accent()` `.tenuto()` `.marcato()` | articulations |
+| `.trill()` `.mordent()` `.turn()` `.roll()` `.fermata()` | ornaments |
+| `.p` `.mf` `.ff` `.dynamic(.sfz)` | dynamics |
+| `Slur { … }`, `Crescendo { … }`, `Decrescendo { … }` | slurs and hairpins |
+| `.chordSymbol("G7")`, `.textDecoration("dolce")` | text over the note |
+
+See <doc:MarksAndDynamics>.
+
+## Structure and layout
+
+| Write | For |
+|---|---|
+| `Repeat { … }`, `Ending(1) { … }` | repeats and endings |
+| `Segno()`, `Coda()`, `Fine()`, `DaCapo(al: .fine)`, `DalSegno(al: .coda)` | navigation |
+| `GrandStaff { … }`, `StaffGroup(.bracket) { … }`, `Staff { … }` | several staves |
+| `.clef(.bass)`, `.instrument(.violin)` | a voice's clef and sound |
+| `SystemBreak()`, `Setting(.barsPerLine(2))`, `Setting(.staffWidth(500))` | line breaks and layout |
+
+See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
+
+## Helpers
+
+| Write | For |
+|---|---|
+| `Notes(.c, .d, .e).eighth` | a run of notes |
+| `Scale(.major, tonic: .d4)` | a scale |
+| `Chord(.dom7, root: .g3)` | a chord by quality |
+| `.arpeggiate()`, `.arpeggiateUp(.eighth)` | rolled and broken chords |
+| `motif.transposed(steps: 2, in: .cMajor)`, `.retrograde`, `.inverted(around:in:)` | motif transforms |
+| `RhythmPattern("q. q. q").with(.c4, .e4, .g4)` | a rhythm given pitches |
+| `Measure { … }.copies(2)`, `Phrase { … }.copies(2)` | written-out repeats |
+
+See <doc:WritingHelpers>.
+
+## Show, play and export
+
+| Write | For |
+|---|---|
+| `ScoreView(score: tune)` | draw it |
+| `ScoreView(score: tune).highlighting(player)` | light the notes as they play |
+| `try await player.play(tune, transpose: 2, loop: true)` | play it |
+| `tune.toSVG()`, `tune.toMIDI()`, `tune.toPDF()` | export it |
+
+See <doc:PlayingAndExporting>.

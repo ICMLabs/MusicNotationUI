@@ -1,0 +1,311 @@
+// Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
+//
+// Every Swift block in the documentation's articles is copied from this file, and `DocExamplesTests` checks that it
+// still is. So each example compiles, and each score below renders without a diagnostic.
+
+import Foundation
+import MusicNotationUI
+import SwiftUI
+import Testing
+
+let motif: [Note] = [Note(.c).eighth, Note(.d).eighth, Note(.e).quarter]
+
+enum DocExamples {
+  // MARK: - Cheat sheet
+
+  static let cheatSheet = Score {
+    Title("Cheat Sheet"); Composer("Trad."); Key(.gMajor); TimeSignature(4, 4); Tempo(100)
+    Voice("Tune") {
+      Measure { Note(.g); Note(.a).eighth; Note(.b).eighth; Note(.d, octave: 5).half }
+      Measure { Chord([.g4, .b4, .d5]).half; Rest(.quarter); Note(.f, accidental: .sharp) }
+      Repeat {
+        Measure { Notes(.g, .a, .b, .c).eighth; Note(.d, octave: 5).half.staccato() }
+      }
+      Measure { Note(.g).whole.fermata() }.barline(.final)
+    }
+  }
+
+  // MARK: - Writing notes
+
+  static let pitches = Score {
+    Voice("1") {
+      Measure { Note(.c); Note(.d, octave: 5); Note(.b, octave: 3); Note(.f, accidental: .sharp) }
+      Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
+    }
+  }
+
+  static let lengths = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Note(.c).half; Note(.d).eighth; Note(.e).eighth; Note(.f).quarter }
+      Measure { Note(.g).dottedQuarter; Note(.a).eighth; Note(.b, .half) }
+      Measure { Note(.c, octave: 5).length(.custom(3, 4)); Rest() }
+    }
+  }
+
+  static let restsAndChords = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Rest(.half); Chord([.c4, .e4, .g4]).half }
+      Measure { Chord { Note(.f); Note(.a); Note(.c, octave: 5) }.whole }
+      Measure { Rest(measures: 2) }
+    }
+  }
+
+  static let groups = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d).eighth; Note(.e).eighth }; Note(.f).dottedHalf }
+      Measure { Grace(main: Note(.g).half) { Note(.a).sixteenth }; Note(.e).half.tied() }
+      Measure { Note(.e).quarter; Note(.d).eighth; BeamBreak(); Note(.c).eighth; Note(.d).half }
+    }
+  }
+
+  static let lyrics = Score {
+    TimeSignature(3, 4)
+    Voice("1") {
+      Measure { Note(.c); Note(.c).eighth; Note(.d).eighth; Note(.c) }
+      Measure { Note(.f); Note(.e).half }
+      Lyrics("Hap-py birth-day to you")
+    }
+  }
+
+  static let header = Score {
+    ReferenceNumber(1)
+    Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Origin("Ireland")
+    Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); UnitNoteLength(.eighth)
+    Tempo(116, beat: .dottedQuarter)
+    Voice("1") {
+      Measure { Notes(.g, .a, .g).eighth; Notes(.g, .a, .b).eighth }
+    }
+  }
+
+  // MARK: - Staves and layout
+
+  static let grandStaff = Score {
+    Key(.dMajor); TimeSignature(3, 4)
+    GrandStaff {
+      Voice("Right") {
+        Measure { Note(.f); Note(.a); Note(.d, octave: 5) }
+      }
+      Voice("Left", octave: 3) {
+        Measure { Note(.d).dottedHalf }
+      }.clef(.bass)
+    }
+  }
+
+  static let choir = Score {
+    TimeSignature(4, 4)
+    StaffGroup(.bracket) {
+      Staff {
+        Voice("S") { Measure { Note(.e, octave: 5).half; Note(.d, octave: 5).half } }
+        Voice("A") { Measure { Note(.c, octave: 5).half; Note(.b).half } }
+      }
+      Voice("B", octave: 3) { Measure { Note(.c).half; Note(.g, octave: 2).half } }.clef(.bass)
+    }
+  }
+
+  static let overlay = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure {
+        Overlay {
+          Layer { Note(.e, octave: 5).half; Note(.d, octave: 5).half }
+          Layer { Note(.c).whole }
+        }
+      }
+    }
+  }
+
+  static let layout = Score {
+    Title("Layout")
+    Setting(.staffWidth(500)); Setting(.barNumbers(.everyLine)); Setting(.barsPerLine(2))
+    TextBlock("Play gently.", alignment: .center)
+    Voice("1") {
+      Measure { Note(.c).whole }
+      Measure { Note(.d).whole }
+      SystemBreak()
+      Measure { Note(.e).whole }
+      Words("Words printed under the music.")
+    }
+  }
+
+  // MARK: - Repeats and navigation
+
+  static let repeats = Score {
+    TimeSignature(3, 4)
+    Voice("1") {
+      Repeat {
+        Measure { Note(.g); Note(.b); Note(.d, octave: 5) }
+      }
+      Ending(1) { Measure { Note(.g); Note(.a); Note(.b) } }
+      Ending(2) { Measure { Note(.g).dottedHalf }.barline(.final) }
+    }
+  }
+
+  static let navigation = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Segno(); Note(.c); Note(.e); Note(.g); Note(.e) }
+      Measure { Note(.f).half; Note(.d).half; Fine() }
+      Measure { Note(.c).whole; DalSegno(al: .fine) }
+    }
+  }
+
+  // MARK: - Marks and dynamics
+
+  static let marks = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Note(.c).staccato(); Note(.d).accent(); Note(.e).tenuto(); Note(.f).marcato() }
+      Measure { Note(.g).trill(); Note(.a).mordent(); Note(.b).turn(); Note(.c, octave: 5).fermata() }
+      Measure { Note(.c).p; Note(.e).mf; Note(.g).f; Note(.c, octave: 5).dynamic(.sfz) }
+      Measure { Note(.g).chordSymbol("G7"); Note(.f).textDecoration("dolce"); Note(.e).half.breathMark() }
+    }
+  }
+
+  static let spans = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Slur { Note(.c); Note(.d); Note(.e) }; Note(.f) }
+      Measure { Crescendo { Note(.c); Note(.e); Note(.g); Note(.c, octave: 5) } }
+      Measure { Decrescendo { Note(.c, octave: 5).half; Note(.g).half } }
+    }
+  }
+
+  // MARK: - Writing helpers
+
+  static let helpers = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Scale(.major, tonic: .d4).eighth }
+      Measure { Scale(.minorPentatonic, tonic: .a3).eighth.first(6); Rest(.quarter) }
+      Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggiateUp(.eighth); Rest(.eighth) }
+      Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
+      Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
+    }
+  }
+
+  static let rhythms = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { RhythmPattern("q. q. q").with(.c4, .e4, .g4) }
+      Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
+    }
+  }
+
+  static let copies = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Notes(.c, .e, .g, .e) }.copies(2)
+      Phrase {
+        Measure { Notes(.d, .f, .a, .f) }
+        Measure { Note(.c).whole }
+      }.copies(2)
+    }
+  }
+
+  // MARK: - Sound
+
+  static let band = Score {
+    Key(.gMajor); TimeSignature(3, 4); Tempo(132)
+    Accompaniment(.waltz, bass: .acousticBass, chords: .acousticGuitarNylon)
+    BeatAccents(downbeat: 110, strong: 90, other: 70)
+    Voice("Fiddle") {
+      Measure { Note(.g).chordSymbol("G"); Note(.b); Note(.d, octave: 5) }
+      Measure { Note(.c, octave: 5).chordSymbol("C"); Note(.e, octave: 5).half }
+    }.instrument(.violin)
+  }
+
+  static let all: [(String, Score)] = [
+    ("cheatSheet", cheatSheet), ("pitches", pitches), ("lengths", lengths), ("restsAndChords", restsAndChords),
+    ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
+    ("overlay", overlay), ("layout", layout), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
+    ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
+  ]
+}
+
+/// The playback example, as a view.
+struct DocPlayerExample: View {
+  let tune: Score
+
+  @State private var player = ScorePlayer()
+
+  var body: some View {
+    VStack {
+      ScoreView(score: tune).highlighting(player)
+      Button(player.isPlaying ? "Stop" : "Play") {
+        if player.isPlaying { player.stop(); return }
+        Task { try await player.play(tune, transpose: 2, muting: ["Bass"], loop: true, countIn: true) }
+      }
+    }
+  }
+}
+
+/// The export example.
+func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
+  let svg = tune.toSVG()
+  let midi = try tune.toMIDI()
+  let pdf = tune.toPDF()
+  return (svg, midi, pdf)
+}
+
+@Suite struct DocExamplesTests {
+  /// The documentation catalog.
+  static let catalog = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    .appendingPathComponent("Sources/MusicNotationUI/MusicNotationUI.docc")
+
+  @Test(arguments: DocExamples.all.map(\.0))
+  func scoreHasNoDiagnostics(_ name: String) throws {
+    let score = try #require(DocExamples.all.first { $0.0 == name }?.1)
+    #expect(score.diagnostics.isEmpty, "\(name): \(score.diagnostics)")
+  }
+
+  @Test(arguments: DocExamples.all.map(\.0))
+  func scoreRenders(_ name: String) async throws {
+    let score = try #require(DocExamples.all.first { $0.0 == name }?.1)
+    let layout = try await ScoreLayout.make(abc: score.abc)
+    #expect(!layout.rendering.notes.isEmpty, "\(name) drew no notes")
+  }
+
+  /// Each Swift block in an article must appear, line for line, in this file. Indentation doesn't count.
+  @Test func articleExamplesComeFromThisFile() throws {
+    let source = try String(contentsOfFile: #filePath, encoding: .utf8)
+    let haystack = Self.lines(source).joined(separator: "\n")
+    let articles = try FileManager.default.contentsOfDirectory(at: Self.catalog, includingPropertiesForKeys: nil)
+      .filter { $0.pathExtension == "md" && Self.checked.contains($0.deletingPathExtension().lastPathComponent) }
+    #expect(articles.count == Self.checked.count)
+    for article in articles {
+      let text = try String(contentsOf: article, encoding: .utf8)
+      for block in Self.swiftBlocks(text) {
+        let needle = Self.lines(block).joined(separator: "\n")
+        #expect(haystack.contains(needle), "\(article.lastPathComponent): not in DocExamples.swift:\n\(block)")
+      }
+    }
+  }
+
+  /// The articles whose examples this file holds.
+  static let checked: Set = [
+    "CheatSheet", "WritingNotes", "StavesAndLayout", "RepeatsAndNavigation", "MarksAndDynamics", "WritingHelpers",
+    "PlayingAndExporting",
+  ]
+
+  static func lines(_ text: String) -> [String] {
+    text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+  }
+
+  static func swiftBlocks(_ markdown: String) -> [String] {
+    var blocks: [String] = [], current: [Substring]?
+    for line in markdown.split(separator: "\n", omittingEmptySubsequences: false) {
+      if current == nil, line.hasPrefix("```swift") {
+        current = []
+      } else if current != nil, line.hasPrefix("```") {
+        blocks.append(current!.joined(separator: "\n")); current = nil
+      } else {
+        current?.append(line)
+      }
+    }
+    return blocks
+  }
+}
