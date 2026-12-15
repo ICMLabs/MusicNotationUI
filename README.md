@@ -1,5 +1,7 @@
 # MusicNotationUI
 
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FICMLabs%2FMusicNotationUI%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/ICMLabs/MusicNotationUI)
+
 Write music in Swift, and show it, play it and export it in SwiftUI.
 
 ```swift
