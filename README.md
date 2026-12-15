@@ -59,7 +59,7 @@ the package builds for visionOS and tvOS, but they aren't tested or supported.
 In Xcode choose File ▸ Add Package Dependencies and enter the repository URL, or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/ICMLabs/MusicNotationUI.git", from: "0.1.0")
+.package(url: "https://github.com/ICMLabs/MusicNotationUI.git", from: "0.2.2")
 ```
 
 and depend on the `MusicNotationUI` product.
