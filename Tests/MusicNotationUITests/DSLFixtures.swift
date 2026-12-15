@@ -28,7 +28,7 @@ enum DSLFixtures {
   static let lengths = Score {
     Title("Lengths"); TimeSignature(4, 4)
     Voice("1") {
-      Measure { Note(.c).half; Note(.d); Note(.e).quarter }
+      Measure { Note(.c).half; Note(.d).quarter; Note(.e) }
       Measure { Note(.f).dottedQuarter; Note(.g).eighth; Note(.a).eighth; Note(.b); Note(.c, octave: 5).quarter }
       Measure { Note(.d, octave: 5).sixteenth; Note(.c, octave: 5); Note(.b); Note(.a); Note(.g).quarter.dotted; Note(.f).eighth; Note(.e).quarter }
       Measure { Note(.c, .whole) }

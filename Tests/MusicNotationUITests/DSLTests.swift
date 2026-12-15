@@ -196,3 +196,36 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
     #expect(key.value.fifths == 3)
   }
 }
+
+@Suite struct MeasureDurationTests {
+  /// The measure numbers warned about in a 4/4 voice of `measures`.
+  static func warned(@VoiceBuilder _ measures: () -> [any VoiceComponent]) -> [Int] {
+    let score = Score { TimeSignature(4, 4); Voice("1", measures) }
+    return score.diagnostics.filter { $0.code == DSLDiagnostic.Code.measureDuration }.compactMap(\.measure)
+  }
+
+  @Test func shortFirstAndLastBarsArePickups() {
+    #expect(Self.warned {
+      Measure { Note(.c) }
+      Measure { Note(.c).whole }
+      Measure { Note(.c).dottedHalf }
+    }.isEmpty)
+  }
+
+  @Test func overFullFirstAndLastBarsWarn() {
+    #expect(Self.warned {
+      Measure { Note(.c).whole; Note(.d) }
+      Measure { Note(.c).whole }
+      Measure { Note(.c).dottedHalf; Rest() }
+    } == [1, 3])
+  }
+
+  @Test func middleBarsWarnEitherWay() {
+    #expect(Self.warned {
+      Measure { Note(.c).whole }
+      Measure { Note(.c).half }
+      Measure { Note(.c).whole; Note(.d) }
+      Measure { Note(.c).whole }
+    } == [2, 3])
+  }
+}

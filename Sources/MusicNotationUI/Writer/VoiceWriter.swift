@@ -15,6 +15,8 @@ extension ABCWriter {
     /// One entry per note or chord that takes a lyric syllable, with its own lyric if it has one.
     var syllables: [String?] = []
     var duration = Fraction.zero
+    /// Shorter than its meter: excused as a pickup when it is the voice's first or last bar.
+    var isShort = false
     /// `%%` lines that take effect from this bar (an accompaniment change), written before it.
     var directives: [String] = []
     /// `%%` lines after this bar, which then ends its line (text, space, a new page).
@@ -57,9 +59,11 @@ extension ABCWriter {
         if let open = bars[i].open { mergeOpen(open, into: i) }
       }
       if let first = bars.first?.open { bars[0].leading = first + bars[0].leading }
-      // A short last bar is the other half of a pickup, as in print.
-      diagnostics.removeAll {
-        $0.code == DSLDiagnostic.Code.measureDuration && $0.voice == voice.id && $0.measure == bars.count
+      // A short last bar is the other half of a pickup, as in print. An over-full one is still wrong.
+      if bars.last?.isShort == true {
+        diagnostics.removeAll {
+          $0.code == DSLDiagnostic.Code.measureDuration && $0.voice == voice.id && $0.measure == bars.count
+        }
       }
       if !pendingDirectives.isEmpty, !bars.isEmpty { bars[bars.count - 1].after += pendingDirectives }
       return WrittenVoice(bars: bars, verses: verses, words: words, before: before)
@@ -170,7 +174,10 @@ extension ABCWriter {
       bar.perLine = perLine
       diagnostics += writer.diagnostics
       let full = ABCWriter.barLength(meter)
-      if writer.position != full, !writer.isMultiMeasureRest, !bars.isEmpty, writer.position != .zero {
+      bar.isShort = writer.position < full
+      // A short first bar is a pickup; an over-full one is still wrong.
+      let pickup = bars.isEmpty && bar.isShort
+      if writer.position != full, !writer.isMultiMeasureRest, !pickup, writer.position != .zero {
         diagnostics.append(DSLDiagnostic(
           severity: .warning, code: DSLDiagnostic.Code.measureDuration,
           message: "the measure holds \(writer.position.num)/\(writer.position.den) of a whole note; the meter asks for \(full.num)/\(full.den)",
