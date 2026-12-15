@@ -82,13 +82,15 @@ struct LabScore: View {
   /// Lays out `abc` and keeps it for snapshots.
   @MainActor static func preload(_ abc: String) {
     let semaphore = DispatchSemaphore(value: 0)
-    nonisolated(unsafe) var layout: ScoreLayout?
+    // A class box, not a captured var: Swift 6.2 rejects sending a closure that mutates a local.
+    final class Box: @unchecked Sendable { var layout: ScoreLayout? }
+    let box = Box()
     Task.detached {
-      layout = try? await ScoreLayout.make(abc: abc)
+      box.layout = try? await ScoreLayout.make(abc: abc)
       semaphore.signal()
     }
     semaphore.wait()
-    preloaded[abc] = layout
+    preloaded[abc] = box.layout
   }
 
   var body: some View {
