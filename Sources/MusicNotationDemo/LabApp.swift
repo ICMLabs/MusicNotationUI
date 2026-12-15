@@ -23,8 +23,9 @@ struct LabApp: App {
 
   var body: some Scene {
     WindowGroup("Lab (Open)") {
-      LabRoot().frame(minWidth: 1000, minHeight: 620)
+      LabRoot().frame(minWidth: 1280, minHeight: 640)
     }
+    .defaultSize(width: 1440, height: 900)
   }
 }
 
@@ -38,8 +39,10 @@ struct LabRoot: View {
       }
       .navigationSplitViewColumnWidth(min: 200, ideal: 230)
     } detail: {
+      // The page scrolls as a whole. A page taller than the window, or a code column that scrolls on its own,
+      // leaves NavigationSplitView's detail column blank.
       if let page = LabPage.all.first(where: { $0.id == selection }) {
-        LabPageView(page: page)
+        ScrollView { LabPageView(page: page) }
       }
     }
   }
@@ -52,7 +55,7 @@ enum LabSnapshots {
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     for (index, page) in LabPage.all.enumerated() {
       for score in page.scores { LabScore.preload(score.abc) }
-      let view = LabPageView(page: page, snapshot: true)
+      let view = LabPageView(page: page)
         .frame(width: 1400)
         .background(Color.white)
         .environment(\.colorScheme, .light)
