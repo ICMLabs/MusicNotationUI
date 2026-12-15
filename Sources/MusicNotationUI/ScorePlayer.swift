@@ -38,6 +38,8 @@ public final class ScorePlayer {
   package private(set) var activeNotes: [NoteBox] = []
   /// Milliseconds from the start.
   package private(set) var position: Double = 0
+  /// The tune and drawing options of the loaded note map, so a ``ScoreView`` lights notes only for its own score.
+  private(set) var loaded: LayoutCache.Key?
 
   @ObservationIgnored private let audio = AVAudioEngine()
   /// One sampler per MIDI channel the loaded tune uses, with the program loaded into it.
@@ -124,6 +126,7 @@ public final class ScorePlayer {
     stop()
     let midi = try Engine.shared.midi(abc: abc, options: options)
     notes = try await ScoreLayout.make(abc: abc, options: options.drawing).rendering.notes
+    loaded = LayoutCache.Key(abc: abc, options: options.drawing)
     leadIn = options.countIn ? try Engine.shared.leadInMs(abc: abc, options: options) / 1000 : 0
     let sequencer = AVAudioSequencer(audioEngine: audio)
     try sequencer.load(from: midi, options: [])

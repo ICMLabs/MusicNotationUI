@@ -50,6 +50,8 @@ public struct ScoreView: View {
   private let abc: String
   private let options: EngineOptions
   private let highlighted: [NoteBox]
+  /// Lights the notes it sounds while it plays this view's score; see ``highlighting(_:)``.
+  private var player: ScorePlayer?
   @State private var layout: ScoreLayout?
   @State private var failure: String?
 
@@ -72,7 +74,7 @@ public struct ScoreView: View {
   public var body: some View {
     Group {
       if let layout {
-        ScoreTiles(drawing: layout.drawing, highlighted: highlighted, lazy: true)
+        ScoreTiles(drawing: layout.drawing, highlighted: litNotes, lazy: true)
       } else if let failure {
         Text(failure).foregroundStyle(.secondary)
       } else {
@@ -90,6 +92,31 @@ public struct ScoreView: View {
         failure = "This tune could not be drawn."
       }
     }
+  }
+
+  /// Lights the notes `player` is sounding while it plays this view's score, and nothing while it plays another
+  /// one, so one player can serve a page of several scores.
+  ///
+  /// ```swift
+  /// @State private var player = ScorePlayer()
+  ///
+  /// ScoreView(score: tune).highlighting(player)
+  /// Button("Play") { Task { try await player.play(tune) } }
+  /// ```
+  public func highlighting(_ player: ScorePlayer) -> ScoreView {
+    var view = self
+    view.player = player
+    return view
+  }
+
+  private var litNotes: [NoteBox] {
+    guard let player else { return highlighted }
+    return Self.lit(player.activeNotes, playing: player.loaded, shown: LayoutCache.Key(abc: abc, options: options.drawing))
+  }
+
+  /// The player's sounding notes when it plays the tune this view draws, drawn the same way; otherwise none.
+  nonisolated static func lit(_ active: [NoteBox], playing: LayoutCache.Key?, shown: LayoutCache.Key) -> [NoteBox] {
+    playing == shown ? active : []
   }
 
   /// "Sheet music: <first title>", as abcjs labels its SVG.

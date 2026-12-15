@@ -54,8 +54,7 @@ struct PlaybackSample: View {
         Toggle("Loop", isOn: $loop)
         Toggle("Count-in", isOn: $countIn)
       }
-      // LabScore is ScoreView plus the player's highlight, which isn't public API yet.
-      LabScore(duet, highlighted: player.activeNotes)
+      ScoreView(score: duet).highlighting(player)
       Capsule().fill(.quaternary).frame(height: 4)
         .overlay(alignment: .leading) { GeometryReader { Capsule().fill(.tint).frame(width: $0.size.width * player.progress) } }
     }
