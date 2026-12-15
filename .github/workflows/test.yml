@@ -22,7 +22,3 @@ jobs:
           swift build --build-tests
           swift test 2>&1 | tee test.log
           ! grep -qE "recorded an issue|failed after" test.log
-  probe:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo runner ok
