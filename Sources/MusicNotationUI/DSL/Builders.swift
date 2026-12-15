@@ -1,0 +1,106 @@
+// Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
+//
+// The result builders behind `Score { }`, `Voice { }`, `Measure { }` and `Chord { }`. Each takes `if`, `if/else`,
+// `for` loops, optionals, `if #available`, and arrays or sequences of its component type from helper functions.
+
+/// Builds the top-level components of a ``Score``.
+@resultBuilder
+public enum ScoreBuilder {
+  public static func buildExpression(_ expression: ScoreComponent) -> [any ScoreComponent] { [expression] }
+  public static func buildExpression(_ expression: [any ScoreComponent]) -> [any ScoreComponent] { expression }
+  public static func buildExpression<S: Sequence>(_ expression: S) -> [any ScoreComponent]
+    where S.Element: ScoreComponent { Array(expression) }
+  public static func buildBlock() -> [any ScoreComponent] { [] }
+  public static func buildPartialBlock(first: [any ScoreComponent]) -> [any ScoreComponent] { first }
+  public static func buildPartialBlock(accumulated: [any ScoreComponent],
+                                       next: [any ScoreComponent]) -> [any ScoreComponent] { accumulated + next }
+  public static func buildOptional(_ component: [any ScoreComponent]?) -> [any ScoreComponent] { component ?? [] }
+  public static func buildEither(first component: [any ScoreComponent]) -> [any ScoreComponent] { component }
+  public static func buildEither(second component: [any ScoreComponent]) -> [any ScoreComponent] { component }
+  public static func buildArray(_ components: [[any ScoreComponent]]) -> [any ScoreComponent] { components.flatMap(\.self) }
+  /// `if #available` inside the builder.
+  public static func buildLimitedAvailability(_ component: [any ScoreComponent]) -> [any ScoreComponent] { component }
+}
+
+/// Builds the components of a ``Voice``.
+@resultBuilder
+public enum VoiceBuilder {
+  public static func buildExpression(_ expression: VoiceComponent) -> [any VoiceComponent] { [expression] }
+  public static func buildExpression(_ expression: [any VoiceComponent]) -> [any VoiceComponent] { expression }
+  public static func buildExpression<S: Sequence>(_ expression: S) -> [any VoiceComponent]
+    where S.Element: VoiceComponent { Array(expression) }
+  public static func buildBlock() -> [any VoiceComponent] { [] }
+  public static func buildPartialBlock(first: [any VoiceComponent]) -> [any VoiceComponent] { first }
+  public static func buildPartialBlock(accumulated: [any VoiceComponent],
+                                       next: [any VoiceComponent]) -> [any VoiceComponent] { accumulated + next }
+  public static func buildOptional(_ component: [any VoiceComponent]?) -> [any VoiceComponent] { component ?? [] }
+  public static func buildEither(first component: [any VoiceComponent]) -> [any VoiceComponent] { component }
+  public static func buildEither(second component: [any VoiceComponent]) -> [any VoiceComponent] { component }
+  public static func buildArray(_ components: [[any VoiceComponent]]) -> [any VoiceComponent] { components.flatMap(\.self) }
+  /// `if #available` inside the builder.
+  public static func buildLimitedAvailability(_ component: [any VoiceComponent]) -> [any VoiceComponent] { component }
+}
+
+/// Builds the components of a ``Measure``.
+@resultBuilder
+public enum MeasureBuilder {
+  public static func buildExpression(_ expression: MeasureComponent) -> [any MeasureComponent] { [expression] }
+  public static func buildExpression(_ expression: [any MeasureComponent]) -> [any MeasureComponent] { expression }
+  public static func buildExpression<S: Sequence>(_ expression: S) -> [any MeasureComponent]
+    where S.Element: MeasureComponent { Array(expression) }
+  public static func buildBlock() -> [any MeasureComponent] { [] }
+  public static func buildPartialBlock(first: [any MeasureComponent]) -> [any MeasureComponent] { first }
+  public static func buildPartialBlock(accumulated: [any MeasureComponent],
+                                       next: [any MeasureComponent]) -> [any MeasureComponent] { accumulated + next }
+  public static func buildOptional(_ component: [any MeasureComponent]?) -> [any MeasureComponent] { component ?? [] }
+  public static func buildEither(first component: [any MeasureComponent]) -> [any MeasureComponent] { component }
+  public static func buildEither(second component: [any MeasureComponent]) -> [any MeasureComponent] { component }
+  public static func buildArray(_ components: [[any MeasureComponent]]) -> [any MeasureComponent] { components.flatMap(\.self) }
+  /// `if #available` inside the builder.
+  public static func buildLimitedAvailability(_ component: [any MeasureComponent]) -> [any MeasureComponent] { component }
+}
+
+/// Builds the notes within a ``Chord`` or a ``Grace`` group.
+@resultBuilder
+public enum ChordBuilder {
+  public static func buildExpression(_ expression: ChordComponent) -> [any ChordComponent] { [expression] }
+  public static func buildExpression(_ expression: [any ChordComponent]) -> [any ChordComponent] { expression }
+  public static func buildExpression<S: Sequence>(_ expression: S) -> [any ChordComponent]
+    where S.Element: ChordComponent { Array(expression) }
+  public static func buildBlock() -> [any ChordComponent] { [] }
+  public static func buildPartialBlock(first: [any ChordComponent]) -> [any ChordComponent] { first }
+  public static func buildPartialBlock(accumulated: [any ChordComponent],
+                                       next: [any ChordComponent]) -> [any ChordComponent] { accumulated + next }
+  public static func buildOptional(_ component: [any ChordComponent]?) -> [any ChordComponent] { component ?? [] }
+  public static func buildEither(first component: [any ChordComponent]) -> [any ChordComponent] { component }
+  public static func buildEither(second component: [any ChordComponent]) -> [any ChordComponent] { component }
+  public static func buildArray(_ components: [[any ChordComponent]]) -> [any ChordComponent] { components.flatMap(\.self) }
+  /// `if #available` inside the builder.
+  public static func buildLimitedAvailability(_ component: [any ChordComponent]) -> [any ChordComponent] { component }
+}
+
+/// Builds the layers of an ``Overlay``.
+@resultBuilder
+public enum OverlayBuilder {
+  public static func buildBlock(_ layers: Layer...) -> [Layer] { layers }
+}
+
+// MARK: - Errors that name the fix
+
+// A note straight in a Voice, or a measure straight in a Score, would otherwise fail with "no exact matches in call
+// to static method 'buildExpression'". These overloads never compile; they only say what to write instead.
+public extension VoiceBuilder {
+  @available(*, unavailable, message: "a Voice holds measures: put notes in a Measure { … }")
+  static func buildExpression(_ note: Note) -> [any VoiceComponent] { fatalError("unavailable") }
+  @available(*, unavailable, message: "a Voice holds measures: put the chord in a Measure { … }")
+  static func buildExpression(_ chord: Chord) -> [any VoiceComponent] { fatalError("unavailable") }
+  @available(*, unavailable, message: "a Voice holds measures: put the rest in a Measure { … }")
+  static func buildExpression(_ rest: Rest) -> [any VoiceComponent] { fatalError("unavailable") }
+}
+
+public extension ScoreBuilder {
+  @available(*, unavailable, message: "a Score holds its title, key and the like, and voices: put measures in a Voice(\"1\") { … }")
+  static func buildExpression(_ measure: Measure) -> [any ScoreComponent] { fatalError("unavailable") }
+  @available(*, unavailable, message: "a Score holds its title, key and the like, and voices: put notes in a Measure inside a Voice")
+  static func buildExpression(_ note: Note) -> [any ScoreComponent] { fatalError("unavailable") }
+}

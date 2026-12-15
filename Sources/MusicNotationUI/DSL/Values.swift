@@ -1,0 +1,88 @@
+// Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
+
+/// A note or rest length, as a fraction of a whole note.
+public enum NoteLength: Sendable, Codable, Hashable {
+  case whole
+  case half
+  case quarter
+  case eighth
+  case sixteenth
+  case thirtySecond
+  /// Any other length: `.custom(3, 8)` is a dotted quarter.
+  case custom(Int, Int)
+
+  /// The length as (numerator, denominator) of a whole note.
+  public var fraction: (Int, Int) {
+    switch self {
+    case .whole: (1, 1)
+    case .half: (1, 2)
+    case .quarter: (1, 4)
+    case .eighth: (1, 8)
+    case .sixteenth: (1, 16)
+    case .thirtySecond: (1, 32)
+    case .custom(let n, let d): (n, d)
+    }
+  }
+
+  /// This length with a dot: one and a half times as long.
+  public var dotted: NoteLength {
+    let (n, d) = fraction
+    return .custom(n * 3, d * 2)
+  }
+}
+
+public extension NoteLength {
+  /// A dotted whole note.
+  static var dottedWhole: NoteLength { .custom(3, 2) }
+  /// A dotted half note.
+  static var dottedHalf: NoteLength { .custom(3, 4) }
+  /// A dotted quarter note.
+  static var dottedQuarter: NoteLength { .custom(3, 8) }
+  /// A dotted eighth note.
+  static var dottedEighth: NoteLength { .custom(3, 16) }
+  /// A dotted sixteenth note.
+  static var dottedSixteenth: NoteLength { .custom(3, 32) }
+}
+
+/// A time signature.
+public enum Meter: Sendable, Codable, Hashable {
+  /// 4/4 drawn as C.
+  case commonTime
+  /// 2/2 drawn as ¢.
+  case cutTime
+  /// Any fraction: `.fractional(6, 8)`.
+  case fractional(Int, Int)
+}
+
+/// A clef.
+public enum ClefKind: String, Sendable, Codable, Hashable {
+  case treble
+  case bass
+  case alto
+  case tenor
+  case percussion
+}
+
+public extension ClefKind {
+  /// Short for ``percussion``.
+  static let perc: ClefKind = .percussion
+}
+
+/// The kind of a bar line.
+public enum BarlineModel: String, Sendable, Codable, Hashable {
+  case standard
+  case double
+  case final
+  case thickThin
+  case repeatStart
+  case repeatEnd
+  case repeatBoth
+  case doubleRepeatStart
+  case dotted
+  case invisible
+}
+
+/// A dynamic marking.
+public enum Dynamic: String, Sendable, Codable, Hashable {
+  case pppp, ppp, pp, p, mp, mf, f, ff, fff, ffff, sfz
+}

@@ -1,0 +1,173 @@
+// Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
+import MusicNotationEngine
+import SwiftUI
+
+/// A laid-out tune ready to draw: abcts's rendering plus its SVG parsed into paths.
+package struct ScoreLayout: Sendable {
+  package var rendering: Rendering
+  package var drawing: ScoreDrawing
+
+  /// Renders on the engine actor, then parses the SVG off the main actor. Cached by input.
+  @concurrent
+  package static func make(abc: String, options: EngineOptions = EngineOptions()) async throws -> ScoreLayout {
+    let key = LayoutCache.Key(abc: abc, options: options)
+    if let hit = await LayoutCache.shared.value(for: key) { return hit }
+    let rendering = try Engine.shared.render(abc: abc, options: options)
+    let layout = ScoreLayout(rendering: rendering,
+                             drawing: ScoreDrawing(svg: rendering.svg, systemTops: rendering.systems.map { CGFloat($0.top) }))
+    await LayoutCache.shared.store(layout, for: key)
+    return layout
+  }
+}
+
+/// Recently drawn tunes, so a view that re-appears does not re-render or re-parse.
+actor LayoutCache {
+  struct Key: Hashable { var abc: String; var options: EngineOptions }
+  static let shared = LayoutCache()
+  /// Enough for a list of tunes scrolling past; a tunebook view would want an LRU.
+  private static let limit = 32
+  private var entries: [Key: ScoreLayout] = [:]
+
+  func value(for key: Key) -> ScoreLayout? { entries[key] }
+  func store(_ layout: ScoreLayout, for key: Key) {
+    if entries.count >= Self.limit { entries.removeAll() }  // shortcut: flush instead of LRU; upgrade for tunebooks
+    entries[key] = layout
+  }
+}
+
+/// Shows a score, fit to the available width.
+///
+/// ```swift
+/// ScoreView {
+///     Title("Scale"); Key(.dMajor)
+///     Voice("1") { Measure { Note(.d); Note(.e); Note(.f); Note(.g) } }
+/// }
+/// ```
+///
+/// Each system (line of music) is drawn in its own `Canvas`, in the foreground style, so it follows dark mode and
+/// `.foregroundStyle(_:)`. VoiceOver reads it as "Sheet music: <title>".
+public struct ScoreView: View {
+  private let abc: String
+  private let options: EngineOptions
+  private let highlighted: [NoteBox]
+  @State private var layout: ScoreLayout?
+  @State private var failure: String?
+
+  /// Shows the score the builder makes.
+  public init(@ScoreBuilder _ builder: () -> [any ScoreComponent]) {
+    self.init(score: Score(builder))
+  }
+
+  /// Shows a score, drawn with the given options (`visualTranspose`).
+  public init(score: Score, options: RenderOptions? = nil) {
+    self.init(abc: score.abc, options: (options ?? RenderOptions()).engine)
+  }
+
+  package init(abc: String, options: EngineOptions = EngineOptions(), highlighted: [NoteBox] = []) {
+    self.abc = abc
+    self.options = options
+    self.highlighted = highlighted
+  }
+
+  public var body: some View {
+    Group {
+      if let layout {
+        ScoreTiles(drawing: layout.drawing, highlighted: highlighted, lazy: true)
+      } else if let failure {
+        Text(failure).foregroundStyle(.secondary)
+      } else {
+        Color.clear.frame(height: 1)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(Self.accessibilityLabel(abc: abc))
+    .accessibilityAddTraits(.isImage)
+    .task(id: LayoutCache.Key(abc: abc, options: options)) {
+      do {
+        layout = try await ScoreLayout.make(abc: abc, options: options)
+        failure = nil
+      } catch {
+        failure = "This tune could not be drawn."
+      }
+    }
+  }
+
+  /// "Sheet music: <first title>", as abcjs labels its SVG.
+  nonisolated static func accessibilityLabel(abc: String) -> String {
+    let title = abc.split(whereSeparator: \.isNewline)
+      .first { $0.hasPrefix("T:") }
+      .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces) }
+    return title.map { "Sheet music: \($0)" } ?? "Sheet music"
+  }
+}
+
+/// The tiles of one drawing. `lazy: false` for export, since `ImageRenderer` skips lazy stacks.
+package struct ScoreTiles: View {
+  package let drawing: ScoreDrawing
+  package var highlighted: [NoteBox] = []
+  package var lazy = true
+
+  package init(drawing: ScoreDrawing, highlighted: [NoteBox] = [], lazy: Bool = true) {
+    self.drawing = drawing
+    self.highlighted = highlighted
+    self.lazy = lazy
+  }
+
+  package var body: some View {
+    if lazy {
+      LazyVStack(spacing: 0) { tiles }
+    } else {
+      VStack(spacing: 0) { tiles }
+    }
+  }
+
+  private var tiles: some View {
+    ForEach(drawing.tiles.indices, id: \.self) { index in
+      TileCanvas(tile: drawing.tiles[index], pageWidth: drawing.viewBox.width,
+                 highlighted: highlighted.filter { $0.system == index })
+    }
+  }
+}
+
+/// One system. Ink is drawn in the foreground style, so it follows dark mode.
+struct TileCanvas: View {
+  let tile: ScoreDrawing.Tile
+  let pageWidth: CGFloat
+  let highlighted: [NoteBox]
+
+  var body: some View {
+    Canvas { context, size in
+      let scale = size.width / max(pageWidth, 1)
+      context.scaleBy(x: scale, y: scale)
+      context.translateBy(x: -tile.rect.minX, y: -tile.rect.minY)
+      for note in highlighted {
+        context.fill(Path(roundedRect: note.rect.insetBy(dx: -2, dy: 0), cornerRadius: 3),
+                     with: .color(.accentColor.opacity(0.25)))
+      }
+      for item in tile.items {
+        switch item {
+        case .fill(let path):
+          context.fill(Path(path), with: .foreground)
+        case .stroke(let path, let width):
+          context.stroke(Path(path), with: .foreground, lineWidth: width)
+        case .text(let run):
+          draw(run, in: &context)
+        }
+      }
+    }
+    .aspectRatio(tile.rect.width / max(tile.rect.height, 1), contentMode: .fit)
+  }
+
+  private func draw(_ run: ScoreDrawing.TextRun, in context: inout GraphicsContext) {
+    var font = Font.custom(run.serif ? "Times New Roman" : "Helvetica", fixedSize: run.size)
+    if run.bold { font = font.bold() }
+    if run.italic { font = font.italic() }
+    var resolved = context.resolve(Text(run.string).font(font))
+    resolved.shading = .foreground
+    // SVG places text by its baseline; SwiftUI draws from the top-left.
+    let size = resolved.measure(in: CGSize(width: 100_000, height: 100_000))
+    let baseline = resolved.firstBaseline(in: size)
+    context.draw(resolved, in: CGRect(x: run.origin.x - run.anchor * size.width, y: run.origin.y - baseline,
+                                      width: size.width, height: size.height))
+  }
+}

@@ -1,0 +1,39 @@
+# ``MusicNotationUI``
+
+Write music in Swift, then show it, play it and export it in SwiftUI on macOS and iPadOS.
+
+## Overview
+
+You build a score with the `Score { }` DSL: voices, measures, notes, chords, lyrics, marks and repeats.
+``ScoreView`` draws it, ``ScorePlayer`` plays it with a moving highlight, and the score exports itself as SVG,
+a Standard MIDI File or a vector PDF.
+
+```swift
+import MusicNotationUI
+import SwiftUI
+
+struct TuneView: View {
+    var body: some View {
+        ScoreView {
+            Title("Scale"); Key(.dMajor); TimeSignature(4, 4)
+            Voice("1") {
+                Measure { Note(.d); Note(.e); Note(.f); Note(.g) }
+                Measure { Note(.a); Note(.b); Note(.c, octave: 5); Note(.d, octave: 5) }
+            }
+        }
+    }
+}
+```
+
+The drawing and the sound come from abcts, a TypeScript port of abcjs, running in JavaScriptCore. They match
+abcjs 6.7.3 exactly.
+
+## Topics
+
+### Essentials
+
+- <doc:GettingStarted>
+- <doc:OpenAndPro>
+- ``Score``
+- ``ScoreView``
+- ``ScorePlayer``

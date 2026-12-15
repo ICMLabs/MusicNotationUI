@@ -1,0 +1,89 @@
+# MusicNotationUI
+
+Write music in Swift, and show it, play it and export it in SwiftUI.
+
+```swift
+import MusicNotationUI
+import SwiftUI
+
+let tune = Score {
+    Title("Scale"); Key(.dMajor); TimeSignature(4, 4); Tempo(100)
+    Voice("1") {
+        Measure { Note(.d); Note(.e); Note(.f); Note(.g) }
+        Measure { Note(.a); Note(.b); Note(.c, octave: 5); Note(.d, octave: 5) }
+    }
+}
+
+struct TuneView: View {
+    @State private var player = ScorePlayer()
+    var body: some View {
+        VStack {
+            ScoreView(score: tune)
+            Button("Play") { Task { try await player.play(tune) } }
+        }
+    }
+}
+```
+
+![A lead sheet written with the DSL: melody, chord symbols, a tuplet, a grace note and lyrics](Docs/Images/notes.png)
+
+![A grand staff and a choir score](Docs/Images/staves.png)
+
+## What it does
+
+- **A declarative score DSL.** Notes, rests, chords, ties, tuplets, grace notes, chord symbols, lyrics,
+  dynamics and articulations; repeats, endings and jumps; several voices, staves, grand staves and staff
+  groups; scales, arpeggios and transposition helpers. Mistakes come back as diagnostics, not crashes.
+- **`ScoreView`** draws the score with SwiftUI, and follows playback with a cursor.
+- **`ScorePlayer`** plays it, with tempo, transposition, muting and looping.
+- **Export** to SVG (`toSVG()`), MIDI (`toMIDI()`) and vector PDF (`toPDF()`).
+
+The engine is [abcts](https://github.com/ICMLabs/abcts) (MIT), a TypeScript port of
+[abcjs](https://github.com/paulrosen/abcjs), running in JavaScriptCore. It draws and plays what abcjs 6.7.3
+draws and plays; [Known abcjs issues](Docs/KNOWN-ABCJS-ISSUES.md) lists the behavior you may run into.
+
+## Requirements
+
+macOS 14 or iOS 17 and later; Swift 6.2.
+
+## Installation
+
+In Xcode choose File ▸ Add Package Dependencies and enter the repository URL, or add it to `Package.swift`:
+
+```swift
+.package(url: "https://github.com/ICMLabs/MusicNotationUI.git", from: "0.1.0")
+```
+
+and depend on the `MusicNotationUI` product.
+
+## Documentation and demo
+
+- The documentation (a getting-started guide and the full symbol reference) is in
+  `Sources/MusicNotationUI/MusicNotationUI.docc`, and hosted on the Swift Package Index.
+- The demo app shows each area of the DSL with its Swift beside the result:
+
+```bash
+swift run MusicNotationDemo
+```
+
+## MusicNotationUI Pro
+
+The same DSL, on ICM Labs' native engine, with editing, input, practice tools, converters and more.
+See [Open and Pro](Sources/MusicNotationUI/MusicNotationUI.docc/OpenAndPro.md).
+
+## Development
+
+```bash
+swift build
+swift test
+xcodebuild test -scheme MusicNotationUI-Package -destination "platform=iOS Simulator,name=<an iPad simulator>"
+```
+
+The engine bundle is checked in. To rebuild it from abcts, run
+`Scripts/build-engine.sh <abcts-repo> [commit]`, then refresh the test goldens with
+`node Scripts/make-goldens.cjs`.
+
+## License
+
+Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled engine includes MIT and
+SIL OFL 1.1 components: [third-party licenses](Sources/MusicNotationEngine/Resources/THIRD-PARTY-LICENSES.txt).

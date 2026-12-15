@@ -1,0 +1,12 @@
+X:2
+T:Counterpoint Study
+C:ICM Labs test tune
+M:3/4
+L:1/4
+Q:1/4=96
+%%score {S A}
+V:S clef=treble name="Upper"
+V:A clef=bass name="Lower"
+K:G
+[V:S] G A B | c2 B | A G F | G3 |
+[V:A] G,, D, G, | E,2 G, | C, D, D,, | G,,3 |

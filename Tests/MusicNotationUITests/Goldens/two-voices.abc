@@ -1,0 +1,9 @@
+X:1
+T:Two voices
+M:4/4
+L:1/8
+V:RH
+V:LH clef=bass
+K:D
+[V:RH] F2 A2 d2 A2| G2 B2 e4| d8|
+[V:LH] D,4 A,4| G,4 A,4| D,8|

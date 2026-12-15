@@ -1,0 +1,7 @@
+X:1
+T:Beat accents
+M:4/4
+L:1/8
+%%MIDI beat 120 90 50 1
+K:C
+CC CC CC CC| C8|

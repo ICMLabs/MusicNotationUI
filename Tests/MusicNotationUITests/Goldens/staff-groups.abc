@@ -1,0 +1,14 @@
+X:1
+T:Choir and piano
+M:4/4
+L:1/8
+%%score [(S A) B] Pno
+V:S stem=up
+V:A stem=down
+V:B clef=bass
+V:Pno
+K:C
+[V:S] e4 d4| c8|
+[V:A] c4 B4| G8|
+[V:B] C,4 G,,4| C,8|
+[V:Pno] [CEG]8| [CEG]8|

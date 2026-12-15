@@ -1,0 +1,17 @@
+X:1
+T:Settings
+C:ICM Labs
+M:4/4
+L:1/8
+Q:1/4=100
+%%staffwidth 420
+%%scale 0.9
+%%leftmargin 20
+%%topmargin 10
+%%measurenb 1
+%%printtempo 0
+%%titlefont Helvetica bold 24
+%%composerfont Helvetica 12
+K:C
+C2 E2 G2 E2| D2 F2 A2 F2|
+E2 G2 B2 G2| c8|

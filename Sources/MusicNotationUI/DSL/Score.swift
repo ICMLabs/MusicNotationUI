@@ -1,0 +1,87 @@
+// Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
+
+/// A piece of music built with the DSL: show it with ``ScoreView``, play it with ``ScorePlayer``, export it as SVG,
+/// MIDI or PDF.
+///
+/// ```swift
+/// let score = Score {
+///     Title("Twinkle Twinkle"); Key(.cMajor); TimeSignature(4, 4)
+///     Voice("melody") {
+///         Measure { Note(.c); Note(.c); Note(.g); Note(.g) }
+///         Measure { Note(.a); Note(.a); Note(.g).half }
+///     }
+/// }
+/// ```
+///
+/// A score is a finished value: it holds what was built and how it is written for the engine.
+public struct Score: Sendable {
+  /// The tree as built.
+  let components: [any ScoreComponent]
+  /// The tune as the engine reads it (ABC 2.1). Not public: the DSL is the public surface.
+  package let abc: String
+  private let found: [DSLDiagnostic]
+  /// The voice IDs in the order the engine numbers voices (for muting by name).
+  package let voiceIDs: [String]
+
+  /// Creates a score from a declarative builder.
+  public init(@ScoreBuilder _ builder: () -> [any ScoreComponent]) {
+    self.init(components: builder())
+  }
+
+  init(components: [any ScoreComponent]) {
+    self.components = components
+    let output = ABCWriter.write(components)
+    abc = output.abc
+    found = output.diagnostics
+    voiceIDs = output.voiceIDs
+  }
+
+  /// What the writer noticed that is probably not what you meant: a measure that doesn't fill its meter, a
+  /// component it can't place. Never stops the score from being drawn. Empty for a clean score.
+  public var diagnostics: [DSLDiagnostic] { found }
+}
+
+extension Score: Equatable {
+  /// Two scores are equal when they write the same music.
+  public static func == (lhs: Score, rhs: Score) -> Bool { lhs.abc == rhs.abc }
+}
+
+/// A finding from building a ``Score``.
+public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible {
+  /// How serious the finding is.
+  public enum Severity: String, Sendable, Hashable {
+    case info
+    case warning
+  }
+
+  /// The stable codes of findings.
+  public enum Code {
+    /// A measure's notes don't add up to its time signature.
+    public static let measureDuration = "measure-duration"
+    /// A component was placed where it can't be written, and was dropped.
+    public static let unsupportedComponent = "unsupported-component"
+    /// A rhythm pattern's text couldn't all be read, or it was given more pitches than it has hits.
+    public static let rhythmPattern = "rhythm-pattern"
+  }
+
+  public let severity: Severity
+  public let code: String
+  public let message: String
+  /// The voice the finding is in, if any.
+  public var voice: String?
+  /// The measure (1-based, per voice) the finding is in, if any.
+  public var measure: Int?
+
+  public init(severity: Severity, code: String, message: String, voice: String? = nil, measure: Int? = nil) {
+    self.severity = severity
+    self.code = code
+    self.message = message
+    self.voice = voice
+    self.measure = measure
+  }
+
+  public var description: String {
+    let place = [voice.map { "voice \($0)" }, measure.map { "measure \($0)" }].compactMap(\.self)
+    return "\(severity.rawValue): \(message)" + (place.isEmpty ? "" : " (\(place.joined(separator: ", ")))")
+  }
+}

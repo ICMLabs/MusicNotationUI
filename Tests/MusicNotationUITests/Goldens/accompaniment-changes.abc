@@ -1,0 +1,12 @@
+X:1
+T:Comping changes
+M:4/4
+L:1/8
+K:C
+"C"C8| \
+%%MIDI gchord ghijghij
+"G7"B,8| \
+%%MIDI gchord z
+"C"C8| \
+%%MIDI gchord fzzzczzz
+"Am"A,8|
