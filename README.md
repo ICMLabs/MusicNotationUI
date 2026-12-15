@@ -1,6 +1,7 @@
 # MusicNotationUI
 
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FICMLabs%2FMusicNotationUI%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/ICMLabs/MusicNotationUI)
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FICMLabs%2FMusicNotationUI%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/ICMLabs/MusicNotationUI)
 
 Write music in Swift, and show it, play it and export it in SwiftUI.
 
@@ -49,6 +50,9 @@ behavior you may run into.
 ## Requirements
 
 macOS 14 or iOS 17 and later; Swift 6.2.
+
+The platforms badge shows where the Swift Package Index builds the package. We test on macOS and iPadOS only;
+the package builds for visionOS and tvOS, but they aren't tested or supported.
 
 ## Installation
 
