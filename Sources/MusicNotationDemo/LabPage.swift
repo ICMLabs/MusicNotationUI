@@ -35,7 +35,6 @@ struct LabPage: Identifiable {
 
 struct LabPageView: View {
   let page: LabPage
-  var snapshot = false
 
   var body: some View {
     HStack(alignment: .top, spacing: 0) {
@@ -45,16 +44,10 @@ struct LabPageView: View {
         page.content()
       }
       .padding(20)
-      .frame(maxWidth: .infinity, alignment: .topLeading)
+      .frame(minWidth: 560, maxWidth: .infinity, alignment: .topLeading)
       Divider()
-      Group {
-        if snapshot {
-          code.fixedSize(horizontal: false, vertical: true)
-        } else {
-          ScrollView([.vertical, .horizontal]) { code.fixedSize() }
-        }
-      }
-      .frame(width: 600, alignment: .topLeading)
+      code.fixedSize(horizontal: false, vertical: true)
+      .frame(width: 460, alignment: .topLeading)
       .background(Color.secondary.opacity(0.06))
     }
   }
