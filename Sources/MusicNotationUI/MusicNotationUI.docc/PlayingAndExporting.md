@@ -1,0 +1,66 @@
+# Playing and exporting
+
+Choose the sound of each part, play a score with its notes lit as they sound, and save it as SVG, MIDI or PDF.
+
+## The sound of a score
+
+A voice plays on a General MIDI instrument. ``Accompaniment`` adds a bass-and-chord part played from the chord
+symbols, and ``BeatAccents`` sets how much louder the strong beats are.
+
+```swift
+Key(.gMajor); TimeSignature(3, 4); Tempo(132)
+Accompaniment(.waltz, bass: .acousticBass, chords: .acousticGuitarNylon)
+BeatAccents(downbeat: 110, strong: 90, other: 70)
+Voice("Fiddle") {
+    Measure { Note(.g).chordSymbol("G"); Note(.b); Note(.d, octave: 5) }
+    Measure { Note(.c, octave: 5).chordSymbol("C"); Note(.e, octave: 5).half }
+}.instrument(.violin)
+```
+
+![A waltz tune with chord symbols.](doc-band)
+
+These settings change the sound only; nothing extra is drawn.
+
+## Playing
+
+``ScorePlayer`` plays a score. ``ScoreView/highlighting(_:)`` lights the notes the player is sounding, while it plays
+that view's score.
+
+```swift
+@State private var player = ScorePlayer()
+
+var body: some View {
+    VStack {
+        ScoreView(score: tune).highlighting(player)
+        Button(player.isPlaying ? "Stop" : "Play") {
+            if player.isPlaying { player.stop(); return }
+            Task { try await player.play(tune, transpose: 2, muting: ["Bass"], loop: true, countIn: true) }
+        }
+    }
+}
+```
+
+`play` can move the sound by semitones, mute or solo voices by name, loop, and count in a bar first. The player is
+observable: `isPlaying` and `progress` update as it plays.
+
+On macOS the instruments come from the system's General MIDI sounds. iPadOS has none, so there every part plays a
+plain tone.
+
+## Exporting
+
+```swift
+let svg = tune.toSVG()
+let midi = try tune.toMIDI()
+let pdf = tune.toPDF()
+```
+
+``Score/toSVG(options:)`` returns the drawing as SVG text, ``Score/toMIDI()`` a Standard MIDI File, and ``Score/toPDF(options:)`` a
+vector PDF.
+
+## Topics
+
+### Sound
+
+- ``GMInstrument``
+- ``Accompaniment``
+- ``BeatAccents``
