@@ -39,8 +39,10 @@ struct TuneView: View {
 - **Export** to SVG (`toSVG()`), MIDI (`toMIDI()`) and vector PDF (`toPDF()`).
 
 The engine is [abcts](https://github.com/ICMLabs/abcts) (MIT), a TypeScript port of
-[abcjs](https://github.com/paulrosen/abcjs), running in JavaScriptCore. It draws and plays what abcjs 6.7.3
-draws and plays; [Known abcjs issues](Docs/KNOWN-ABCJS-ISSUES.md) lists the behavior you may run into.
+[abcjs](https://github.com/paulrosen/abcjs), running in JavaScriptCore. abcjs is by Paul Rosen and
+Gregory Dyke, and is released under the MIT License; our thanks to them and to its contributors. The engine
+draws and plays what abcjs 6.7.3 draws and plays; [Known abcjs issues](Docs/KNOWN-ABCJS-ISSUES.md) lists the
+behavior you may run into.
 
 ## Requirements
 
