@@ -17,6 +17,8 @@ Voice("Fiddle") {
 }.instrument(.violin)
 ```
 
+![A waltz tune with chord symbols.](doc-band)
+
 These settings change the sound only; nothing extra is drawn.
 
 ## Playing

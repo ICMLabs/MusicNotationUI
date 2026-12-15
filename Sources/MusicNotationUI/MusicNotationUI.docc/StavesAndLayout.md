@@ -18,6 +18,8 @@ GrandStaff {
 }
 ```
 
+![A grand staff.](doc-grandStaff)
+
 `.clef(.bass)` gives a voice its clef; the others are `.treble`, `.alto`, `.tenor` and `.percussion`.
 
 ## Staff groups and shared staves
@@ -35,6 +37,8 @@ StaffGroup(.bracket) {
 }
 ```
 
+![Three voices on two bracketed staves.](doc-choir)
+
 For a second line of music within a single measure, use an ``Overlay``:
 
 ```swift
@@ -45,6 +49,8 @@ Measure {
     }
 }
 ```
+
+![Two lines of music in one measure.](doc-overlay)
 
 ## Line breaks, text and settings
 
@@ -64,6 +70,8 @@ Voice("1") {
     Words("Words printed under the music.")
 }
 ```
+
+![Text, bar numbers and two measures to a line.](doc-layout)
 
 Settings also cover margins, the scale of everything, whether the tempo is printed, and the size of each kind of
 text. See ``Setting/Kind``.

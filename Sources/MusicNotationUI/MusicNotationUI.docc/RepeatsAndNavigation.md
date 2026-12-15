@@ -17,6 +17,8 @@ Voice("1") {
 }
 ```
 
+![A repeat with first and second endings.](doc-repeats)
+
 `Ending(1, 2) { … }` is played on both the first and second times. `.barline(_:)` changes the bar line that ends a
 measure: `.double`, `.final`, `.dotted` and others.
 
@@ -33,6 +35,8 @@ Voice("1") {
     Measure { Note(.c).whole; DalSegno(al: .fine) }
 }
 ```
+
+![A segno, a fine and a D.S..](doc-navigation)
 
 Playback follows repeats and endings, but not the jumps: they are drawn, and the music plays straight through
 once. Where a jump can be written as a repeat with endings, write it that way to hear it. The repository's

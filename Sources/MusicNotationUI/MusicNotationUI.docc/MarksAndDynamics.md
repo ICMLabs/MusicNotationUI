@@ -13,6 +13,8 @@ Measure { Note(.c).p; Note(.e).mf; Note(.g).f; Note(.c, octave: 5).dynamic(.sfz)
 Measure { Note(.g).chordSymbol("G7"); Note(.f).textDecoration("dolce"); Note(.e).half.breathMark() }
 ```
 
+![Articulations, ornaments, dynamics and text.](doc-marks)
+
 - Articulations: `.staccato()`, `.accent()`, `.tenuto()`, `.marcato()`, `.upBow()`, `.downBow()`.
 - Ornaments: `.trill()`, `.mordent()`, `.turn()`, `.roll()`, `.fermata()`, `.breathMark()`.
 - Dynamics: `.pppp` through `.ffff`, and `.sfz`, or `.dynamic(_:)` with a ``Dynamic``.
@@ -31,6 +33,8 @@ Measure { Slur { Note(.c); Note(.d); Note(.e) }; Note(.f) }
 Measure { Crescendo { Note(.c); Note(.e); Note(.g); Note(.c, octave: 5) } }
 Measure { Decrescendo { Note(.c, octave: 5).half; Note(.g).half } }
 ```
+
+![A slur, a crescendo and a decrescendo.](doc-spans)
 
 ``Diminuendo`` is another name for ``Decrescendo``.
 

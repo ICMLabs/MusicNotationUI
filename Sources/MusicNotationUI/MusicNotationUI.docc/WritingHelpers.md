@@ -32,6 +32,8 @@ Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
 Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
 ```
 
+![A scale, arpeggios and a motif transformed.](doc-helpers)
+
 `transposed(steps:in:)` and `inverted(around:in:)` move by letter names in a key, so the key signature supplies the
 accidentals. `transposed(by:)` moves notes, measures and voices by semitones instead. `augmented(by:)` and
 `diminished(by:)` stretch and shrink the lengths.
@@ -46,6 +48,8 @@ Measure { RhythmPattern("q. q. q").with(.c4, .e4, .g4) }
 Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
 ```
 
+![Rhythm patterns given pitches.](doc-rhythms)
+
 ``Notes`` writes a run of notes in one line. Its length and articulations go on every note; a dynamic or chord
 symbol goes on the first, and a tie on the last.
 
@@ -58,6 +62,8 @@ Phrase {
     Measure { Note(.c).whole }
 }.copies(2)
 ```
+
+![A measure and a phrase written out twice.](doc-copies)
 
 `copies(_:)` writes a measure or a ``Phrase`` out again, rather than drawing repeat signs.
 

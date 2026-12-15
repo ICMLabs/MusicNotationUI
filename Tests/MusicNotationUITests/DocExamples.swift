@@ -39,7 +39,7 @@ enum DocExamples {
     Voice("1") {
       Measure { Note(.c).half; Note(.d).eighth; Note(.e).eighth; Note(.f).quarter }
       Measure { Note(.g).dottedQuarter; Note(.a).eighth; Note(.b, .half) }
-      Measure { Note(.c, octave: 5).length(.custom(3, 4)); Rest() }
+      Measure { Note(.c, octave: 5).length(.custom(3, 4)); Rest(.quarter) }
     }
   }
 

@@ -13,6 +13,8 @@ Measure { Note(.c); Note(.d, octave: 5); Note(.b, octave: 3); Note(.f, accidenta
 Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
 ```
 
+![Notes at several pitches.](doc-pitches)
+
 A ``Voice`` or a ``Measure`` can set the octave for the notes inside it: `Voice("Left", octave: 3) { … }`.
 
 Accidentals follow the key, as on paper: in G major, `Note(.f)` is already F♯. Write an accidental only where the
@@ -27,8 +29,10 @@ of a voice is a quarter.
 ```swift
 Measure { Note(.c).half; Note(.d).eighth; Note(.e).eighth; Note(.f).quarter }
 Measure { Note(.g).dottedQuarter; Note(.a).eighth; Note(.b, .half) }
-Measure { Note(.c, octave: 5).length(.custom(3, 4)); Rest() }
+Measure { Note(.c, octave: 5).length(.custom(3, 4)); Rest(.quarter) }
 ```
+
+![Notes of several lengths.](doc-lengths)
 
 `.custom(3, 4)` is any length as a fraction of a whole note. ``Score/diagnostics`` reports a measure whose notes
 don't fill the time signature.
@@ -41,6 +45,8 @@ Measure { Chord { Note(.f); Note(.a); Note(.c, octave: 5) }.whole }
 Measure { Rest(measures: 2) }
 ```
 
+![Rests and chords.](doc-restsAndChords)
+
 A ``Chord`` takes pitch constants in an array, or notes in a block. Its length and marks apply to the whole chord.
 `Rest(measures:)` is a multi-measure rest.
 
@@ -51,6 +57,8 @@ Measure { Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d).eighth; Note(.e).ei
 Measure { Grace(main: Note(.g).half) { Note(.a).sixteenth }; Note(.e).half.tied() }
 Measure { Note(.e).quarter; Note(.d).eighth; BeamBreak(); Note(.c).eighth; Note(.d).half }
 ```
+
+![A triplet, a grace note, a tie and a broken beam.](doc-groups)
 
 - ``Tuplet`` fits its notes into the time of others: three eighths in the time of two.
 - ``Grace`` puts grace notes before a main note. They take no time in the measure.
@@ -68,6 +76,8 @@ Measure { Note(.f); Note(.e).half }
 Lyrics("Hap-py birth-day to you")
 ```
 
+![A melody with lyrics.](doc-lyrics)
+
 To put a syllable on one note, use `.lyric("la")`.
 
 ## Header fields
@@ -80,6 +90,8 @@ Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Origin("Ireland")
 Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); UnitNoteLength(.eighth)
 Tempo(116, beat: .dottedQuarter)
 ```
+
+![A score with a full header.](doc-header)
 
 - ``Key`` takes a major or minor key: `.gMajor`, `.fSharpMinor`.
 - ``TimeSignature`` takes numbers, or `.commonTime` and `.cutTime`.

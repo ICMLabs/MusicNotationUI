@@ -16,6 +16,8 @@ Voice("Tune") {
 }
 ```
 
+![The cheat sheet's score.](doc-cheatSheet)
+
 Wrap those lines in `Score { … }` to keep the score, or in `ScoreView { … }` to show it.
 
 ## How a score nests
