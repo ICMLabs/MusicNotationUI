@@ -79,6 +79,10 @@ See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 | `Notes(.c, .d, .e).eighth` | a run of notes |
 | `Scale(.major, tonic: .d4)` | a scale |
 | `Chord(.dom7, root: .g3)` | a chord by quality |
+| `.inversion1`, `.over(.e3)` | an inversion, a slash chord |
+| `.c4 + .majorThird` | a pitch an interval away |
+| `PitchSet(.c4, .e4, .g4)` | a set of pitches to combine and move |
+| `Progression("I vi IV V7", in: .cMajor)` | chords from Roman numerals |
 | `.arpeggiate()`, `.arpeggiateUp(.eighth)` | rolled and broken chords |
 | `motif.transposed(steps: 2, in: .cMajor)`, `.retrograde`, `.inverted(around:in:)` | motif transforms |
 | `RhythmPattern("q. q. q").with(.c4, .e4, .g4)` | a rhythm given pitches |

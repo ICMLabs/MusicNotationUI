@@ -45,6 +45,7 @@ abcjs 6.7.3 exactly.
 - <doc:StavesAndLayout>
 - <doc:RepeatsAndNavigation>
 - <doc:WritingHelpers>
+- <doc:Harmony>
 
 ### Sound and files
 

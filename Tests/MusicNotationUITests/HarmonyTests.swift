@@ -1,0 +1,57 @@
+// Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
+
+import MusicNotationUI
+import Testing
+
+@Suite struct HarmonyTests {
+  @Test func pitchSetKeepsOneSpellingPerSoundLowestFirst() {
+    let set = PitchSet(.g4, .c4, .e4, .c4, .d4.flat, .c4.sharp)
+    #expect(set.pitches == [.c4, .d4.flat, .e4, .g4])
+    #expect(set.pitchClasses == [0, 1, 4, 7])
+    #expect(set.contains(.c4.sharp))
+  }
+
+  @Test func pitchSetAlgebraAndTransposition() {
+    let c = PitchSet(.c4, .e4, .g4), am = PitchSet(.a3, .c4, .e4)
+    #expect(c.union(am).pitches == [.a3, .c4, .e4, .g4])
+    #expect(c.intersection(am).pitches == [.c4, .e4])
+    #expect(c.subtracting(am).pitches == [.g4])
+    #expect((PitchSet(.c4, .e4) + .majorSecond).pitches == [.d4, .f4.sharp])
+    #expect((c - .octave).pitches == [.c3, .e3, .g3])
+  }
+
+  @Test func inversionsMoveTheLowestNotesUp() {
+    #expect(Chord(.major, root: .c4).inversion1.pitches == [.e4, .g4, .c5])
+    #expect(Chord(.major, root: .c4).inversion2.pitches == [.g4, .c5, .e5])
+    #expect(Chord(.dom7, root: .g3).inversion3.pitches == [.f4, .g4, .b4, .d5])
+  }
+
+  @Test func slashBassGoesUnderTheChordAndIntoTheSymbol() {
+    let chord = Chord(.major, root: .c4).chordSymbol("C").over(.e5)
+    #expect(chord.pitches == [.e3, .c4, .e4, .g4])
+    let abc = Score { Voice("1") { Measure { chord.whole } } }.abc
+    #expect(abc.contains("\"C/E\""))
+  }
+
+  @Test func progressionInMajor() throws {
+    let progression = try #require(Progression("I vi ii7 V7 I V/V N6 bVII", in: .cMajor))
+    #expect(progression.symbols == ["C", "Am", "Dm7", "G7", "C", "D", "Db/F", "Bb"])
+    #expect(progression.chords[3].pitches == [.g4, .b4, .d5, .f5])
+    #expect(progression.chords[6].pitches == [.f4, .a4.flat, .d5.flat])
+  }
+
+  @Test func progressionInMinorRaisesTheLeadingTone() throws {
+    let progression = try #require(Progression("i iv V7 vii°7 i64 VI", in: .aMinor))
+    #expect(progression.symbols == ["Am", "Dm", "E7", "G#dim7", "Am/E", "F"])
+    #expect(progression.chords[3].pitches.first == .g4.sharp)
+    #expect(progression.chords[4].pitches == [.e5, .a5, .c6])
+    // G♯ is written with its sharp; the key signature has none.
+    #expect(Score { Key(.aMinor); Voice("1") { Measure { progression.chords[2].whole } } }.abc.contains("^G"))
+  }
+
+  @Test func progressionRejectsWhatItCannotRead() {
+    #expect(Progression("I IV Ger+6", in: .cMajor) == nil)
+    #expect(Progression("I V", in: .modal(.d, .dorian)) == nil)
+    #expect(Progression("I Q", in: .cMajor) == nil)
+  }
+}

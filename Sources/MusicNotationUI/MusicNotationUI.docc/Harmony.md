@@ -1,0 +1,83 @@
+# Harmony
+
+Intervals, pitch sets, inversions, slash chords and Roman-numeral progressions. Like the other helpers, each one
+writes plain notes.
+
+## Intervals
+
+Add or subtract a named interval to move a pitch. The result is spelled by the interval, so C4 up a major third is
+E4, and C4 up an augmented fourth is F♯4, not G♭4:
+
+```swift
+Measure { Note(.c4); Note(.c4 + .majorThird); Note(.c4 + .perfectFifth); Note(.c5 - .minorSecond) }
+```
+
+The names run from `.perfectUnison` and `.minorSecond` to `.octave` and `.majorThirteenth`, with `.tritone` for the
+augmented fourth. `Interval(number:quality:)` builds any other.
+
+## Pitch sets
+
+A `PitchSet` holds sounding pitches, lowest first, each once. Combine sets, move them by an interval, and draw one
+as a chord or as single notes:
+
+```swift
+let cMajor = PitchSet(.c4, .e4, .g4)
+let aMinor = PitchSet(.a3, .c4, .e4)
+```
+
+```swift
+Measure { Chord(cMajor).half; Chord(cMajor + .perfectFifth).half }
+Measure { Chord(cMajor.union(aMinor)).half; Chord(cMajor.intersection(aMinor)).half }
+```
+
+- `union(_:)`, `intersection(_:)` and `subtracting(_:)` combine sets. C♯4 and D♭4 count as the same pitch, so
+  two spellings of one sound are kept once.
+- `+` and `-` move every pitch by an interval.
+- `pitchClasses` lists the pitch classes the set uses, 0 to 11 with C as 0, whatever the octave.
+- `Chord(_:)` and `Notes(_:)` write a set; `chord.pitchSet` reads one back.
+
+## Inversions and slash chords
+
+`.inversion1`, `.inversion2` and `.inversion3` move a chord's lowest notes up an octave. `.over(_:)` puts a bass note
+under a chord and adds it to the chord symbol after a slash:
+
+```swift
+Measure { Chord(.major, root: .c4).quarter; Chord(.major, root: .c4).inversion1; Chord(.major, root: .c4).inversion2; Rest() }
+Measure { Chord(.major, root: .c4).chordSymbol("C").over(.e3).half; Chord(.dom7, root: .g3).chordSymbol("G7").over(.b2).half }
+```
+
+## Progressions
+
+``Progression`` reads Roman numerals in a major or minor key and gives the chords and their chord symbols:
+
+```swift
+let progression = Progression("I vi ii7 V7 I", in: .cMajor)!
+```
+
+```swift
+Voice("Piano") {
+    for (chord, symbol) in zip(progression.chords, progression.symbols) {
+        Measure { chord.chordSymbol(symbol).whole }
+    }
+}
+```
+
+- Upper case is a major chord and lower case a minor one. `°` (or `o`) makes it diminished, `ø` half-diminished
+  and `+` augmented.
+- `7` adds a seventh: a dominant one on an upper-case numeral, a minor one on a lower-case numeral. `maj7` adds a
+  major seventh.
+- `6` and `64` invert a triad; `65`, `43` and `42` invert a seventh chord.
+- A leading `♭` (or `b`) or `♯` (or `#`) moves the root: `♭VII` in C is B♭.
+- `V/V` is an applied chord, the dominant of the dominant. `N6` is the Neapolitan sixth.
+- In a minor key, `V` and `vii°` stand on the raised leading tone, as in harmonic minor.
+
+The chords are in close position, starting in the octave above middle C, and written for the key you give: no
+accidental where the key signature supplies it. The initializer returns `nil` for a numeral it can't read, or for a
+modal key.
+
+The Pro edition also reads the augmented sixths (`It+6`, `Fr+6`, `Ger+6`) and names a chord from its notes.
+
+## Topics
+
+- ``Progression``
+- ``Chord``

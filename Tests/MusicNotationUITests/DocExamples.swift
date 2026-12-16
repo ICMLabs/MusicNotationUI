@@ -10,6 +10,11 @@ import Testing
 
 let motif: [Note] = [Note(.c).eighth, Note(.d).eighth, Note(.e).quarter]
 
+let cMajor = PitchSet(.c4, .e4, .g4)
+let aMinor = PitchSet(.a3, .c4, .e4)
+
+let progression = Progression("I vi ii7 V7 I", in: .cMajor)!
+
 enum DocExamples {
   // MARK: - Cheat sheet
 
@@ -217,11 +222,47 @@ enum DocExamples {
     }.instrument(.violin)
   }
 
+  // MARK: - Harmony
+
+  static let intervals = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Note(.c4); Note(.c4 + .majorThird); Note(.c4 + .perfectFifth); Note(.c5 - .minorSecond) }
+    }
+  }
+
+  static let pitchSets = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Chord(cMajor).half; Chord(cMajor + .perfectFifth).half }
+      Measure { Chord(cMajor.union(aMinor)).half; Chord(cMajor.intersection(aMinor)).half }
+    }
+  }
+
+  static let inversions = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Chord(.major, root: .c4).quarter; Chord(.major, root: .c4).inversion1; Chord(.major, root: .c4).inversion2; Rest() }
+      Measure { Chord(.major, root: .c4).chordSymbol("C").over(.e3).half; Chord(.dom7, root: .g3).chordSymbol("G7").over(.b2).half }
+    }
+  }
+
+  static let progressionScore = Score {
+    Key(.cMajor); TimeSignature(4, 4)
+    Voice("Piano") {
+      for (chord, symbol) in zip(progression.chords, progression.symbols) {
+        Measure { chord.chordSymbol(symbol).whole }
+      }
+    }
+  }
+
   static let all: [(String, Score)] = [
     ("cheatSheet", cheatSheet), ("pitches", pitches), ("lengths", lengths), ("restsAndChords", restsAndChords),
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
     ("overlay", overlay), ("layout", layout), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
+    ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
+    ("progressionScore", progressionScore),
   ]
 }
 
@@ -288,7 +329,7 @@ func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
   /// The articles whose examples this file holds.
   static let checked: Set = [
     "CheatSheet", "WritingNotes", "StavesAndLayout", "RepeatsAndNavigation", "MarksAndDynamics", "WritingHelpers",
-    "PlayingAndExporting",
+    "PlayingAndExporting", "Harmony",
   ]
 
   static func lines(_ text: String) -> [String] {
