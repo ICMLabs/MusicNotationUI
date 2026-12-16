@@ -59,3 +59,62 @@ public struct PitchSet: Sendable, Hashable, Sequence {
 
   public func makeIterator() -> IndexingIterator<[Pitch]> { pitches.makeIterator() }
 }
+
+// MARK: - Neo-Riemannian transforms
+
+/// The three moves between major and minor triads that change one note by a step and keep the other two: film
+/// music's favorite chord changes. Each returns nil unless the set is a major or minor triad (in any voicing and
+/// octave), and moves only the note that changes, so the voicing is kept.
+///
+/// ```swift
+/// let c = PitchSet(.c4, .e4, .g4)
+/// c.parallel             // C minor: C4 E♭4 G4
+/// c.relative             // A minor: C4 E4 A4
+/// c.leadingToneExchange  // E minor: B3 E4 G4
+/// ```
+public extension PitchSet {
+  /// P: major to minor on the same root, or back, by moving the third a half step.
+  var parallel: PitchSet? {
+    transformed { role, isMajor in role == .third ? (isMajor ? (Interval.augmentedUnison, -1) : (.augmentedUnison, 1)) : nil }
+  }
+
+  /// R: a major triad to its relative minor (C to Am, the fifth up a whole step), or a minor triad to its relative
+  /// major (Am to C, the root down a whole step).
+  var relative: PitchSet? {
+    transformed { role, isMajor in
+      isMajor ? (role == .fifth ? (Interval.majorSecond, 1) : nil) : (role == .root ? (.majorSecond, -1) : nil)
+    }
+  }
+
+  /// L: a major triad to the minor triad on its third (C to Em, the root down a half step), or a minor triad to the
+  /// major triad a major third below (Em to C, the fifth up a half step).
+  var leadingToneExchange: PitchSet? {
+    transformed { role, isMajor in
+      isMajor ? (role == .root ? (Interval.minorSecond, -1) : nil) : (role == .fifth ? (.minorSecond, 1) : nil)
+    }
+  }
+}
+
+private enum TriadRole { case root, third, fifth }
+
+extension PitchSet {
+  /// The set with each note moved by `move` (an interval and a direction, +1 up or −1 down) for its role in the
+  /// triad; nil when the set isn't a major or minor triad.
+  private func transformed(_ move: (TriadRole, Bool) -> (Interval, Int)?) -> PitchSet? {
+    let classes = Set(pitchClasses)
+    guard classes.count == 3, let (root, isMajor) = classes.lazy.compactMap({ r -> (Int, Bool)? in
+      if classes == [r, (r + 4) % 12, (r + 7) % 12] { return (r, true) }
+      if classes == [r, (r + 3) % 12, (r + 7) % 12] { return (r, false) }
+      return nil
+    }).first else { return nil }
+    return PitchSet(pitches.map { pitch in
+      let role: TriadRole = switch (pitch.chromaticPitchClass - root + 12) % 12 {
+      case 0: .root
+      case 7: .fifth
+      default: .third
+      }
+      guard let (interval, direction) = move(role, isMajor) else { return pitch }
+      return direction > 0 ? pitch + interval : pitch - interval
+    })
+  }
+}

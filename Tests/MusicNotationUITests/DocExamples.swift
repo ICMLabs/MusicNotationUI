@@ -256,13 +256,32 @@ enum DocExamples {
     }
   }
 
+  static let chordMoves = Score {
+    TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Chord(cMajor).half; Chord(cMajor.parallel!).half }
+      Measure { Chord(cMajor.relative!).half; Chord(cMajor.leadingToneExchange!).half }
+    }
+  }
+
+  static let violin = Score {
+    TimeSignature(4, 4)
+    Voice("Violin") {
+      Measure { Notes(.g3, .b3, .d4, .g4) }
+    }.instrument(.violin)
+  }
+
+  static func violinRange() -> ClosedRange<Pitch>? {
+    violin.range(of: "Violin")   // G3...G4
+  }
+
   static let all: [(String, Score)] = [
     ("cheatSheet", cheatSheet), ("pitches", pitches), ("lengths", lengths), ("restsAndChords", restsAndChords),
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
     ("overlay", overlay), ("layout", layout), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
     ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
-    ("progressionScore", progressionScore),
+    ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin),
   ]
 }
 

@@ -28,6 +28,8 @@ extension ABCWriter {
     private(set) var syllables: [String?] = []
     private(set) var diagnostics: [DSLDiagnostic] = []
     private(set) var isMultiMeasureRest = false
+    /// The pitches the measure sounds, in the order written: notes, chord tones, grace notes and overlay layers.
+    private(set) var sounded: [Pitch] = []
 
     init(unit: Fraction, octave: Int, meter: Meter, voice: String, measure: Int) {
       self.unit = unit
@@ -72,6 +74,7 @@ extension ABCWriter {
             pitch(note) + (note.duration.map { length(Fraction($0)) } ?? "")
           }
           token.pre = "{" + notes.joined() + "}" + token.pre
+          sounded += grace.graceNotes.compactMap { ($0 as? Note)?.pitch(defaultOctave: octave) }
           append(token)
           syllables.append(lyric(grace.main.marks))
         case let slur as Slur:
@@ -140,6 +143,7 @@ extension ABCWriter {
     private mutating func noteToken(_ note: Note, chained: Bool, scale: Fraction) -> Token {
       let duration = resolve(note.duration, chained: chained)
       var token = Token(text: pitch(note) + length(duration), isNote: true)
+      sounded.append(note.pitch(defaultOctave: octave))
       decorate(&token, note.marks)
       token.spaceAfter = advance(duration, scale: scale)
       return token
@@ -152,6 +156,7 @@ extension ABCWriter {
         diagnostics.append(ABCWriter.unsupported(chord.notes.first { !($0 is Note) }!, voice: voice, measure: measure))
       }
       var token = Token(text: "[" + notes.map(pitch).joined() + "]" + length(duration), isNote: true)
+      sounded += notes.map { $0.pitch(defaultOctave: octave) }
       decorate(&token, chord.marks)
       token.spaceAfter = advance(duration, scale: scale)
       return token
@@ -192,6 +197,7 @@ extension ABCWriter {
       position = position + first.position
       syllables += first.syllables
       diagnostics += layers.flatMap(\.diagnostics)
+      sounded += layers.flatMap(\.sounded)
       tokens.append(Token(text: layers.map(\.text).joined(separator: " & "), isNote: true))
     }
 

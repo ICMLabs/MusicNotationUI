@@ -17,6 +17,8 @@ extension ABCWriter {
     var duration = Fraction.zero
     /// Shorter than its meter: excused as a pickup when it is the voice's first or last bar.
     var isShort = false
+    /// The pitches the bar sounds.
+    var pitches: [Pitch] = []
     /// `%%` lines that take effect from this bar (an accompaniment change), written before it.
     var directives: [String] = []
     /// `%%` lines after this bar, which then ends its line (text, space, a new page).
@@ -166,6 +168,7 @@ extension ABCWriter {
       bar.body = writer.text
       bar.close = writer.pending + bar.close
       bar.syllables = writer.syllables
+      bar.pitches = writer.sounded
       bar.duration = writer.position
       bar.leading = pendingFields + bar.leading
       pendingFields = ""
