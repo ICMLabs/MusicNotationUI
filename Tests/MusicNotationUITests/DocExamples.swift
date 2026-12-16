@@ -271,6 +271,10 @@ enum DocExamples {
     }.instrument(.violin)
   }
 
+  static let singer = Score {
+    Voice("Soprano") { Measure { Notes(.c4, .e4, .g4, .c5) } }.playableRange(.c4 ... .a5)
+  }
+
   static func violinRange() -> ClosedRange<Pitch>? {
     violin.range(of: "Violin")   // G3...G4
   }
@@ -281,7 +285,7 @@ enum DocExamples {
     ("overlay", overlay), ("layout", layout), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
     ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
-    ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin),
+    ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin), ("singer", singer),
   ]
 }
 

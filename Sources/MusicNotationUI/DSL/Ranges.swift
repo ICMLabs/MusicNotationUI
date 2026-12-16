@@ -58,9 +58,8 @@ enum InstrumentRange {
     }
   }
 
-  /// One warning per bar that sounds a pitch outside `program`'s range.
-  static func check(_ bars: [[Pitch]], program: Int, voice: String) -> [DSLDiagnostic] {
-    guard let range = of(program: program) else { return [] }
+  /// One warning per bar that sounds a pitch outside `range`.
+  static func check(_ bars: [[Pitch]], range: ClosedRange<Pitch>, voice: String) -> [DSLDiagnostic] {
     let low = range.lowerBound.midiNoteNumber, high = range.upperBound.midiNoteNumber
     return bars.enumerated().compactMap { index, pitches in
       let outside = pitches.filter { $0.midiNoteNumber < low || $0.midiNoteNumber > high }
@@ -68,7 +67,7 @@ enum InstrumentRange {
       let names = outside.map(name).joined(separator: ", ")
       return DSLDiagnostic(
         severity: .warning, code: DSLDiagnostic.Code.outOfRange,
-        message: "\(names) \(outside.count == 1 ? "is" : "are") outside the instrument's range, \(name(range.lowerBound))–\(name(range.upperBound))",
+        message: "\(names) \(outside.count == 1 ? "is" : "are") outside the voice's range, \(name(range.lowerBound))–\(name(range.upperBound))",
         voice: voice, measure: index + 1)
     }
   }

@@ -51,6 +51,19 @@ public extension Voice {
     copy.program = min(max(program, 0), 127)
     return copy
   }
+
+  /// Checks the voice's notes against `range`, at sounding pitch, in place of its instrument's: for a player's
+  /// own limits, a singer, or an instrument the built-in table doesn't know. A note outside it gets an
+  /// `out-of-range` warning, with or without an instrument.
+  ///
+  /// ```swift
+  /// Voice("Soprano") { … }.playableRange(.c4 ... .a5)
+  /// ```
+  func playableRange(_ range: ClosedRange<Pitch>) -> Voice {
+    var copy = self
+    copy.playableRange = range
+    return copy
+  }
 }
 
 /// How loud the notes are by where they fall in the bar: the first beat, the other strong beats, the rest

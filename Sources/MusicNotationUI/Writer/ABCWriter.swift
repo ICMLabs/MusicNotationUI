@@ -94,7 +94,9 @@ enum ABCWriter {
     for (voice, w) in zip(voices, written) {
       let pitches = w.bars.flatMap(\.pitches)
       if let low = pitches.min(), let high = pitches.max() { ranges[voice.id] = low...high }
-      if let program = voice.program { diagnostics += InstrumentRange.check(w.bars.map(\.pitches), program: program, voice: voice.id) }
+      if let range = voice.playableRange ?? voice.program.flatMap(InstrumentRange.of) {
+        diagnostics += InstrumentRange.check(w.bars.map(\.pitches), range: range, voice: voice.id)
+      }
     }
     // Every voice breaks its lines at the first voice's breaks, so the systems line up.
     let breaks = lineBreaks(written[0].bars, perLine: header.barsPerLine ?? measuresPerLine)

@@ -105,7 +105,15 @@ violin.range(of: "Violin")   // G3...G4
 
 A voice played on an instrument (`.instrument(.violin)`) is checked against what that instrument can play.
 A note outside it gets an `out-of-range` warning in ``Score/diagnostics``, one for each bar, such as "D3 is
-outside the instrument's range, G3–A7". `GMInstrument.range` gives each range, at sounding pitch.
+outside the voice's range, G3–A7". `GMInstrument.range` gives each range, at sounding pitch.
+
+The built-in ranges are generous: they flag notes the instrument can't play, not ones a beginner would avoid.
+Set your own with `.playableRange(_:)`, for a player's limits, a singer, or an instrument the table doesn't
+know. It replaces the instrument's range, and works on a voice with no instrument:
+
+```swift
+Voice("Soprano") { Measure { Notes(.c4, .e4, .g4, .c5) } }.playableRange(.c4 ... .a5)
+```
 
 The Pro edition also reads the augmented sixths (`It+6`, `Fr+6`, `Ger+6`) and names a chord from its notes.
 

@@ -93,4 +93,19 @@ import Testing
     #expect(warnings.first?.message.contains("D3") == true)
     #expect(GMInstrument.violin.range == Pitch.g3...Pitch.a7)
   }
+
+  @Test func playableRangeOverridesTheInstrument() {
+    let singer = Score {
+      TimeSignature(4, 4)
+      Voice("Soprano") { Measure { Note(.b3); Note(.c4); Note(.a5); Note(.c6) } }.playableRange(.c4 ... .a5)
+    }
+    let warnings = singer.diagnostics.filter { $0.code == DSLDiagnostic.Code.outOfRange }
+    #expect(warnings.count == 1)
+    #expect(warnings.first?.message == "B3, C6 are outside the voice's range, C4–A5")
+    let widened = Score {
+      TimeSignature(4, 4)
+      Voice("violin") { Measure { Note(.f3).whole } }.instrument(.violin).playableRange(.f3 ... .a7)
+    }
+    #expect(widened.diagnostics.isEmpty)
+  }
 }
