@@ -30,5 +30,5 @@ exchange** music:
 - Transforms on a built score: slicing, appending, parts, comparison and analysis (key, harmony, voice leading).
 - Notation beyond abcjs: styled noteheads, tremolos and microtones.
 - A full music-theory library, with key estimation and analysis.
-- A bundled sound set, and audio export to WAV and M4A.
+- Real instruments from any SoundFont or DLS file you supply, including on iPad, and audio export to WAV and M4A.
 - A commercial license and priority support.
