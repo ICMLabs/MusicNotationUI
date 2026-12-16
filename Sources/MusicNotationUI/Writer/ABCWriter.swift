@@ -45,6 +45,8 @@ enum ABCWriter {
     var abc: String
     var diagnostics: [DSLDiagnostic]
     var voiceIDs: [String]
+    /// Each voice's lowest and highest pitch, for the voices that sound any.
+    var ranges: [String: ClosedRange<Pitch>] = [:]
   }
 
   static func write(_ components: [any ScoreComponent]) -> Output {
@@ -88,6 +90,14 @@ enum ABCWriter {
           message: "only one line of lyrics is drawn under a staff; \(sources - 1) more left out", voice: voice.id))
       }
     }
+    var ranges: [String: ClosedRange<Pitch>] = [:]
+    for (voice, w) in zip(voices, written) {
+      let pitches = w.bars.flatMap(\.pitches)
+      if let low = pitches.min(), let high = pitches.max() { ranges[voice.id] = low...high }
+      if let range = voice.playableRange ?? voice.program.flatMap(InstrumentRange.of) {
+        diagnostics += InstrumentRange.check(w.bars.map(\.pitches), range: range, voice: voice.id)
+      }
+    }
     // Every voice breaks its lines at the first voice's breaks, so the systems line up.
     let breaks = lineBreaks(written[0].bars, perLine: header.barsPerLine ?? measuresPerLine)
     for i in written.indices { written[i].lines = lines(of: written[i], breaks: breaks) }
@@ -117,7 +127,8 @@ enum ABCWriter {
     }
     out += written.flatMap(\.words).flatMap { $0.split(separator: "\n", omittingEmptySubsequences: false) }
       .map { "W:" + $0 }
-    return Output(abc: out.joined(separator: "\n") + "\n", diagnostics: diagnostics, voiceIDs: voices.map(\.id))
+    return Output(abc: out.joined(separator: "\n") + "\n", diagnostics: diagnostics, voiceIDs: voices.map(\.id),
+                  ranges: ranges)
   }
 
   /// Score components with the ones that stand for others (a lead sheet) replaced by what they stand for.

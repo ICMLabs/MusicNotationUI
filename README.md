@@ -36,7 +36,8 @@ struct TuneView: View {
 
 - **A declarative score DSL.** Notes, rests, chords, ties, tuplets, grace notes, chord symbols, lyrics,
   dynamics and articulations; repeats, endings and jumps; several voices, staves, grand staves and staff
-  groups; scales, arpeggios and transposition helpers. Mistakes come back as diagnostics, not crashes.
+  groups; scales, arpeggios and transposition helpers; intervals, pitch sets, inversions, slash chords and
+  Roman-numeral progressions. Mistakes come back as diagnostics, not crashes.
 - **`ScoreView`** draws the score with SwiftUI, and lights the notes as they play (`.highlighting(player)`).
 - **`ScorePlayer`** plays it, with tempo, transposition, muting and looping.
 - **Export** to SVG (`toSVG()`), MIDI (`toMIDI()`) and vector PDF (`toPDF()`).

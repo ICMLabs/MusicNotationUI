@@ -22,6 +22,8 @@ public struct Score: Sendable {
   private let found: [DSLDiagnostic]
   /// The voice IDs in the order the engine numbers voices (for muting by name).
   package let voiceIDs: [String]
+  /// Each voice's lowest and highest pitch.
+  private let ranges: [String: ClosedRange<Pitch>]
 
   /// Creates a score from a declarative builder.
   public init(@ScoreBuilder _ builder: () -> [any ScoreComponent]) {
@@ -34,11 +36,24 @@ public struct Score: Sendable {
     abc = output.abc
     found = output.diagnostics
     voiceIDs = output.voiceIDs
+    ranges = output.ranges
   }
 
   /// What the writer noticed that is probably not what you meant: a measure that doesn't fill its meter, a
   /// component it can't place. Never stops the score from being drawn. Empty for a clean score.
   public var diagnostics: [DSLDiagnostic] { found }
+
+  /// The lowest and highest pitch that `voice` sounds (its ambitus), or the whole score's when `voice` is nil;
+  /// nil when there are no notes. Chord tones, grace notes and overlay layers count.
+  ///
+  /// ```swift
+  /// score.range(of: "melody")       // D4...G5
+  /// ```
+  public func range(of voice: String? = nil) -> ClosedRange<Pitch>? {
+    let ranges = voice.map { id in self.ranges[id].map { [$0] } ?? [] } ?? Array(self.ranges.values)
+    guard let low = ranges.map(\.lowerBound).min(), let high = ranges.map(\.upperBound).max() else { return nil }
+    return low...high
+  }
 }
 
 extension Score: Equatable {
@@ -62,6 +77,8 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     public static let unsupportedComponent = "unsupported-component"
     /// A rhythm pattern's text couldn't all be read, or it was given more pitches than it has hits.
     public static let rhythmPattern = "rhythm-pattern"
+    /// A note is outside the range of the voice's instrument (``GMInstrument/range``).
+    public static let outOfRange = "out-of-range"
   }
 
   public let severity: Severity

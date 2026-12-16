@@ -52,6 +52,8 @@ public struct Voice: ScoreComponent {
   public var octave: Int?
   /// The General MIDI program, set with ``instrument(program:)``.
   var program: Int?
+  /// The range its notes are checked against, set with ``playableRange(_:)``; else the instrument's.
+  var playableRange: ClosedRange<Pitch>?
 
   /// Creates a voice.
   /// - Parameters:
