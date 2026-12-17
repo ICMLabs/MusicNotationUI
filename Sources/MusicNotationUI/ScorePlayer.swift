@@ -40,6 +40,9 @@ public final class ScorePlayer {
     didSet { if soloedVoices != oldValue { remix() } }
   }
 
+  /// Why the last ``PlayButton`` press failed to start, or nil.
+  public internal(set) var lastError: (any Error)?
+
   /// The notes sounding now, in the drawing's coordinates, for `ScoreView`'s highlight.
   package private(set) var activeNotes: [NoteBox] = []
   /// Milliseconds from the start.

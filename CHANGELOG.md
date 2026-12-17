@@ -4,6 +4,28 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+
+- SwiftUI's `ForEach` inside a music builder fails with "ForEach is for views: … write a for loop" instead of
+  "no exact matches in call to buildExpression".
+- `View.highlighting(_:)`: lights the notes a player sounds in every score inside, so it works after `.padding()` or
+  any other modifier. A score's own `highlighting(_:)` still wins.
+- `PlayButton`: plays a score and reads Stop while it plays, with the same initializers as MusicNotationUI Pro's.
+- `View.scorePlayer(_:)`: one player for every `PlayButton` and `ScoreView` inside, stopped when the view goes.
+- `ScorePlayer.lastError`: why the last `PlayButton` press failed to start.
+- `PlayButton(_:image:score:)`: a play button with an image from your asset catalog, as `Button(_:image:)` has.
+- Xcode previews for `ScoreView` and `PlayButton`.
+
+### Changed
+
+- A score's text (title, lyrics, chord symbols) follows Dynamic Type, up to the xxxLarge size.
+- Under Differentiate Without Color the notes a player lights are outlined as well as tinted; under Increase
+  Contrast the tint is stronger.
+- While a score lays out, `ScoreView` shows a progress indicator, which VoiceOver reads as in progress rather than
+  as an empty picture. Its "This tune could not be drawn." message is a localizable key.
+
 ## [0.5.0] - unreleased
 
 The DSL becomes as programmable as SwiftUI in two more ways, and more of its API is spelled the same as in

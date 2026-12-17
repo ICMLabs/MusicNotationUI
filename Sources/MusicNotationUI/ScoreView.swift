@@ -52,8 +52,10 @@ public struct ScoreView: View {
   private let highlighted: [NoteBox]
   /// Lights the notes it sounds while it plays this view's score; see ``highlighting(_:)``.
   private var player: ScorePlayer?
+  /// The player set with `View.highlighting(_:)` around this view; this view's own wins.
+  @Environment(\.highlightingPlayer) private var scopedPlayer
   @State private var layout: ScoreLayout?
-  @State private var failure: String?
+  @State private var failed = false
 
   /// Shows the score the builder makes.
   public init(@ScoreBuilder _ builder: () -> [any ScoreComponent]) {
@@ -75,21 +77,22 @@ public struct ScoreView: View {
     Group {
       if let layout {
         ScoreTiles(drawing: layout.drawing, highlighted: litNotes, lazy: true)
-      } else if let failure {
-        Text(failure).foregroundStyle(.secondary)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Self.accessibilityLabel(abc: abc))
+          .accessibilityAddTraits(.isImage)
+      } else if failed {
+        Text("This tune could not be drawn.").foregroundStyle(.secondary)
       } else {
-        Color.clear.frame(height: 1)
+        // Read by VoiceOver as in progress, not as a picture that isn't there yet.
+        ProgressView().frame(maxWidth: .infinity)
       }
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Self.accessibilityLabel(abc: abc))
-    .accessibilityAddTraits(.isImage)
     .task(id: LayoutCache.Key(abc: abc, options: options)) {
       do {
         layout = try await ScoreLayout.make(abc: abc, options: options)
-        failure = nil
+        failed = false
       } catch {
-        failure = "This tune could not be drawn."
+        failed = true
       }
     }
   }
@@ -110,7 +113,7 @@ public struct ScoreView: View {
   }
 
   private var litNotes: [NoteBox] {
-    guard let player else { return highlighted }
+    guard let player = player ?? scopedPlayer else { return highlighted }
     return Self.lit(player.activeNotes, playing: player.loaded, shown: LayoutCache.Key(abc: abc, options: options.drawing))
   }
 
@@ -125,6 +128,25 @@ public struct ScoreView: View {
       .first { $0.hasPrefix("T:") }
       .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces) }
     return title.map { "Sheet music: \($0)" } ?? "Sheet music"
+  }
+}
+
+extension EnvironmentValues {
+  /// The player whose notes every score inside lights.
+  @Entry var highlightingPlayer: ScorePlayer? = nil
+}
+
+public extension View {
+  /// Lights the notes `player` sounds in every score inside while it plays that score, as
+  /// ``ScoreView/highlighting(_:)`` does; it works after any other modifier. A score's own `highlighting(_:)` wins.
+  ///
+  /// ```swift
+  /// ScoreView(score: tune)
+  ///     .padding()
+  ///     .highlighting(player)
+  /// ```
+  func highlighting(_ player: ScorePlayer) -> some View {
+    environment(\.highlightingPlayer, player)
   }
 }
 
@@ -156,20 +178,50 @@ package struct ScoreTiles: View {
   }
 }
 
-/// One system. Ink is drawn in the foreground style, so it follows dark mode.
+/// One system. Ink is drawn in the foreground style, so it follows dark mode; its text follows Dynamic Type, and the
+/// lit notes show by shape as well as color when the reader asks for that.
 struct TileCanvas: View {
   let tile: ScoreDrawing.Tile
   let pageWidth: CGFloat
   let highlighted: [NoteBox]
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  /// A lit note's wash, and under Increase Contrast. App choice.
+  static let litOpacity = 0.25
+  static let litOpacityIncreasedContrast = 0.45
+  /// Under Differentiate Without Color a lit note is outlined too, so it doesn't show by hue alone. App choice.
+  static let litOutlineWidth: CGFloat = 1.5
+
+  /// How much larger than the default (Large) a Dynamic Type size draws text: Apple's body sizes over 17 pt.
+  // shortcut: the text grows in place, without re-laying out the score, so the sizes stop at xxxLarge (about a
+  // third larger), past which words would run into the notes; lift the cap when the engine can lay text out larger.
+  static func textScale(for size: DynamicTypeSize) -> CGFloat {
+    let body: CGFloat = switch size {
+    case .xSmall: 14
+    case .small: 15
+    case .medium: 16
+    case .large: 17
+    case .xLarge: 19
+    case .xxLarge: 21
+    default: 23
+    }
+    return body / 17
+  }
 
   var body: some View {
     Canvas { context, size in
       let scale = size.width / max(pageWidth, 1)
       context.scaleBy(x: scale, y: scale)
       context.translateBy(x: -tile.rect.minX, y: -tile.rect.minY)
+      let litOpacity = contrast == .increased ? Self.litOpacityIncreasedContrast : Self.litOpacity
       for note in highlighted {
-        context.fill(Path(roundedRect: note.rect.insetBy(dx: -2, dy: 0), cornerRadius: 3),
-                     with: .color(.accentColor.opacity(0.25)))
+        let box = Path(roundedRect: note.rect.insetBy(dx: -2, dy: 0), cornerRadius: 3)
+        context.fill(box, with: .color(.accentColor.opacity(litOpacity)))
+        if differentiateWithoutColor {
+          context.stroke(box, with: .color(.accentColor), lineWidth: Self.litOutlineWidth)
+        }
       }
       for item in tile.items {
         switch item {
@@ -186,7 +238,8 @@ struct TileCanvas: View {
   }
 
   private func draw(_ run: ScoreDrawing.TextRun, in context: inout GraphicsContext) {
-    var font = Font.custom(run.serif ? "Times New Roman" : "Helvetica", fixedSize: run.size)
+    var font = Font.custom(run.serif ? "Times New Roman" : "Helvetica",
+                           fixedSize: run.size * Self.textScale(for: dynamicTypeSize))
     if run.bold { font = font.bold() }
     if run.italic { font = font.italic() }
     var resolved = context.resolve(Text(run.string).font(font))
@@ -197,4 +250,15 @@ struct TileCanvas: View {
     context.draw(resolved, in: CGRect(x: run.origin.x - run.anchor * size.width, y: run.origin.y - baseline,
                                       width: size.width, height: size.height))
   }
+}
+
+#Preview("A scale") {
+  ScoreView {
+    Title("Scale"); TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Note(.c); Note(.d); Note(.e); Note(.f) }
+      Measure { Note(.g); Note(.a); Note(.b); Note(.c, octave: 5) }
+    }
+  }
+  .padding()
 }

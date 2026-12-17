@@ -4,6 +4,8 @@
 // `switch`, `for` loops, optional components, `if #available`, arrays or sequences of its component type from helper
 // functions, and your own components (`ComposedComponent`), spread out where they stand.
 
+import SwiftUI
+
 /// Builds the top-level components of a ``Score``.
 @resultBuilder
 public enum ScoreBuilder {
@@ -139,4 +141,30 @@ public extension ScoreBuilder {
   static func buildExpression(_ measure: Measure) -> [any ScoreComponent] { fatalError("unavailable") }
   @available(*, unavailable, message: "a Score holds its title, key and the like, and voices: put notes in a Measure inside a Voice")
   static func buildExpression(_ note: Note) -> [any ScoreComponent] { fatalError("unavailable") }
+}
+
+// SwiftUI's `ForEach` is a view; Swift's `for` loop does its job in every music builder.
+public extension ScoreBuilder {
+  @available(*, unavailable, message: "ForEach is for views: in a music builder write a for loop, for item in data { … }")
+  static func buildExpression<Data, ID, Content>(_ forEach: ForEach<Data, ID, Content>) -> [any ScoreComponent] {
+    fatalError("unavailable")
+  }
+}
+public extension VoiceBuilder {
+  @available(*, unavailable, message: "ForEach is for views: in a music builder write a for loop, for item in data { … }")
+  static func buildExpression<Data, ID, Content>(_ forEach: ForEach<Data, ID, Content>) -> [any VoiceComponent] {
+    fatalError("unavailable")
+  }
+}
+public extension MeasureBuilder {
+  @available(*, unavailable, message: "ForEach is for views: in a music builder write a for loop, for item in data { … }")
+  static func buildExpression<Data, ID, Content>(_ forEach: ForEach<Data, ID, Content>) -> [any MeasureComponent] {
+    fatalError("unavailable")
+  }
+}
+public extension ChordBuilder {
+  @available(*, unavailable, message: "ForEach is for views: in a music builder write a for loop, for item in data { … }")
+  static func buildExpression<Data, ID, Content>(_ forEach: ForEach<Data, ID, Content>) -> [any ChordComponent] {
+    fatalError("unavailable")
+  }
 }
