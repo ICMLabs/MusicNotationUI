@@ -41,6 +41,9 @@ var body: some View {
 }
 ```
 
+``PlayButton`` does the same with less code: `PlayButton(tune) { try await player.play(tune, countIn: true) }` plays
+your way, and it shows a spinner while the score renders and reads Stop while it plays.
+
 `play` can move the sound by semitones, loop, and count in a bar first. The player's settings ``ScorePlayer/rate``,
 ``ScorePlayer/mutedVoices`` and ``ScorePlayer/soloedVoices`` set the speed and mute or solo voices by name. The player
 is observable: `isPlaying` and `progress` update as it plays.

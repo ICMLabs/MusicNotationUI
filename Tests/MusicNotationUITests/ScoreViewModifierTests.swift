@@ -42,4 +42,28 @@
     #expect(TileCanvas.textScale(for: .accessibility5) == TileCanvas.textScale(for: .xxxLarge))
   }
 }
+@MainActor @Suite struct PlayButtonTests {
+  private let tune = Score { Voice { Measure { Note(.c4); Note(.d4) } } }
+
+  @Test func formsCompileAsInPro() {
+    let player = ScorePlayer()
+    _ = PlayButton(tune)
+    _ = PlayButton(tune, player: player, loop: true)
+    _ = PlayButton("Loop", systemImage: "repeat", score: tune, loop: true)
+    _ = PlayButton(tune) { try await player.play(tune, countIn: true) }
+    _ = VStack { ScoreView(score: tune); PlayButton(tune) }.scorePlayer(player)
+    #expect(PlayButton.defaultSystemImage == "play.fill")
+  }
+
+  @Test func idleReadsPlay() {
+    #expect(!PlayButton.isBusy(ScorePlayer(), playing: tune.abc, started: nil))
+  }
+
+  @Test func scorePlayerSetsTheButtonsPlayerAndTheHighlight() async throws {
+    let player = ScorePlayer()
+    var seen: ScorePlayer?
+    try await ScoreViewModifierTests.host(Probe { seen = $0 }.scorePlayer(player)) { seen != nil }
+    #expect(seen === player)
+  }
+}
 #endif

@@ -45,12 +45,16 @@ reads it as sheet music with its title.
 ```swift
 @State private var player = ScorePlayer()
 
-ScoreView(score: tune).highlighting(player)
-Button("Play") { Task { try await player.play(tune) } }
+VStack {
+    ScoreView(score: tune)
+    PlayButton(tune)
+}
+.scorePlayer(player)
 ```
 
-``ScoreView/highlighting(_:)`` lights the notes the player is sounding while it plays that view's score, so one
-player can serve a page of several scores.
+``PlayButton`` plays the score and reads Stop while it plays. ``SwiftUICore/View/scorePlayer(_:)`` hands the player to
+every button inside and lights the notes it sounds in every score inside, while it plays that score, so one player
+can serve a page of several scores; ``ScoreView/highlighting(_:)`` does the lighting for one score.
 
 ``ScorePlayer/play(_:transpose:loop:countIn:)`` can move the sound by semitones, loop, and count in a bar first;
 the player's ``ScorePlayer/rate``, ``ScorePlayer/mutedVoices`` and ``ScorePlayer/soloedVoices`` set the speed and

@@ -10,6 +10,9 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 - `View.highlighting(_:)`: lights the notes a player sounds in every score inside, so it works after `.padding()` or
   any other modifier. A score's own `highlighting(_:)` still wins.
+- `PlayButton`: plays a score and reads Stop while it plays, with the same initializers as MusicNotationUI Pro's.
+- `View.scorePlayer(_:)`: one player for every `PlayButton` and `ScoreView` inside, stopped when the view goes.
+- `ScorePlayer.lastError`: why the last `PlayButton` press failed to start.
 
 ### Changed
 
