@@ -6,7 +6,18 @@
 /// Builds the voices of a ``Staff``.
 @resultBuilder
 public enum StaffBuilder {
-  public static func buildBlock(_ voices: Voice...) -> [Voice] { voices }
+  public static func buildExpression(_ voice: Voice) -> [Voice] { [voice] }
+  /// An optional voice: nothing when `nil`.
+  public static func buildExpression(_ voice: Voice?) -> [Voice] { voice.map { [$0] } ?? [] }
+  public static func buildExpression(_ voices: [Voice]) -> [Voice] { voices }
+  public static func buildBlock() -> [Voice] { [] }
+  public static func buildPartialBlock(first: [Voice]) -> [Voice] { first }
+  public static func buildPartialBlock(accumulated: [Voice], next: [Voice]) -> [Voice] { accumulated + next }
+  public static func buildOptional(_ component: [Voice]?) -> [Voice] { component ?? [] }
+  public static func buildEither(first component: [Voice]) -> [Voice] { component }
+  public static func buildEither(second component: [Voice]) -> [Voice] { component }
+  public static func buildArray(_ components: [[Voice]]) -> [Voice] { components.flatMap(\.self) }
+  public static func buildLimitedAvailability(_ component: [Voice]) -> [Voice] { component }
 }
 
 /// Voices drawn on one staff, the first with its stems up and the rest with their stems down: soprano and alto on
@@ -42,7 +53,19 @@ public struct Staff: ScoreComponent {
 public enum StaffGroupBuilder {
   public static func buildExpression(_ voice: Voice) -> [[Voice]] { [[voice]] }
   public static func buildExpression(_ staff: Staff) -> [[Voice]] { [staff.voices] }
-  public static func buildBlock(_ staves: [[Voice]]...) -> [[Voice]] { staves.flatMap(\.self) }
+  /// An optional voice: nothing when `nil`.
+  public static func buildExpression(_ voice: Voice?) -> [[Voice]] { voice.map { [[$0]] } ?? [] }
+  /// An optional staff: nothing when `nil`.
+  public static func buildExpression(_ staff: Staff?) -> [[Voice]] { staff.map { [$0.voices] } ?? [] }
+  public static func buildExpression(_ voices: [Voice]) -> [[Voice]] { voices.map { [$0] } }
+  public static func buildBlock() -> [[Voice]] { [] }
+  public static func buildPartialBlock(first: [[Voice]]) -> [[Voice]] { first }
+  public static func buildPartialBlock(accumulated: [[Voice]], next: [[Voice]]) -> [[Voice]] { accumulated + next }
+  public static func buildOptional(_ component: [[Voice]]?) -> [[Voice]] { component ?? [] }
+  public static func buildEither(first component: [[Voice]]) -> [[Voice]] { component }
+  public static func buildEither(second component: [[Voice]]) -> [[Voice]] { component }
+  public static func buildArray(_ components: [[[Voice]]]) -> [[Voice]] { components.flatMap(\.self) }
+  public static func buildLimitedAvailability(_ component: [[Voice]]) -> [[Voice]] { component }
 }
 
 /// Staves joined by a brace or a bracket at the start of every line: `%%score`.
@@ -73,6 +96,11 @@ public struct StaffGroup: ScoreComponent {
   public var voices: [Voice] { staves.flatMap(\.self) }
 
   /// Creates a group of staves.
+  init(kind: Kind, staves: [[Voice]]) {
+    self.kind = kind
+    self.staves = staves
+  }
+
   public init(_ kind: Kind = .brace, @StaffGroupBuilder _ builder: () -> [[Voice]]) {
     self.kind = kind
     staves = builder()
@@ -94,6 +122,8 @@ public struct GrandStaff: ScoreComponent {
   public var voices: [Voice] { staves.flatMap(\.self) }
 
   /// Creates a grand staff.
+  init(staves: [[Voice]]) { self.staves = staves }
+
   public init(@StaffGroupBuilder _ builder: () -> [[Voice]]) {
     staves = builder()
   }

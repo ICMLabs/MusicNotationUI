@@ -31,7 +31,10 @@ public struct Composer: HeaderComponent {
 /// Where the tune comes from.
 public struct Origin: HeaderComponent {
   public let value: String
-  public init(_ value: String) { self.value = value }
+  /// Creates the origin line from text used as written.
+  public init(_ value: some StringProtocol) { self.value = String(value) }
+  /// Creates the origin line from your app's string catalog, as `Text("…")` looks a literal up.
+  public init(_ key: LocalizedStringResource) { value = String(localized: key) }
 }
 
 /// The tune's type: a jig, a reel, a waltz.

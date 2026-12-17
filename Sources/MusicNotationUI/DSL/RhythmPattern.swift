@@ -204,11 +204,38 @@ public struct RhythmPattern: Sendable, Hashable, ExpressibleByStringLiteral {
 }
 
 /// A ``RhythmPattern`` filled with pitches: the notes, rests and tuplets it makes. Put it in a ``Measure``.
+///
+/// It takes the note modifiers as a ``Notes`` run does: `clave.notes(.c4, .e4).staccato().f` puts a staccato on
+/// every note, the dynamic on the first, a tie on the last.
 public struct RhythmicNotes: MeasureComponent {
   let components: [any MeasureComponent]
   let problems: [String]
+  var marks: [NoteMark] = []
 }
 
-extension RhythmicNotes: MeasureLowering {
-  func lowered() -> [any MeasureComponent] { components }
+extension RhythmicNotes: MeasureLowering, NoteMarkable {
+  @_documentation(visibility: internal)
+  public func marked(_ mark: NoteMark) -> RhythmicNotes {
+    var copy = self
+    copy.marks.append(mark)
+    return copy
+  }
+
+  func lowered() -> [any MeasureComponent] {
+    var out = components
+    var count = 0
+    _ = NoteMapping.map(out) { count += 1; return $0 }
+    for mark in marks where count > 0 {
+      var index = 0
+      out = NoteMapping.map(out) { note in
+        defer { index += 1 }
+        switch mark.kind {
+        case .decoration: return note.marked(mark)
+        case .tie: return index == count - 1 ? note.marked(mark) : note
+        default: return index == 0 ? note.marked(mark) : note
+        }
+      }
+    }
+    return out
+  }
 }

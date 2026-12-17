@@ -69,7 +69,7 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     case warning
   }
 
-  /// The stable code of a finding: `diagnostic.code == .measureDuration`.
+  /// The stable code of a finding: `diagnostic.code == .measureLength`.
   public struct Code: RawRepresentable, Hashable, Sendable, CustomStringConvertible {
     /// The code's text, as `"measure-duration"`.
     public let rawValue: String
@@ -79,7 +79,7 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     public var description: String { rawValue }
 
     /// A measure's notes don't add up to its time signature.
-    public static let measureDuration = Code(rawValue: "measure-duration")
+    public static let measureLength = Code(rawValue: "measure-duration")
     /// A component was placed where it can't be written, and was dropped.
     public static let unsupportedComponent = Code(rawValue: "unsupported-component")
     /// A rhythm pattern's text couldn't all be read, or it was given more pitches than it has hits.

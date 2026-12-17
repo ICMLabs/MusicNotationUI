@@ -69,14 +69,25 @@ extension ABCWriter {
         case let tuplet as Tuplet:
           writeTuplet(tuplet, scale: scale)
         case let grace as Grace:
-          var token = noteToken(grace.main, chained: false, scale: scale)
+          var token: Token
+          let marks: [NoteMark]
+          if let chord = grace.main as? Chord {
+            token = chordToken(chord, chained: false, scale: scale)
+            marks = chord.marks
+          } else if let note = grace.main as? Note {
+            token = noteToken(note, chained: false, scale: scale)
+            marks = note.marks
+          } else {
+            diagnostics.append(ABCWriter.unsupported(grace.main, voice: voice, measure: measure))
+            break
+          }
           let notes = grace.graceNotes.compactMap { $0 as? Note }.map { note in
             pitch(note) + (note.duration.map { length(Fraction($0)) } ?? "")
           }
-          token.pre = "{" + notes.joined() + "}" + token.pre
+          token.pre = "{" + (grace.slashed ? "/" : "") + notes.joined() + "}" + token.pre
           sounded += grace.graceNotes.compactMap { ($0 as? Note)?.pitch(defaultOctave: octave) }
           append(token)
-          syllables.append(lyric(grace.main.marks))
+          syllables.append(lyric(marks))
         case let slur as Slur:
           span(slur.components, scale: scale, chained: chained, open: { $0.pre = "(" + $0.pre }, close: { $0.post += ")" })
         case let hairpin as Crescendo:

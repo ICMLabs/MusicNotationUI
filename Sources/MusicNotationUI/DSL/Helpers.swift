@@ -123,7 +123,8 @@ enum NoteMapping {
       case let span as Crescendo: [Crescendo { map(span.components, f) }]
       case let span as Decrescendo: [Decrescendo { map(span.components, f) }]
       case let grace as Grace:
-        [Grace(main: f(grace.main)) { grace.graceNotes.map { ($0 as? Note).map(f) ?? $0 } }]
+        [Grace(main: (grace.main as? Note).map(f) ?? (grace.main as? Chord)?.mappingNotes(f) ?? grace.main,
+               slashed: grace.slashed, graceNotes: grace.graceNotes.map { ($0 as? Note).map(f) ?? $0 })]
       case let overlay as Overlay: [Overlay(layers: overlay.layers.map { layer in Layer { map(layer.components, f) } })]
       case let lowering as MeasureLowering: map(lowering.lowered(), f)
       default: [component]
@@ -247,7 +248,7 @@ public enum ChordSize: Int, Sendable, Hashable, CaseIterable {
 ///
 /// ```swift
 /// Measure { Scale(.major, tonic: .c).eighth }                 // C D E F G A B C
-/// Measure { Scale(.minorPentatonic, tonic: .a, octave: 4).quarter.descending.first(4) }
+/// Measure { Scale(.minorPentatonic, tonic: .a, octave: 4).quarter.direction(.down).first(4) }
 /// ```
 public struct Scale: MeasureComponent, Hashable {
   /// The scale's pattern.
@@ -261,13 +262,13 @@ public struct Scale: MeasureComponent, Hashable {
   /// Each note's length, or `nil` to take the length before it.
   var duration: NoteLength?
   /// The direction it runs.
-  public var direction: Direction = .up
+  public internal(set) var direction: Direction = .up
   /// Only the first notes, or `nil` for all.
-  public var limit: Int?
+  public internal(set) var limit: Int?
   /// How many octaves it spans.
-  public var octaveCount = 1
+  public internal(set) var octaveCount = 1
   /// The degree it starts on.
-  public var startDegree: ScaleDegree = .first
+  public internal(set) var startDegree: ScaleDegree = .first
   var semitoneShift = 0
   var marks: [NoteMark] = []
 
@@ -288,12 +289,9 @@ public struct Scale: MeasureComponent, Hashable {
   /// - Parameter length: Each note's length.
   /// - Returns: A copy of the scale with that length.
   public func length(_ length: NoteLength) -> Scale { with { $0.duration = length } }
-  /// Tonic up to the octave: ``Direction/up``.
-  public var ascending: Scale { with { $0.direction = .up } }
-  /// Octave down to the tonic: ``Direction/down``.
-  public var descending: Scale { with { $0.direction = .down } }
-  /// Up, then back down: ``Direction/upAndDown``.
-  public var roundTrip: Scale { with { $0.direction = .upAndDown } }
+  /// The direction it runs: `.direction(.down)` from the octave down to the tonic, `.direction(.upAndDown)` up and
+  /// back. Up is the default.
+  public func direction(_ direction: Direction) -> Scale { with { $0.direction = direction } }
   /// Only the first `n` notes.
   public func first(_ n: Int) -> Scale { with { $0.limit = max(n, 0) } }
   /// Spanning `n` octaves.
@@ -430,8 +428,6 @@ public struct Notes: MeasureComponent {
   public var retrograde: Notes { with { $0.items.reverse() } }
   /// Syllables for the notes in turn: `Notes(.c, .d, .e).lyrics("Twin-", "kle", "twin-")`.
   public func lyrics(_ syllables: String...) -> Notes { with { $0.lyricSyllables = syllables } }
-  /// The notes' pitches in `pattern`'s rhythm: `Notes(.c, .d, .e, .g).rhythm(clave)`.
-  public func rhythm(_ pattern: RhythmPattern) -> RhythmicNotes { pattern.filled(with: items) }
 
   private func with(_ change: (inout Notes) -> Void) -> Notes {
     var copy = self
@@ -543,7 +539,7 @@ public struct Phrase: VoiceComponent {
   /// The measures.
   public let components: [any VoiceComponent]
   /// How many times it is written out.
-  public private(set) var count: Int
+  public private(set) var copyCount: Int
   /// The octave for notes that don't state one, set with ``octave(_:)``; `nil` takes the voice's.
   public internal(set) var octave: Int?
   private var transforms: [@Sendable (Note) -> Note] = []
@@ -552,19 +548,19 @@ public struct Phrase: VoiceComponent {
   /// Creates a phrase.
   /// - Parameter builder: The phrase's measures.
   public init(@VoiceBuilder _ builder: () -> [any VoiceComponent]) {
-    self.init(components: builder(), count: 1, octave: nil)
+    self.init(components: builder(), copyCount: 1, octave: nil)
   }
 
-  init(components: [any VoiceComponent], count: Int, octave: Int?) {
+  init(components: [any VoiceComponent], copyCount: Int, octave: Int?) {
     self.components = components
-    self.count = count
+    self.copyCount = copyCount
     self.octave = octave
   }
 
   /// The phrase written `n` times, one after the other.
   public func copies(_ n: Int) -> Phrase {
     var copy = self
-    copy.count = max(n, 1)
+    copy.copyCount = max(n, 1)
     return copy
   }
 
@@ -622,7 +618,7 @@ extension Phrase: VoiceLowering {
     }) { note in
       transforms.reduce(note) { $1($0) }
     }
-    var measures = Array(repeating: once, count: count).flatMap(\.self)
+    var measures = Array(repeating: once, count: copyCount).flatMap(\.self)
     if let dynamicMark, let i = measures.firstIndex(where: { $0 is Measure }), var first = measures[i] as? Measure {
       first.components = MusicGroup { first.components }.dynamic(dynamicMark).lowered()
       measures[i] = first

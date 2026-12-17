@@ -131,9 +131,15 @@ enum DocExamples {
       Measure { Note(.d).whole }
       SystemBreak()
       Measure { Note(.e).whole }
-      Verses("Words printed under the music.")
+      Verses("Verses printed after the music.")
     }
   }
+
+  static let fonts: Score = {
+    let small = Score { Voice { Measure { Note(.c).whole }; Lyrics("Hush") } }
+      .font(FontSpec(family: "Times", size: 12), for: .lyrics, .verses)
+    return small
+  }()
 
   // MARK: - Repeats and navigation
 
@@ -195,7 +201,7 @@ enum DocExamples {
     TimeSignature(4, 4)
     Voice("1") {
       Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
-      Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
+      Measure { RhythmPattern("3(e e e) h").notes(.c4, .e4, .g4); Note(.c, octave: 5).quarter }
     }
   }
 
@@ -314,7 +320,7 @@ enum DocExamples {
   static let all: [(String, Score)] = [
     ("cheatSheet", cheatSheet), ("pitches", pitches), ("lengths", lengths), ("restsAndChords", restsAndChords),
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
-    ("overlay", overlay), ("layout", layout), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
+    ("overlay", overlay), ("layout", layout), ("fonts", fonts), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
     ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
     ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin), ("singer", singer),
@@ -350,7 +356,7 @@ struct DocPlayerExample: View {
 
 /// The 0.4 diagnostic code example.
 func docMigratedDiagnostics(_ score: Score) -> [String] {
-  let overfull = score.diagnostics.filter { $0.code == .measureDuration }
+  let overfull = score.diagnostics.filter { $0.code == .measureLength }
   let codes = overfull.map(\.code.rawValue)
   return codes
 }

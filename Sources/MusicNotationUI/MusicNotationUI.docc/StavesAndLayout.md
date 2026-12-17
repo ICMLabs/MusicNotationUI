@@ -67,14 +67,20 @@ Voice("1") {
     Measure { Note(.d).whole }
     SystemBreak()
     Measure { Note(.e).whole }
-    Verses("Words printed under the music.")
+    Verses("Verses printed after the music.")
 }
 ```
 
 ![Text, bar numbers and two measures to a line.](doc-layout)
 
 Settings also cover margins, the scale of everything, whether the tempo is printed, and the size of each kind of
-text. See ``Setting/Kind``.
+text. See ``Setting/Kind``. `.font(_:for:)` on the score sets the font of several kinds of text at once, or of all
+of them; a `Setting(.font(_:for:))` in the score wins for its kind:
+
+```swift
+let small = Score { Voice { Measure { Note(.c).whole }; Lyrics("Hush") } }
+  .font(FontSpec(family: "Times", size: 12), for: .lyrics, .verses)
+```
 
 ## Topics
 
@@ -95,6 +101,7 @@ text. See ``Setting/Kind``.
 - ``Setting``
 - ``BarNumbering``
 - ``FontSpec``
+- ``ScoreText``
 - ``FontWeight``
 - ``FontStyle``
 
