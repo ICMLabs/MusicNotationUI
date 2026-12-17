@@ -104,9 +104,8 @@ public extension Measure {
 public extension Voice {
   /// The voice with every note `semitones` up (or down). The key signature is not changed.
   func transposed(by semitones: Int) -> Voice {
-    var copy = Voice(id, octave: octave) { NoteMapping.mapVoice(components) { $0.transposed(by: semitones) } }
-    copy.clef = clef
-    copy.program = program
+    var copy = self
+    copy.components = NoteMapping.mapVoice(components) { $0.transposed(by: semitones) }
     return copy
   }
 }
@@ -132,18 +131,21 @@ enum NoteMapping {
     }
   }
 
-  static func mapVoice(_ components: [any VoiceComponent], _ f: (Note) -> Note) -> [any VoiceComponent] {
+  /// `f` on every note in `components`, and `measure` on every measure first.
+  static func mapVoice(_ components: [any VoiceComponent], measure g: (Measure) -> Measure = { $0 },
+                       _ f: (Note) -> Note) -> [any VoiceComponent] {
     components.flatMap { component -> [any VoiceComponent] in
       switch component {
       case let measure as Measure:
-        var copy = measure
-        copy.components = map(measure.components, f)
+        var copy = g(measure)
+        copy.components = map(copy.components, f)
         return [copy]
-      case let section as Repeat: return [Repeat { mapVoice(section.components, f) }]
-      case let ending as Ending: return [Ending(numbers: ending.numbers, components: mapVoice(ending.components, f))]
+      case let section as Repeat: return [Repeat { mapVoice(section.components, measure: g, f) }]
+      case let ending as Ending:
+        return [Ending(numbers: ending.numbers, components: mapVoice(ending.components, measure: g, f))]
       case let system as StaffSystem:
-        return [StaffSystem(barsPerLine: system.barsPerLine) { mapVoice(system.components, f) }]
-      case let lowering as VoiceLowering: return mapVoice(lowering.lowered(), f)
+        return [StaffSystem(barsPerLine: system.barsPerLine) { mapVoice(system.components, measure: g, f) }]
+      case let lowering as VoiceLowering: return mapVoice(lowering.lowered(), measure: g, f)
       default: return [component]
       }
     }
@@ -216,14 +218,14 @@ public extension ScaleKind {
   static let wH: ScaleKind = .wholeHalf
 }
 
-/// The direction a scale runs.
-public enum ScaleDirection: Sendable, Hashable {
-  /// Tonic up to the octave.
-  case ascending
-  /// Octave down to the tonic.
-  case descending
-  /// Up, then back down; the top note is shared.
-  case roundTrip
+/// The way a run of notes goes: a scale, a broken chord or an accompaniment's arpeggio.
+public enum Direction: Sendable, Hashable {
+  /// Lowest note first, up to the top.
+  case up
+  /// Highest note first, down to the bottom.
+  case down
+  /// Up, then back down; the top note is played once.
+  case upAndDown
 }
 
 /// A degree of a scale, counted from its tonic: `.first` is the tonic.
@@ -257,9 +259,9 @@ public struct Scale: MeasureComponent, Hashable {
   /// The tonic's scientific octave, or `nil` to take the measure's or voice's.
   public let octave: Int?
   /// Each note's length, or `nil` to take the length before it.
-  public var duration: NoteLength?
+  var duration: NoteLength?
   /// The direction it runs.
-  public var direction: ScaleDirection = .ascending
+  public var direction: Direction = .up
   /// Only the first notes, or `nil` for all.
   public var limit: Int?
   /// How many octaves it spans.
@@ -283,13 +285,15 @@ public struct Scale: MeasureComponent, Hashable {
   }
 
   /// The scale with each note this long.
-  public func length(_ d: NoteLength) -> Scale { with { $0.duration = d } }
-  /// Tonic up to the octave.
-  public var ascending: Scale { with { $0.direction = .ascending } }
-  /// Octave down to the tonic.
-  public var descending: Scale { with { $0.direction = .descending } }
-  /// Up, then back down.
-  public var roundTrip: Scale { with { $0.direction = .roundTrip } }
+  /// - Parameter length: Each note's length.
+  /// - Returns: A copy of the scale with that length.
+  public func length(_ length: NoteLength) -> Scale { with { $0.duration = length } }
+  /// Tonic up to the octave: ``Direction/up``.
+  public var ascending: Scale { with { $0.direction = .up } }
+  /// Octave down to the tonic: ``Direction/down``.
+  public var descending: Scale { with { $0.direction = .down } }
+  /// Up, then back down: ``Direction/upAndDown``.
+  public var roundTrip: Scale { with { $0.direction = .upAndDown } }
   /// Only the first `n` notes.
   public func first(_ n: Int) -> Scale { with { $0.limit = max(n, 0) } }
   /// Spanning `n` octaves.
@@ -318,9 +322,9 @@ public struct Scale: MeasureComponent, Hashable {
     let start = (startDegree.rawValue - 1) % count
     var up = (0...(count * octaveCount)).map { degreeNote(start + $0) }
     switch direction {
-    case .ascending: break
-    case .descending: up.reverse()
-    case .roundTrip: up += up.dropLast().reversed()
+    case .up: break
+    case .down: up.reverse()
+    case .upAndDown: up += up.dropLast().reversed()
     }
     if let limit { up = Array(up.prefix(limit)) }
     return up
@@ -352,7 +356,9 @@ public struct Scale: MeasureComponent, Hashable {
 }
 
 extension Scale: MeasureLowering, NoteMarkable, LengthSettable {
+  /// Each note's length as written, or `nil` when it takes the length before it.
   public var writtenLength: NoteLength? { duration }
+  @_documentation(visibility: internal)
   public func marked(_ mark: NoteMark) -> Scale { with { $0.marks.append(mark) } }
   func lowered() -> [any MeasureComponent] { Notes(notes: notes, duration: duration, marks: marks).lowered() }
 }
@@ -364,11 +370,11 @@ extension Scale: MeasureLowering, NoteMarkable, LengthSettable {
 /// last.
 public struct Notes: MeasureComponent {
   var items: [Note]
-  /// The notes' length, or `nil` to take the length before them.
-  public var duration: NoteLength?
+  /// The notes' length, or `nil` to take the length before them; read it as ``writtenLength``.
+  var duration: NoteLength?
   var marks: [NoteMark] = []
   /// Syllables for the notes in turn, set with ``lyrics(_:)``.
-  public var lyricSyllables: [String]?
+  var lyricSyllables: [String]?
 
   /// Notes on letters, in `octave` or the measure's.
   public init(_ steps: Step..., octave: Int? = nil) {
@@ -394,9 +400,26 @@ public struct Notes: MeasureComponent {
   public var pitches: [Pitch] { items.map { $0.pitch() } }
 
   /// The notes with this length.
-  public func length(_ d: NoteLength) -> Notes { with { $0.duration = d } }
-  /// The notes in scientific octave `octave` (each letter there).
-  public func octave(_ octave: Int) -> Notes { with { $0.items = $0.items.map { $0.octave(octave) } } }
+  /// - Parameter length: Each note's length.
+  /// - Returns: A copy of the run with that length.
+  public func length(_ length: NoteLength) -> Notes { with { $0.duration = length } }
+  /// The run moved so its first note is in scientific octave `octave` (middle C is in octave 4), the others keeping
+  /// their distance from it: `Notes(.b4, .c5, .d5).octave(5)` is B5 C6 D6. A note that states no octave counts
+  /// as octave 4. To move the run by octaves instead, use ``octave(by:)``.
+  /// - Parameter octave: The first note's octave.
+  /// - Returns: A copy of the run, every note's octave stated.
+  public func octave(_ octave: Int) -> Notes {
+    guard let first = pitches.first else { return self }
+    let shift = octave - (first.octave + Note.middleCOctave)
+    return with {
+      $0.items = $0.items.map { note in
+        var moved = note
+        moved.scientificOctave = note.pitch().octave + Note.middleCOctave + shift
+        moved.octaveShift = 0
+        return moved
+      }
+    }
+  }
   /// The notes moved by whole octaves.
   public func octave(by shift: Int) -> Notes { with { $0.items = $0.items.map { $0.octave(by: shift) } } }
   /// The notes `semitones` up (or down).
@@ -408,7 +431,7 @@ public struct Notes: MeasureComponent {
   /// Syllables for the notes in turn: `Notes(.c, .d, .e).lyrics("Twin-", "kle", "twin-")`.
   public func lyrics(_ syllables: String...) -> Notes { with { $0.lyricSyllables = syllables } }
   /// The notes' pitches in `pattern`'s rhythm: `Notes(.c, .d, .e, .g).rhythm(clave)`.
-  public func rhythm(_ pattern: RhythmPattern) -> RhythmicNotes { pattern.notes(items.map { $0.length(.quarter) }) }
+  public func rhythm(_ pattern: RhythmPattern) -> RhythmicNotes { pattern.filled(with: items) }
 
   private func with(_ change: (inout Notes) -> Void) -> Notes {
     var copy = self
@@ -418,12 +441,15 @@ public struct Notes: MeasureComponent {
 }
 
 extension Notes: MeasureLowering, NoteMarkable, LengthSettable {
+  /// The notes' length as written, or `nil` when they take the length before them.
   public var writtenLength: NoteLength? { duration }
+  @_documentation(visibility: internal)
   public func marked(_ mark: NoteMark) -> Notes { with { $0.marks.append(mark) } }
 
   func lowered() -> [any MeasureComponent] {
     var notes = items
-    if let duration, !notes.isEmpty { notes[0] = notes[0].length(duration) }
+    // On every note, not only the first, so a group's `.length(_:)` sees that each states its length.
+    if let duration { notes = notes.map { $0.length(duration) } }
     for mark in marks where !notes.isEmpty {
       switch mark.kind {
       case .decoration: notes = notes.map { $0.marked(mark) }
@@ -440,40 +466,33 @@ extension Notes: MeasureLowering, NoteMarkable, LengthSettable {
 
 // MARK: - Groups and phrases
 
-/// Notes (or measures) treated as one, so a modifier reaches all of them: `MusicGroup { … }.staccato()`.
+/// Notes in a measure treated as one, so a modifier reaches all of them: `MusicGroup { … }.staccato()`. For
+/// measures treated as one, use ``Phrase``.
 ///
 /// ```swift
 /// Measure { MusicGroup { Note(.c); Note(.e); Note(.g) }.eighth.octave(by: 1) }
-/// MusicGroup(measures: { Measure { … }; Measure { … } }).transposed(by: 2)   // in a Voice
 /// ```
-public struct MusicGroup: MeasureComponent, VoiceComponent {
-  /// The notes, or the measures.
-  public let components: [any Sendable]
-  private let isMeasures: Bool
+public struct MusicGroup: MeasureComponent {
+  /// The notes.
+  public let components: [any MeasureComponent]
   private var transforms: [@Sendable (Note) -> Note] = []
-  private var lengthChange: NoteLength?
   private var dynamicMark: Dynamic?
 
   /// A group of notes, for a ``Measure``.
   public init(@MeasureBuilder _ builder: () -> [any MeasureComponent]) {
     components = builder()
-    isMeasures = false
   }
 
-  /// A group of measures, for a ``Voice``.
-  public init(@VoiceBuilder measures builder: () -> [any VoiceComponent]) {
-    components = builder()
-    isMeasures = true
+  /// The length of every note in the group that states none; a note with its own length keeps it.
+  /// - Parameter length: The length for notes without one.
+  /// - Returns: A copy of the group.
+  public func length(_ length: NoteLength) -> MusicGroup { adding { $0.duration == nil ? $0.length(length) : $0 } }
+  /// The octave of every note in the group that states none; a note with its own octave keeps it.
+  /// - Parameter octave: The scientific octave (middle C is in octave 4) for notes without one.
+  /// - Returns: A copy of the group.
+  public func octave(_ octave: Int) -> MusicGroup {
+    adding { $0.scientificOctave == nil ? $0.octave(octave) : $0 }
   }
-
-  /// Every note this long.
-  public func length(_ value: NoteLength) -> MusicGroup {
-    var copy = self
-    copy.lengthChange = value
-    return copy
-  }
-  /// Every note in scientific octave `octave`.
-  public func octave(_ octave: Int) -> MusicGroup { adding { $0.octave(octave) } }
   /// Every note moved by whole octaves.
   public func octave(by shift: Int) -> MusicGroup { adding { $0.octave(by: shift) } }
   /// Every note `semitones` up (or down).
@@ -499,53 +518,41 @@ public struct MusicGroup: MeasureComponent, VoiceComponent {
     return copy
   }
 
-  fileprivate func apply(_ note: Note) -> Note {
-    var note = note
-    if let lengthChange { note = note.length(lengthChange) }
-    return transforms.reduce(note) { $1($0) }
-  }
+  fileprivate func apply(_ note: Note) -> Note { transforms.reduce(note) { $1($0) } }
 }
 
-extension MusicGroup: MeasureLowering, VoiceLowering {
+extension MusicGroup: MeasureLowering {
   func lowered() -> [any MeasureComponent] {
-    guard !isMeasures else { return [] }
-    var notes = NoteMapping.map(components.compactMap { $0 as? any MeasureComponent }, apply)
+    var notes = NoteMapping.map(components, apply)
     if let dynamicMark, let i = notes.firstIndex(where: { $0 is Note || $0 is Chord }) {
       notes[i] = (notes[i] as? Note)?.dynamic(dynamicMark) ?? (notes[i] as! Chord).dynamic(dynamicMark)
     }
     return notes
   }
-
-  func lowered() -> [any VoiceComponent] {
-    let voice = isMeasures ? components.compactMap { $0 as? any VoiceComponent } : []
-    var measures = NoteMapping.mapVoice(voice, apply)
-    if let dynamicMark, let i = measures.firstIndex(where: { $0 is Measure }), var first = measures[i] as? Measure {
-      first.components = MusicGroup { first.components }.dynamic(dynamicMark).lowered()
-      measures[i] = first
-    }
-    return measures
-  }
 }
 
-/// Measures written as one unit, optionally several times over: `Phrase { … }.copies(2)`.
+/// Measures written as one unit, optionally several times over: `Phrase { … }.copies(2)`. A modifier on the phrase
+/// reaches every note in it.
 ///
 /// ```swift
 /// Voice("1") {
-///     Phrase(octave: 5) { Measure { Note(.c); Note(.e); Note(.g).half } }.copies(2)
+///     Phrase { Measure { Note(.c); Note(.e); Note(.g).half } }.octave(5).copies(2)
 /// }
 /// ```
 public struct Phrase: VoiceComponent {
   /// The measures.
   public let components: [any VoiceComponent]
   /// How many times it is written out.
-  public let count: Int
-  /// The octave for notes that don't state one, or `nil` for the voice's.
-  public let octave: Int?
+  public private(set) var count: Int
+  /// The octave for notes that don't state one, set with ``octave(_:)``; `nil` takes the voice's.
+  public internal(set) var octave: Int?
   private var transforms: [@Sendable (Note) -> Note] = []
+  private var dynamicMark: Dynamic?
 
   /// Creates a phrase.
-  public init(octave: Int? = nil, @VoiceBuilder _ builder: () -> [any VoiceComponent]) {
-    self.init(components: builder(), count: 1, octave: octave)
+  /// - Parameter builder: The phrase's measures.
+  public init(@VoiceBuilder _ builder: () -> [any VoiceComponent]) {
+    self.init(components: builder(), count: 1, octave: nil)
   }
 
   init(components: [any VoiceComponent], count: Int, octave: Int?) {
@@ -556,17 +563,38 @@ public struct Phrase: VoiceComponent {
 
   /// The phrase written `n` times, one after the other.
   public func copies(_ n: Int) -> Phrase {
-    var copy = Phrase(components: components, count: max(n, 1), octave: octave)
-    copy.transforms = transforms
+    var copy = self
+    copy.count = max(n, 1)
     return copy
   }
 
-  /// Every note this long.
-  public func length(_ value: NoteLength) -> Phrase { adding { $0.length(value) } }
-  /// Every note in scientific octave `octave`.
-  public func octave(_ octave: Int) -> Phrase { adding { $0.octave(octave) } }
+  /// The length of every note in the phrase that states none; a note with its own length keeps it.
+  /// - Parameter length: The length for notes without one.
+  /// - Returns: A copy of the phrase.
+  public func length(_ length: NoteLength) -> Phrase { adding { $0.duration == nil ? $0.length(length) : $0 } }
+  /// The octave of every note in the phrase that states none, in a measure that states none; a note or measure
+  /// with its own octave keeps it. The first `.octave(_:)` in a chain wins.
+  /// - Parameter octave: The scientific octave (middle C is in octave 4) for notes without one.
+  /// - Returns: A copy of the phrase.
+  public func octave(_ octave: Int) -> Phrase {
+    var copy = self
+    if copy.octave == nil { copy.octave = octave }
+    return copy
+  }
   /// Every note moved by whole octaves.
   public func octave(by shift: Int) -> Phrase { adding { $0.octave(by: shift) } }
+  /// Every note `semitones` up (or down), each as ``Note/transposed(by:)`` moves it.
+  /// - Parameter semitones: Semitones to move: positive is up.
+  /// - Returns: A copy of the phrase.
+  public func transposed(by semitones: Int) -> Phrase { adding { $0.transposed(by: semitones) } }
+  /// A dynamic at the phrase's first note or chord.
+  /// - Parameter value: The dynamic.
+  /// - Returns: A copy of the phrase.
+  public func dynamic(_ value: Dynamic) -> Phrase {
+    var copy = self
+    copy.dynamicMark = value
+    return copy
+  }
   /// A staccato on every note.
   public func staccato(_ isActive: Bool = true) -> Phrase { isActive ? adding { $0.staccato() } : self }
   /// An accent on every note.
@@ -588,12 +616,18 @@ extension Phrase: VoiceLowering {
     let octave = self.octave
     let transforms = self.transforms
     // The phrase's octave stands in for the voice's: measures that state their own keep it.
-    let measures = components.map { component -> any VoiceComponent in
-      guard let octave, let measure = component as? Measure, measure.octave == nil else { return component }
-      return Measure(octave: octave) { measure.components }
+    let once = NoteMapping.mapVoice(components, measure: { measure in
+      guard let octave, measure.octave == nil else { return measure }
+      return measure.octave(octave)
+    }) { note in
+      transforms.reduce(note) { $1($0) }
     }
-    let once = NoteMapping.mapVoice(measures) { note in transforms.reduce(note) { $1($0) } }
-    return Array(repeating: once, count: count).flatMap(\.self)
+    var measures = Array(repeating: once, count: count).flatMap(\.self)
+    if let dynamicMark, let i = measures.firstIndex(where: { $0 is Measure }), var first = measures[i] as? Measure {
+      first.components = MusicGroup { first.components }.dynamic(dynamicMark).lowered()
+      measures[i] = first
+    }
+    return measures
   }
 }
 
@@ -623,38 +657,25 @@ extension ArpeggiatedChord: MeasureLowering {
   func lowered() -> [any MeasureComponent] { [chord.marked(NoteMark(.decoration("arpeggio")))] }
 }
 
-/// A chord written out as single notes, one after another: an arpeggio.
-public struct ArpeggioFlattened: MeasureComponent {
-  /// The chord.
-  public let chord: Chord
-  /// Which way it runs.
-  public let direction: ArpeggioDirection
-  /// Each note's length.
-  public let noteDuration: NoteLength
-}
-
-extension ArpeggioFlattened: MeasureLowering {
-  func lowered() -> [any MeasureComponent] {
-    let up = chord.noteList.sorted { $0.pitch() < $1.pitch() }
-    let order: [Note] = switch direction {
-    case .up: up
-    case .down: up.reversed()
-    case .upDown: up + up.dropLast().reversed()
-    }
-    return order.map { $0.length(noteDuration) }
-  }
-}
-
 public extension Chord {
   /// The chord rolled, bottom note first, with a wavy line before it.
   func arpeggiate(step: NoteLength? = nil) -> ArpeggiatedChord { ArpeggiatedChord(chord: self, step: step) }
-  /// The chord as single notes from the bottom up, each `duration` long.
-  func arpeggiateUp(_ duration: NoteLength) -> ArpeggioFlattened { arpeggio(.up, duration) }
-  /// The chord as single notes from the top down, each `duration` long.
-  func arpeggiateDown(_ duration: NoteLength) -> ArpeggioFlattened { arpeggio(.down, duration) }
-  /// The chord as single notes in `direction`, each `duration` long.
-  func arpeggio(_ direction: ArpeggioDirection, _ duration: NoteLength) -> ArpeggioFlattened {
-    ArpeggioFlattened(chord: self, direction: direction, noteDuration: duration)
+
+  /// The chord written out as single notes, one after another, in `direction`: an arpeggio.
+  /// `Chord(.major, root: .c4).arpeggio(.up, .eighth)` is C4 E4 G4 in eighths.
+  /// - Parameters:
+  ///   - direction: ``Direction/up`` from the lowest note, ``Direction/down`` from the highest, or
+  ///     ``Direction/upAndDown`` up and back with the top note once.
+  ///   - length: Each note's length.
+  /// - Returns: The notes, which take every modifier a ``Notes`` run does (`.staccato()`, `.lyrics(_:)`, …).
+  func arpeggio(_ direction: Direction, _ length: NoteLength) -> Notes {
+    let up = noteList.sorted { $0.pitch() < $1.pitch() }
+    let order: [Note] = switch direction {
+    case .up: up
+    case .down: up.reversed()
+    case .upAndDown: up + up.dropLast().reversed()
+    }
+    return Notes(notes: order, duration: length)
   }
 }
 

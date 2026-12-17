@@ -25,14 +25,16 @@ public final class ScorePlayer {
   public private(set) var duration: TimeInterval = 0
   /// How far through the score playback is, 0…1.
   public private(set) var progress: Double = 0
-  /// The playback speed: 1 is as written.
+  /// The playback speed: 1 is as written. A change applies at once while playing.
   public var rate: Double = 1 {
     didSet { sequencer?.rate = Float(rate) }
   }
-  /// The voices playing silently, by ID, from the last ``play(_:rate:transpose:muting:soloing:loop:countIn:)``.
-  public private(set) var mutedVoices: Set<String> = []
-  /// The voices playing alone, by ID; empty when none is soloed.
-  public private(set) var soloedVoices: Set<String> = []
+  /// Voices to play silently, by the ID given to `Voice(_:)`; they are still drawn and highlighted. Set it before
+  /// ``play(_:transpose:loop:countIn:)``: the open player applies a change at the next `play`.
+  public var mutedVoices: Set<String> = []
+  /// Voices to play alone, by ID; the others play silently. Empty plays every voice; wins over ``mutedVoices``.
+  /// Applied at the next ``play(_:transpose:loop:countIn:)``.
+  public var soloedVoices: Set<String> = []
 
   /// The notes sounding now, in the drawing's coordinates, for `ScoreView`'s highlight.
   package private(set) var activeNotes: [NoteBox] = []
@@ -68,21 +70,14 @@ public final class ScorePlayer {
   /// The MIDI channel General MIDI keeps for drums (channel 10, counted from 0).
   nonisolated package static let drumChannel: UInt8 = 9
 
-  /// Plays a score from the start.
+  /// Plays a score from the start, at the player's ``rate`` and with its ``mutedVoices`` and ``soloedVoices``.
   /// - Parameters:
   ///   - score: The score.
-  ///   - rate: The speed, 1 as written; `nil` keeps the player's ``rate``.
   ///   - transpose: Semitones to move the sound by; the drawing and the highlight timings don't change.
   ///     Percussion and the count-in clicks don't move.
-  ///   - muted: Voices (by ID) to play silently; they are still drawn and highlighted.
-  ///   - soloed: Voices (by ID) to play alone; the others play silently. Wins over `muted`.
   ///   - loop: Start again at the end, until ``stop()``. The count-in plays once.
   ///   - countIn: One bar of side-stick clicks, a beat each, before the music.
-  public func play(_ score: Score, rate: Double? = nil, transpose: Int = 0, muting muted: Set<String>? = nil,
-                   soloing soloed: Set<String>? = nil, loop: Bool = false, countIn: Bool = false) async throws {
-    if let rate { self.rate = rate }
-    mutedVoices = muted ?? []
-    soloedVoices = soloed ?? []
+  public func play(_ score: Score, transpose: Int = 0, loop: Bool = false, countIn: Bool = false) async throws {
     let silent = score.voiceIDs.filter { id in
       soloedVoices.isEmpty ? mutedVoices.contains(id) : !soloedVoices.contains(id)
     }
@@ -255,7 +250,8 @@ public extension Score {
   func play(rate: Double = 1, transpose: Int = 0) async throws -> ScorePlayer {
     let player = ScorePlayer.current ?? ScorePlayer()
     ScorePlayer.current = player
-    try await player.play(self, rate: rate, transpose: transpose)
+    player.rate = rate
+    try await player.play(self, transpose: transpose)
     return player
   }
 }

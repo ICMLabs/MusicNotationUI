@@ -52,8 +52,9 @@ Button("Play") { Task { try await player.play(tune) } }
 ``ScoreView/highlighting(_:)`` lights the notes the player is sounding while it plays that view's score, so one
 player can serve a page of several scores.
 
-``ScorePlayer/play(_:rate:transpose:muting:soloing:loop:countIn:)`` can move the sound by semitones, mute or solo
-voices, loop, and count in a bar first. Each MIDI channel gets its own sampler with its General MIDI program. On
+``ScorePlayer/play(_:transpose:loop:countIn:)`` can move the sound by semitones, loop, and count in a bar first;
+the player's ``ScorePlayer/rate``, ``ScorePlayer/mutedVoices`` and ``ScorePlayer/soloedVoices`` set the speed and
+mute or solo voices. Each MIDI channel gets its own sampler with its General MIDI program. On
 macOS the sounds come from the system's General MIDI bank; iPadOS has no such bank, so there every part plays a
 plain tone.
 

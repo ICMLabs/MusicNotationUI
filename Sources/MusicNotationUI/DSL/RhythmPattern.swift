@@ -1,11 +1,11 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 
-/// A rhythm with no pitches: lengths, rests, ties and tuplets. Give it pitches with ``with(_:)-(Pitch...)`` or
+/// A rhythm with no pitches: lengths, rests, ties and tuplets. Give it pitches with ``notes(_:)-(Pitch...)`` or
 /// ``Notes/rhythm(_:)``.
 ///
 /// ```swift
 /// let clave: RhythmPattern = "q. q. q | r q q r"
-/// Measure { clave.with(.c4, .e4, .g4) }
+/// Measure { clave.notes(.c4, .e4, .g4) }
 /// ```
 ///
 /// The text form, tokens separated by spaces:
@@ -87,14 +87,19 @@ public struct RhythmPattern: Sendable, Hashable, ExpressibleByStringLiteral {
     return (count, tied)
   }
 
-  /// The pattern's notes, its hits taking `pitches` in turn (from the first again when they run out).
-  public func with(_ pitches: Pitch...) -> RhythmicNotes { with(pitches) }
+  /// The pattern's notes, its hits taking `pitches` in turn (from the first again when they run out):
+  /// `clave.notes(.c4, .e4, .g4)`.
+  /// - Parameter pitches: The pitches for the hits, in order.
+  /// - Returns: The notes, rests and tuplets the pattern makes, to put in a ``Measure``.
+  public func notes(_ pitches: Pitch...) -> RhythmicNotes { notes(pitches) }
 
-  /// The pattern's notes, its hits taking `pitches` in turn: `clave.with(Scale(.major, tonic: .g).pitches)`.
-  public func with(_ pitches: some Sequence<Pitch>) -> RhythmicNotes { notes(pitches.map { Note($0) }) }
+  /// The pattern's notes, its hits taking `pitches` in turn: `clave.notes(Scale(.major, tonic: .g).pitches)`.
+  /// - Parameter pitches: The pitches for the hits, in order.
+  /// - Returns: The notes, rests and tuplets the pattern makes, to put in a ``Measure``.
+  public func notes(_ pitches: some Sequence<Pitch>) -> RhythmicNotes { filled(with: pitches.map { Note($0) }) }
 
   /// The notes and rests for `notes` (only their pitches are used).
-  func notes(_ notes: [Note]) -> RhythmicNotes {
+  func filled(with notes: [Note]) -> RhythmicNotes {
     var next = 0, previous: Note?
     var extra: [String] = []
     if notes.count > hits {
@@ -113,7 +118,7 @@ public struct RhythmPattern: Sendable, Hashable, ExpressibleByStringLiteral {
             note = notes[next % notes.count]
             next += 1
           }
-          var written = Note(note.step, accidental: note.accidental, octave: note.scientificOctave, length: length)
+          var written = Note(note.step, length, accidental: note.accidental, octave: note.scientificOctave)
           written.octaveShift = note.octaveShift
           previous = tied ? note : nil
           return tied ? written.tied() : written

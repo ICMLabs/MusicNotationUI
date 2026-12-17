@@ -21,11 +21,11 @@ let pianoScore = Score {
       Measure { Note(.e, octave: 5).half; Note(.c5.sharp) }
       Measure { Note(.d, octave: 5).dottedHalf }
     }
-    Voice("Left", octave: 3) {
+    Voice("Left") {
       Measure { Note(.d).dottedHalf }
       Measure { Note(.a, octave: 2).dottedHalf }
       Measure { Note(.d).dottedHalf }
-    }.clef(.bass)
+    }.octave(3).clef(.bass)
   }
 }
 
@@ -36,7 +36,7 @@ let choirScore = Score {
       Voice("S") { Measure { Note(.e, octave: 5).half; Note(.d, octave: 5).half }; Measure { Note(.c, octave: 5).whole } }
       Voice("A") { Measure { Note(.c, octave: 5).half; Note(.b).half }; Measure { Note(.g).whole } }
     }
-    Voice("B", octave: 3) { Measure { Note(.c).half; Note(.g, octave: 2).half }; Measure { Note(.c).whole } }.clef(.bass)
+    Voice("B") { Measure { Note(.c).half; Note(.g, octave: 2).half }; Measure { Note(.c).whole } }.octave(3).clef(.bass)
   }
 }
 // sample:end

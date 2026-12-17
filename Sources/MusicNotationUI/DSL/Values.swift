@@ -63,11 +63,6 @@ public enum ClefKind: String, Sendable, Codable, Hashable {
   case percussion
 }
 
-public extension ClefKind {
-  /// Short for ``percussion``.
-  static let perc: ClefKind = .percussion
-}
-
 /// The kind of a bar line.
 public enum BarlineModel: String, Sendable, Codable, Hashable {
   case standard

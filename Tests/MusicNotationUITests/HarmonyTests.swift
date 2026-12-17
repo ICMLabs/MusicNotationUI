@@ -34,14 +34,14 @@ import Testing
   }
 
   @Test func progressionInMajor() throws {
-    let progression = try #require(Progression("I vi ii7 V7 I V/V N6 bVII", in: .cMajor))
+    let progression = try #require(Progression(romanNumerals: "I vi ii7 V7 I V/V N6 bVII", in: .cMajor))
     #expect(progression.symbols == ["C", "Am", "Dm7", "G7", "C", "D", "Db/F", "Bb"])
     #expect(progression.chords[3].pitches == [.g4, .b4, .d5, .f5])
     #expect(progression.chords[6].pitches == [.f4, .a4.flat, .d5.flat])
   }
 
   @Test func progressionInMinorRaisesTheLeadingTone() throws {
-    let progression = try #require(Progression("i iv V7 vii°7 i64 VI", in: .aMinor))
+    let progression = try #require(Progression(romanNumerals: "i iv V7 vii°7 i64 VI", in: .aMinor))
     #expect(progression.symbols == ["Am", "Dm", "E7", "G#dim7", "Am/E", "F"])
     #expect(progression.chords[3].pitches.first == .g4.sharp)
     #expect(progression.chords[4].pitches == [.e5, .a5, .c6])
@@ -50,9 +50,9 @@ import Testing
   }
 
   @Test func progressionRejectsWhatItCannotRead() {
-    #expect(Progression("I IV Ger+6", in: .cMajor) == nil)
-    #expect(Progression("I V", in: .modal(.d, .dorian)) == nil)
-    #expect(Progression("I Q", in: .cMajor) == nil)
+    #expect(Progression(romanNumerals: "I IV Ger+6", in: .cMajor) == nil)
+    #expect(Progression(romanNumerals: "I V", in: .modal(.d, .dorian)) == nil)
+    #expect(Progression(romanNumerals: "I Q", in: .cMajor) == nil)
   }
 
   @Test func neoRiemannianMovesChangeOneNote() {
@@ -91,7 +91,7 @@ import Testing
     #expect(warnings.first?.voice == "violin")
     #expect(warnings.first?.measure == 1)
     #expect(warnings.first?.message.contains("D3") == true)
-    #expect(GMInstrument.violin.range == Pitch.g3...Pitch.a7)
+    #expect(InstrumentSound.violin.range == Pitch.g3...Pitch.a7)
   }
 
   @Test func playableRangeOverridesTheInstrument() {

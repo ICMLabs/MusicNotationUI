@@ -21,11 +21,11 @@ extension DSLFixtures {
         Measure { Note(.c, octave: 5).half; Note(.b).quarter }
         Measure { Note(.g).dottedHalf }
       }
-      Voice("LH", octave: 3) {
+      Voice("LH") {
         Measure { Note(.g, octave: 2).dottedHalf }
         Measure { Note(.a).dottedHalf }
         Measure { Note(.g, octave: 2).dottedHalf }
-      }.clef(.bass)
+      }.octave(3).clef(.bass)
     }
   }
 
@@ -36,7 +36,7 @@ extension DSLFixtures {
         Voice("S") { Measure { Note(.e, octave: 5).half; Note(.d, octave: 5).half }; Measure { Note(.c, octave: 5).whole } }
         Voice("A") { Measure { Note(.c, octave: 5).half; Note(.b).half }; Measure { Note(.g).whole } }
       }
-      Voice("B", octave: 3) { Measure { Note(.c).half; Note(.g, octave: 2).half }; Measure { Note(.c).whole } }.clef(.bass)
+      Voice("B") { Measure { Note(.c).half; Note(.g, octave: 2).half }; Measure { Note(.c).whole } }.octave(3).clef(.bass)
     }
     Voice("Pno") { Measure { Chord([.c4, .e4, .g4]).whole }; Measure { Chord([.c4, .e4, .g4]).whole } }
   }
@@ -84,7 +84,7 @@ extension DSLFixtures {
     Title("Instruments"); TimeSignature(4, 4)
     Voice("Fl") { Measure { Note(.g, octave: 5); Note(.a, octave: 5); Note(.b, octave: 5); Note(.c, octave: 6) } }
       .instrument(.flute)
-    Voice("Vc", octave: 3) { Measure { Note(.c).half; Note(.g, octave: 2).half } }.clef(.bass).instrument(program: 42)
+    Voice("Vc") { Measure { Note(.c).half; Note(.g, octave: 2).half } }.octave(3).clef(.bass).instrument(program: 42)
   }
 
   static let beatAccents = Score {
@@ -144,9 +144,9 @@ extension DSLFixtures {
   static let phrases = Score {
     Title("Phrases"); TimeSignature(3, 4)
     Voice("1") {
-      Phrase(octave: 5) { Measure { Note(.c); Note(.e); Note(.g) }; Measure { Note(.c).dottedHalf } }.copies(2)
+      Phrase { Measure { Note(.c); Note(.e); Note(.g) }; Measure { Note(.c).dottedHalf } }.octave(5).copies(2)
       Measure { Note(.g); Note(.f); Note(.e) }.copies(2)
-      MusicGroup(measures: { Measure { Note(.d).dottedHalf } }).transposed(by: -2)
+      Phrase { Measure { Note(.d).dottedHalf } }.transposed(by: -2)
     }
   }
 
@@ -154,8 +154,8 @@ extension DSLFixtures {
     Title("Arpeggios"); TimeSignature(4, 4)
     Voice("1") {
       Measure { Chord([.c4, .e4, .g4]).half.arpeggiate(); Chord([.f4, .a4, .c5]).half.arpeggiate() }
-      Measure { Chord([.c4, .e4, .g4, .c5]).arpeggiateUp(.eighth); Chord([.c4, .e4, .g4, .c5]).arpeggiateDown(.eighth) }
-      Measure { Chord([.d4, .f4, .a4]).arpeggio(.upDown, .eighth); Rest(.dottedQuarter) }
+      Measure { Chord([.c4, .e4, .g4, .c5]).arpeggio(.up, .eighth); Chord([.c4, .e4, .g4, .c5]).arpeggio(.down, .eighth) }
+      Measure { Chord([.d4, .f4, .a4]).arpeggio(.upAndDown, .eighth); Rest(.dottedQuarter) }
     }
   }
 
@@ -177,10 +177,10 @@ extension DSLFixtures {
   static let rhythmPatterns = Score {
     Title("Rhythm patterns"); TimeSignature(4, 4)
     Voice("1") {
-      Measure { RhythmPattern("q. q. q").with(.c4, .e4, .g4) }
-      Measure { RhythmPattern("r q q r").with(.c5, .g4) }
+      Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
+      Measure { RhythmPattern("r q q r").notes(.c5, .g4) }
       Measure { Notes(.c, .d, .e).rhythm("3(e e e) h") ; Note(.c).quarter }
-      Measure { RhythmPattern([.eighth, .eighth, .quarter, .half]).with(.f4, .a4, .c5) }
+      Measure { RhythmPattern([.eighth, .eighth, .quarter, .half]).notes(.f4, .a4, .c5) }
     }
   }
 

@@ -15,7 +15,7 @@ Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
 
 ![Notes at several pitches.](doc-pitches)
 
-A ``Voice`` or a ``Measure`` can set the octave for the notes inside it: `Voice("Left", octave: 3) { … }`.
+A ``Voice`` or a ``Measure`` can set the octave for the notes inside it: `Voice("Left") { … }.octave(3)`.
 
 Accidentals follow the key, as on paper: in G major, `Note(.f)` is already F♯. Write an accidental only where the
 music shows one.
@@ -87,7 +87,7 @@ The header sits at the top of the score, before the voices.
 ```swift
 ReferenceNumber(1)
 Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Origin("Ireland")
-Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); UnitNoteLength(.eighth)
+Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); DefaultNoteLength(.eighth)
 Tempo(116, beat: .dottedQuarter)
 ```
 
@@ -96,7 +96,7 @@ Tempo(116, beat: .dottedQuarter)
 - ``Key`` takes a major or minor key: `.gMajor`, `.fSharpMinor`.
 - ``TimeSignature`` takes numbers, or `.commonTime` and `.cutTime`.
 - ``Tempo`` is beats per minute, a quarter note a beat unless you say otherwise.
-- ``UnitNoteLength`` changes the length a note has when none is written and none comes before it.
+- ``DefaultNoteLength`` changes the length a note has when none is written and none comes before it.
 
 ## Topics
 
@@ -116,10 +116,10 @@ Tempo(116, beat: .dottedQuarter)
 - ``Overlay``
 - ``Layer``
 
-### Words
+### Lyrics and verses
 
 - ``Lyrics``
-- ``Words``
+- ``Verses``
 
 ### Header
 
@@ -133,5 +133,5 @@ Tempo(116, beat: .dottedQuarter)
 - ``Key``
 - ``TimeSignature``
 - ``Meter``
-- ``UnitNoteLength``
+- ``DefaultNoteLength``
 - ``Tempo``

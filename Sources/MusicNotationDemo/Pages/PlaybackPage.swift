@@ -19,11 +19,11 @@ let duet = Score {
     Measure { Note(.c, octave: 5); Note(.a); Note(.f, accidental: .sharp).half }
     Measure { Note(.g).whole }
   }.instrument(.flute)
-  Voice("Bass", octave: 3) {
+  Voice("Bass") {
     Measure { Note(.g).half; Note(.d).half }
     Measure { Note(.a).half; Note(.d).half }
     Measure { Note(.g, octave: 2).whole }
-  }.clef(.bass)
+  }.octave(3).clef(.bass)
 }
 
 struct PlaybackSample: View {
@@ -40,8 +40,9 @@ struct PlaybackSample: View {
         Button(player.isPlaying ? "Stop" : "Play") {
           if player.isPlaying { player.stop(); return }
           Task {
-            try? await player.play(duet, transpose: transpose, muting: muteBass ? ["Bass"] : [],
-                                  soloing: soloFlute ? ["Flute"] : [], loop: loop, countIn: countIn)
+            player.mutedVoices = muteBass ? ["Bass"] : []
+            player.soloedVoices = soloFlute ? ["Flute"] : []
+            try? await player.play(duet, transpose: transpose, loop: loop, countIn: countIn)
           }
         }
         Button("−") { transpose -= 1 }

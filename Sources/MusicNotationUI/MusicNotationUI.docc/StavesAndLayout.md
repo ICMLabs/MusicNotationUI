@@ -12,9 +12,9 @@ GrandStaff {
     Voice("Right") {
         Measure { Note(.f); Note(.a); Note(.d, octave: 5) }
     }
-    Voice("Left", octave: 3) {
+    Voice("Left") {
         Measure { Note(.d).dottedHalf }
-    }.clef(.bass)
+    }.octave(3).clef(.bass)
 }
 ```
 
@@ -33,7 +33,7 @@ StaffGroup(.bracket) {
         Voice("S") { Measure { Note(.e, octave: 5).half; Note(.d, octave: 5).half } }
         Voice("A") { Measure { Note(.c, octave: 5).half; Note(.b).half } }
     }
-    Voice("B", octave: 3) { Measure { Note(.c).half; Note(.g, octave: 2).half } }.clef(.bass)
+    Voice("B") { Measure { Note(.c).half; Note(.g, octave: 2).half } }.octave(3).clef(.bass)
 }
 ```
 
@@ -56,7 +56,7 @@ Measure {
 
 ``ScoreView`` fits the music to its width, four measures to a line unless you set otherwise. ``SystemBreak`` starts a
 new line. A ``Setting`` changes the layout of the whole score. ``TextBlock`` prints a paragraph above the music, and
-``Words`` prints text under it.
+``Verses`` prints verses after it.
 
 ```swift
 Title("Layout")
@@ -67,7 +67,7 @@ Voice("1") {
     Measure { Note(.d).whole }
     SystemBreak()
     Measure { Note(.e).whole }
-    Words("Words printed under the music.")
+    Verses("Words printed under the music.")
 }
 ```
 

@@ -21,7 +21,9 @@ public struct NoteMark: Sendable, Hashable {
 
 /// A note or chord that takes articulations, ornaments, dynamics, ties, chord symbols and lyrics.
 public protocol NoteMarkable: Sendable {
-  /// This element with `mark` added.
+  /// This element with `mark` added. The modifiers call it; it is not meant to be called directly, so it is left
+  /// out of the documentation.
+  @_documentation(visibility: internal)
   func marked(_ mark: NoteMark) -> Self
 }
 
@@ -80,6 +82,7 @@ public extension NoteMarkable {
 }
 
 extension Note: NoteMarkable {
+  @_documentation(visibility: internal)
   public func marked(_ mark: NoteMark) -> Note {
     var copy = self
     copy.marks.append(mark)
@@ -88,6 +91,7 @@ extension Note: NoteMarkable {
 }
 
 extension Chord: NoteMarkable {
+  @_documentation(visibility: internal)
   public func marked(_ mark: NoteMark) -> Chord {
     var copy = self
     copy.marks.append(mark)

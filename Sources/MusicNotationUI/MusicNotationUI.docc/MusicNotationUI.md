@@ -75,3 +75,4 @@ The protocols and result builders behind the `{ }` blocks. You need them only to
 ### About this edition
 
 - <doc:OpenAndPro>
+- <doc:MigratingTo0.4>
