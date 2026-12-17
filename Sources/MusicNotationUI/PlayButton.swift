@@ -51,7 +51,7 @@ public struct PlayButton: View {
   let play: ((ScorePlayer) async throws -> Void)?
   /// The idle label's title; nil reads Play.
   let title: Text?
-  let systemImage: String
+  let image: Image
   @Environment(\.scorePlayer) private var scoped
   /// The player when neither the call nor the environment gives one.
   @State private var own = ScorePlayer()
@@ -71,7 +71,7 @@ public struct PlayButton: View {
   ///   - play: How to play it, for options such as a count-in; nil plays `score` with the player's settings.
   public init(_ score: Score, player: ScorePlayer? = nil, loop: Bool = false,
               play: (() async throws -> Void)? = nil) {
-    self.init(nil, Self.defaultSystemImage, score, player, Self.action(score, loop: loop, play: play))
+    self.init(nil, Image(systemName: Self.defaultSystemImage), score, player, Self.action(score, loop: loop, play: play))
   }
 
   /// Creates a play/stop button with its own title and symbol, as a `Button(_:systemImage:)` has. While its music
@@ -85,13 +85,27 @@ public struct PlayButton: View {
   ///   - play: How to play it; nil plays `score` with the player's settings.
   public init(_ title: LocalizedStringKey, systemImage: String, score: Score, player: ScorePlayer? = nil,
               loop: Bool = false, play: (() async throws -> Void)? = nil) {
-    self.init(Text(title), systemImage, score, player, Self.action(score, loop: loop, play: play))
+    self.init(Text(title), Image(systemName: systemImage), score, player, Self.action(score, loop: loop, play: play))
   }
 
-  private init(_ title: Text?, _ systemImage: String, _ score: Score, _ player: ScorePlayer?,
+  /// Creates a play/stop button with its own title and an image from your asset catalog, as a
+  /// `Button(_:image:)` has. While its music plays it reads Stop.
+  /// - Parameters:
+  ///   - title: What the button says when it would play.
+  ///   - image: Its image then, such as `.metronome` from your asset catalog.
+  ///   - score: The score it plays, and stops when it changes.
+  ///   - player: The player; nil uses the `scorePlayer(_:)` one, else one of the button's own.
+  ///   - loop: Play it again from the start at the end, until stopped. Ignored when `play` is given.
+  ///   - play: How to play it; nil plays `score` with the player's settings.
+  public init(_ title: LocalizedStringKey, image: ImageResource, score: Score, player: ScorePlayer? = nil,
+              loop: Bool = false, play: (() async throws -> Void)? = nil) {
+    self.init(Text(title), Image(image), score, player, Self.action(score, loop: loop, play: play))
+  }
+
+  private init(_ title: Text?, _ image: Image, _ score: Score, _ player: ScorePlayer?,
                _ play: ((ScorePlayer) async throws -> Void)?) {
     self.title = title
-    self.systemImage = systemImage
+    self.image = image
     self.score = score
     self.player = player
     self.play = play
@@ -126,7 +140,7 @@ public struct PlayButton: View {
         if starting {
           ProgressView().controlSize(.small)
         } else {
-          Image(systemName: busy ? "stop.fill" : systemImage)
+          busy ? Image(systemName: "stop.fill") : image
         }
       }
     }
@@ -153,4 +167,13 @@ public struct PlayButton: View {
     guard player.isPlaying, let playing = player.loaded?.abc else { return false }
     return playing == abc || playing == started
   }
+}
+
+#Preview("Play buttons") {
+  let tune = Score { Voice("1") { Measure { Note(.c); Note(.e); Note(.g); Note(.c, octave: 5) } } }
+  VStack {
+    PlayButton(tune)
+    PlayButton("Loop", systemImage: "repeat", score: tune, loop: true)
+  }
+  .padding()
 }

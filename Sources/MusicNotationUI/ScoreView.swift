@@ -55,7 +55,7 @@ public struct ScoreView: View {
   /// The player set with `View.highlighting(_:)` around this view; this view's own wins.
   @Environment(\.highlightingPlayer) private var scopedPlayer
   @State private var layout: ScoreLayout?
-  @State private var failure: String?
+  @State private var failed = false
 
   /// Shows the score the builder makes.
   public init(@ScoreBuilder _ builder: () -> [any ScoreComponent]) {
@@ -77,21 +77,22 @@ public struct ScoreView: View {
     Group {
       if let layout {
         ScoreTiles(drawing: layout.drawing, highlighted: litNotes, lazy: true)
-      } else if let failure {
-        Text(failure).foregroundStyle(.secondary)
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel(Self.accessibilityLabel(abc: abc))
+          .accessibilityAddTraits(.isImage)
+      } else if failed {
+        Text("This tune could not be drawn.").foregroundStyle(.secondary)
       } else {
-        Color.clear.frame(height: 1)
+        // Read by VoiceOver as in progress, not as a picture that isn't there yet.
+        ProgressView().frame(maxWidth: .infinity)
       }
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Self.accessibilityLabel(abc: abc))
-    .accessibilityAddTraits(.isImage)
     .task(id: LayoutCache.Key(abc: abc, options: options)) {
       do {
         layout = try await ScoreLayout.make(abc: abc, options: options)
-        failure = nil
+        failed = false
       } catch {
-        failure = "This tune could not be drawn."
+        failed = true
       }
     }
   }
@@ -249,4 +250,15 @@ struct TileCanvas: View {
     context.draw(resolved, in: CGRect(x: run.origin.x - run.anchor * size.width, y: run.origin.y - baseline,
                                       width: size.width, height: size.height))
   }
+}
+
+#Preview("A scale") {
+  ScoreView {
+    Title("Scale"); TimeSignature(4, 4)
+    Voice("1") {
+      Measure { Note(.c); Note(.d); Note(.e); Note(.f) }
+      Measure { Note(.g); Note(.a); Note(.b); Note(.c, octave: 5) }
+    }
+  }
+  .padding()
 }

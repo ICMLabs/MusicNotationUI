@@ -34,7 +34,7 @@
     }
   }
 
-@Suite struct ScoreViewAccessibilityTests {
+@MainActor @Suite struct ScoreViewAccessibilityTests {
   @Test func textFollowsDynamicTypeUpToTheCap() {
     #expect(TileCanvas.textScale(for: .large) == 1)
     #expect(TileCanvas.textScale(for: .xSmall) < 1)
