@@ -62,7 +62,7 @@ new line. A ``Setting`` changes the layout of the whole score. ``TextBlock`` pri
 Title("Layout")
 Setting(.staffWidth(500)); Setting(.barNumbers(.everyLine)); Setting(.barsPerLine(2))
 TextBlock("Play gently.", alignment: .center)
-Voice("1") {
+Voice {
     Measure { Note(.c).whole }
     Measure { Note(.d).whole }
     SystemBreak()

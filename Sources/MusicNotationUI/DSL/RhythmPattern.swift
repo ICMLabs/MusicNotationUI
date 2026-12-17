@@ -1,7 +1,6 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 
-/// A rhythm with no pitches: lengths, rests, ties and tuplets. Give it pitches with ``notes(_:)-(Pitch...)`` or
-/// ``Notes/rhythm(_:)``.
+/// A rhythm with no pitches: lengths, rests, ties and tuplets. Give it pitches with ``notes(_:)-(Pitch...)``.
 ///
 /// ```swift
 /// let clave: RhythmPattern = "q. q. q | r q q r"

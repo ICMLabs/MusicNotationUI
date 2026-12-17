@@ -121,21 +121,21 @@ public struct FontSpec: Sendable, Hashable {
   public var weight: FontWeight
   public var style: FontStyle
   /// Whether the text is drawn in a box.
-  public var box: Bool
+  public var isBoxed: Bool
 
   public init(family: String, size: Double, weight: FontWeight = .normal, style: FontStyle = .normal,
-              box: Bool = false) {
+              isBoxed: Bool = false) {
     self.family = family
     self.size = size
     self.weight = weight
     self.style = style
-    self.box = box
+    self.isBoxed = isBoxed
   }
 
   /// As ABC writes a font: family (one token), modifiers, size.
   var abc: String {
     let family = self.family.split(whereSeparator: \.isWhitespace).joined(separator: "-")
-    let words = [weight == .bold ? "bold" : nil, style == .italic ? "italic" : nil, box ? "box" : nil].compactMap(\.self)
+    let words = [weight == .bold ? "bold" : nil, style == .italic ? "italic" : nil, isBoxed ? "box" : nil].compactMap(\.self)
     return ([family.isEmpty ? "Times" : family] + words + [ABCWriter.number(size)]).joined(separator: " ")
   }
 }

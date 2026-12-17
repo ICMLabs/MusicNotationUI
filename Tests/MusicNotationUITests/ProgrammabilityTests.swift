@@ -14,7 +14,7 @@ private func music(_ score: Score) -> String {
   }.joined(separator: "\n")
 }
 
-private struct Cadence: MeasureComponent, ComposedComponent {
+private struct LocalCadence: MeasureComponent, ComposedComponent {
   var into: Pitch = .c5
 
   @MeasureBuilder var body: some MeasureComponent {
@@ -23,7 +23,7 @@ private struct Cadence: MeasureComponent, ComposedComponent {
   }
 }
 
-private struct Twice: VoiceComponent, ComposedComponent {
+private struct LocalTwice: VoiceComponent, ComposedComponent {
   let content: [any MeasureComponent]
 
   init(@MeasureBuilder _ content: () -> [any MeasureComponent]) { self.content = content() }
@@ -62,10 +62,10 @@ private enum Part: CaseIterable { case melody, bass }
   }
 
   @Test func aBuilderBodyStandsWhereTheComponentIs() {
-    let composed = Score { Voice { Measure { Cadence(); Cadence(into: .e5) } } }
+    let composed = Score { Voice { Measure { LocalCadence(); LocalCadence(into: .e5) } } }
     let written = Score { Voice { Measure { Note(.g4).half; Note(.c5).half; Note(.g4).half; Note(.e5).half } } }
     #expect(music(composed) == music(written))
-    let twice = Score { Voice { Twice { Note(.c4).half; Note(.g4).half } } }
+    let twice = Score { Voice { LocalTwice { Note(.c4).half; Note(.g4).half } } }
     let both = Score { Voice { Measure { Note(.c4).half; Note(.g4).half }; Measure { Note(.c4).half; Note(.g4).half } } }
     #expect(music(twice) == music(both))
   }
