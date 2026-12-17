@@ -39,6 +39,14 @@ enum DocExamples {
     }
   }
 
+  static let shorthand = Score {
+    Voice {
+      Measure { .c4; .e4; .f4.sharp.half }
+      Measure { .chord(.c4, .e4, .g4); .g4; .rest(.half) }
+      Measure { Chord { .c4; .e4; .g4 } }
+    }
+  }
+
   static let lengths = Score {
     TimeSignature(4, 4)
     Voice {
@@ -318,7 +326,7 @@ enum DocExamples {
   }
 
   static let all: [(String, Score)] = [
-    ("cheatSheet", cheatSheet), ("pitches", pitches), ("lengths", lengths), ("restsAndChords", restsAndChords),
+    ("cheatSheet", cheatSheet), ("pitches", pitches), ("shorthand", shorthand), ("lengths", lengths), ("restsAndChords", restsAndChords),
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
     ("overlay", overlay), ("layout", layout), ("fonts", fonts), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
