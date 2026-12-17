@@ -29,12 +29,16 @@ public final class ScorePlayer {
   public var rate: Double = 1 {
     didSet { sequencer?.rate = Float(rate) }
   }
-  /// Voices to play silently, by the ID given to `Voice(_:)`; they are still drawn and highlighted. Set it before
-  /// ``play(_:transpose:loop:countIn:)``: the open player applies a change at the next `play`.
-  public var mutedVoices: Set<String> = []
+  /// Voices to play silently, by the ID given to `Voice(_:)`; they are still drawn and highlighted. A change
+  /// applies at once while playing.
+  public var mutedVoices: Set<String> = [] {
+    didSet { if mutedVoices != oldValue { remix() } }
+  }
   /// Voices to play alone, by ID; the others play silently. Empty plays every voice; wins over ``mutedVoices``.
-  /// Applied at the next ``play(_:transpose:loop:countIn:)``.
-  public var soloedVoices: Set<String> = []
+  /// A change applies at once while playing.
+  public var soloedVoices: Set<String> = [] {
+    didSet { if soloedVoices != oldValue { remix() } }
+  }
 
   /// The notes sounding now, in the drawing's coordinates, for `ScoreView`'s highlight.
   package private(set) var activeNotes: [NoteBox] = []
@@ -57,6 +61,8 @@ public final class ScorePlayer {
   @ObservationIgnored private var loopLength: Double?
   /// How often the cursor moves: about two frames at 60 Hz.
   private static let tick: Duration = .milliseconds(30)
+  /// What is playing, so a mute or solo change can write the sound again: the tune, its voices and its options.
+  @ObservationIgnored private var playing: (abc: String, voiceIDs: [String], options: EngineOptions, loop: Bool)?
   /// The player behind `score.play()`, kept so playback outlives the call.
   static var current: ScorePlayer?
 
@@ -78,13 +84,31 @@ public final class ScorePlayer {
   ///   - loop: Start again at the end, until ``stop()``. The count-in plays once.
   ///   - countIn: One bar of side-stick clicks, a beat each, before the music.
   public func play(_ score: Score, transpose: Int = 0, loop: Bool = false, countIn: Bool = false) async throws {
-    let silent = score.voiceIDs.filter { id in
-      soloedVoices.isEmpty ? mutedVoices.contains(id) : !soloedVoices.contains(id)
-    }
-    try await load(abc: score.abc,
-                   options: EngineOptions(soundTranspose: transpose, silentVoices: silent, countIn: countIn),
-                   loop: loop)
+    let options = EngineOptions(soundTranspose: transpose, silentVoices: silent(score.voiceIDs), countIn: countIn)
+    try await load(abc: score.abc, options: options, loop: loop)
+    playing = (score.abc, score.voiceIDs, options, loop)
     try play()
+  }
+
+  /// The voices of `ids` that play silently, by ``mutedVoices`` and ``soloedVoices``.
+  private func silent(_ ids: [String]) -> [String] {
+    ids.filter { id in soloedVoices.isEmpty ? mutedVoices.contains(id) : !soloedVoices.contains(id) }
+  }
+
+  /// Writes the sound again with the current mutes and solos and carries on from the same place.
+  private func remix() {
+    guard isPlaying, let playing, let old = sequencer else { return }
+    var options = playing.options
+    options.silentVoices = silent(playing.voiceIDs)
+    guard let midi = try? Engine.shared.midi(abc: playing.abc, options: options),
+          let fresh = try? makeSequencer(midi: midi, loop: playing.loop) else { return }
+    self.playing?.options = options
+    fresh.currentPositionInSeconds = old.currentPositionInSeconds
+    old.stop()
+    sequencer = fresh
+    guard !isPaused else { return }
+    fresh.prepareToPlay()
+    try? fresh.start()
   }
 
   /// Pauses, keeping the place.
@@ -123,6 +147,15 @@ public final class ScorePlayer {
     notes = try await ScoreLayout.make(abc: abc, options: options.drawing).rendering.notes
     loaded = LayoutCache.Key(abc: abc, options: options.drawing)
     leadIn = options.countIn ? try Engine.shared.leadInMs(abc: abc, options: options) / 1000 : 0
+    let sequencer = try makeSequencer(midi: midi, loop: loop)
+    let length = sequencer.tracks.map(\.lengthInSeconds).max() ?? 0
+    loopLength = loop ? max(length - leadIn, 0) : nil
+    duration = length / max(rate, 0.01)
+    self.sequencer = sequencer
+  }
+
+  /// A sequencer for `midi`, each channel routed to a sampler with its program, at the player's rate.
+  private func makeSequencer(midi: Data, loop: Bool) throws -> AVAudioSequencer {
     let sequencer = AVAudioSequencer(audioEngine: audio)
     try sequencer.load(from: midi, options: [])
     let routing = Self.channels(of: sequencer)
@@ -139,12 +172,9 @@ public final class ScorePlayer {
     for (track, channel) in zip(sequencer.tracks, routing.trackChannels) {
       track.destinationAudioUnit = samplers[channel]?.sampler ?? samplers.values.first?.sampler
     }
-    let length = sequencer.tracks.map(\.lengthInSeconds).max() ?? 0
-    loopLength = loop ? max(length - leadIn, 0) : nil
     if loop { Self.loop(sequencer, from: leadIn) }
     sequencer.rate = Float(rate)
-    duration = length / max(rate, 0.01)
-    self.sequencer = sequencer
+    return sequencer
   }
 
   /// What the file plays on each channel, read from its own events: the channel each track's notes are on, and the
@@ -242,15 +272,12 @@ public final class ScorePlayer {
 }
 
 public extension Score {
-  /// Plays the score through a shared player and returns it, to stop or watch it.
-  /// - Parameters:
-  ///   - rate: The speed, 1 as written.
-  ///   - transpose: Semitones to move the sound by; the drawing doesn't change.
+  /// Plays the score through a shared player and returns it, to stop, slow down (``ScorePlayer/rate``) or watch.
+  /// - Parameter transpose: Semitones to move the sound by; the drawing doesn't change.
   @MainActor @discardableResult
-  func play(rate: Double = 1, transpose: Int = 0) async throws -> ScorePlayer {
+  func play(transpose: Int = 0) async throws -> ScorePlayer {
     let player = ScorePlayer.current ?? ScorePlayer()
     ScorePlayer.current = player
-    player.rate = rate
     try await player.play(self, transpose: transpose)
     return player
   }

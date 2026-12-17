@@ -33,7 +33,7 @@ enum DocExamples {
   // MARK: - Writing notes
 
   static let pitches = Score {
-    Voice("1") {
+    Voice {
       Measure { Note(.c); Note(.d, octave: 5); Note(.b, octave: 3); Note(.f, accidental: .sharp) }
       Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
     }
@@ -41,7 +41,7 @@ enum DocExamples {
 
   static let lengths = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Note(.c).half; Note(.d).eighth; Note(.e).eighth; Note(.f).quarter }
       Measure { Note(.g).dottedQuarter; Note(.a).eighth; Note(.b, .half) }
       Measure { Note(.c, octave: 5).length(.custom(3, 4)); Rest(.quarter) }
@@ -50,7 +50,7 @@ enum DocExamples {
 
   static let restsAndChords = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Rest(.half); Chord([.c4, .e4, .g4]).half }
       Measure { Chord { Note(.f); Note(.a); Note(.c, octave: 5) }.whole }
       Measure { Rest(measures: 2) }
@@ -59,7 +59,7 @@ enum DocExamples {
 
   static let groups = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d).eighth; Note(.e).eighth }; Note(.f).dottedHalf }
       Measure { Grace(main: Note(.g).half) { Note(.a).sixteenth }; Note(.e).half.tied() }
       Measure { Note(.e).quarter; Note(.d).eighth; BeamBreak(); Note(.c).eighth; Note(.d).half }
@@ -68,7 +68,7 @@ enum DocExamples {
 
   static let lyrics = Score {
     TimeSignature(3, 4)
-    Voice("1") {
+    Voice {
       Measure { Note(.c); Note(.c).eighth; Note(.d).eighth; Note(.c) }
       Measure { Note(.f); Note(.e).half }
       Lyrics("Hap-py birth-day to you")
@@ -80,7 +80,7 @@ enum DocExamples {
     Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Origin("Ireland")
     Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); DefaultNoteLength(.eighth)
     Tempo(116, beat: .dottedQuarter)
-    Voice("1") {
+    Voice {
       Measure { Notes(.g, .a, .g).eighth; Notes(.g, .a, .b).eighth }
     }
   }
@@ -112,7 +112,7 @@ enum DocExamples {
 
   static let overlay = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure {
         Overlay {
           Layer { Note(.e, octave: 5).half; Note(.d, octave: 5).half }
@@ -126,20 +126,26 @@ enum DocExamples {
     Title("Layout")
     Setting(.staffWidth(500)); Setting(.barNumbers(.everyLine)); Setting(.barsPerLine(2))
     TextBlock("Play gently.", alignment: .center)
-    Voice("1") {
+    Voice {
       Measure { Note(.c).whole }
       Measure { Note(.d).whole }
       SystemBreak()
       Measure { Note(.e).whole }
-      Verses("Words printed under the music.")
+      Verses("Verses printed after the music.")
     }
   }
+
+  static let fonts: Score = {
+    let small = Score { Voice { Measure { Note(.c).whole }; Lyrics("Hush") } }
+      .font(FontSpec(family: "Times", size: 12), for: .lyrics, .verses)
+    return small
+  }()
 
   // MARK: - Repeats and navigation
 
   static let repeats = Score {
     TimeSignature(3, 4)
-    Voice("1") {
+    Voice {
       Repeat {
         Measure { Note(.g); Note(.b); Note(.d, octave: 5) }
       }
@@ -150,7 +156,7 @@ enum DocExamples {
 
   static let navigation = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Segno(); Note(.c); Note(.e); Note(.g); Note(.e) }
       Measure { Note(.f).half; Note(.d).half; Fine() }
       Measure { Note(.c).whole; DalSegno(al: .fine) }
@@ -161,7 +167,7 @@ enum DocExamples {
 
   static let marks = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Note(.c).staccato(); Note(.d).accent(); Note(.e).tenuto(); Note(.f).marcato() }
       Measure { Note(.g).trill(); Note(.a).mordent(); Note(.b).turn(); Note(.c, octave: 5).fermata() }
       Measure { Note(.c).p; Note(.e).mf; Note(.g).f; Note(.c, octave: 5).dynamic(.sfz) }
@@ -171,7 +177,7 @@ enum DocExamples {
 
   static let spans = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Slur { Note(.c); Note(.d); Note(.e) }; Note(.f) }
       Measure { Crescendo { Note(.c); Note(.e); Note(.g); Note(.c, octave: 5) } }
       Measure { Decrescendo { Note(.c, octave: 5).half; Note(.g).half } }
@@ -182,7 +188,7 @@ enum DocExamples {
 
   static let helpers = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Scale(.major, tonic: .d4).eighth }
       Measure { Scale(.minorPentatonic, tonic: .a3).eighth.first(6); Rest(.quarter) }
       Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggio(.up, .eighth); Rest(.eighth) }
@@ -193,15 +199,15 @@ enum DocExamples {
 
   static let rhythms = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
-      Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
+      Measure { RhythmPattern("3(e e e) h").notes(.c4, .e4, .g4); Note(.c, octave: 5).quarter }
     }
   }
 
   static let copies = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Notes(.c, .e, .g, .e) }.copies(2)
       Phrase {
         Measure { Notes(.d, .f, .a, .f) }
@@ -226,14 +232,14 @@ enum DocExamples {
 
   static let intervals = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Note(.c4); Note(.c4 + .majorThird); Note(.c4 + .perfectFifth); Note(.c5 - .minorSecond) }
     }
   }
 
   static let pitchSets = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Chord(cMajor).half; Chord(cMajor + .perfectFifth).half }
       Measure { Chord(cMajor.union(aMinor)).half; Chord(cMajor.intersection(aMinor)).half }
     }
@@ -241,7 +247,7 @@ enum DocExamples {
 
   static let inversions = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Chord(.major, root: .c4).quarter; Chord(.major, root: .c4).inversion1; Chord(.major, root: .c4).inversion2; Rest() }
       Measure { Chord(.major, root: .c4).chordSymbol("C").over(.e3).half; Chord(.dom7, root: .g3).chordSymbol("G7").over(.b2).half }
     }
@@ -258,7 +264,7 @@ enum DocExamples {
 
   static let chordMoves = Score {
     TimeSignature(4, 4)
-    Voice("1") {
+    Voice {
       Measure { Chord(cMajor).half; Chord(cMajor.parallel!).half }
       Measure { Chord(cMajor.relative!).half; Chord(cMajor.leadingToneExchange!).half }
     }
@@ -289,19 +295,19 @@ enum DocExamples {
   }
 
   static let migratedArpeggios = Score {
-    Voice("1") {
+    Voice {
       Measure { Chord(.major, root: .c4).arpeggio(.upAndDown, .eighth).staccato(); Chord(.minor, root: .a3).arpeggio(.up, .eighth) }
     }
   }
 
   static let migratedPhrase = Score {
-    Voice("1") {
+    Voice {
       Phrase { Measure { Note(.d).dottedHalf } }.transposed(by: -2).dynamic(.mp)
     }
   }
 
   static let groupDefaults = Score {
-    Voice("1") {
+    Voice {
       Measure { MusicGroup { Note(.c).half; Note(.d); Note(.e) }.length(.quarter) }
       // 0.3: C, D and E are all quarters. 0.4: C stays a half; D and E are quarters.
       Measure { MusicGroup { Note(.c); Note(.b, octave: 3); Note(.d).half }.octave(5) }
@@ -314,12 +320,14 @@ enum DocExamples {
   static let all: [(String, Score)] = [
     ("cheatSheet", cheatSheet), ("pitches", pitches), ("lengths", lengths), ("restsAndChords", restsAndChords),
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
-    ("overlay", overlay), ("layout", layout), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
+    ("overlay", overlay), ("layout", layout), ("fonts", fonts), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
     ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
     ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin), ("singer", singer),
     ("migratedOctaves", migratedOctaves), ("migratedArpeggios", migratedArpeggios), ("migratedPhrase", migratedPhrase),
     ("groupDefaults", groupDefaults),
+    ("fromData", fromData), ("upbeat", upbeat), ("cadences", cadences), ("twice", twice),
+    ("fourBars", fourBars),
   ]
 }
 
@@ -350,7 +358,7 @@ struct DocPlayerExample: View {
 
 /// The 0.4 diagnostic code example.
 func docMigratedDiagnostics(_ score: Score) -> [String] {
-  let overfull = score.diagnostics.filter { $0.code == .measureDuration }
+  let overfull = score.diagnostics.filter { $0.code == .measureLength }
   let codes = overfull.map(\.code.rawValue)
   return codes
 }
@@ -359,7 +367,7 @@ func docMigratedDiagnostics(_ score: Score) -> [String] {
 func docMigratedRhythm() -> Score {
   let progression = Progression(romanNumerals: "ii7 V7 I", in: .cMajor)!
   return Score {
-    Voice("1") {
+    Voice {
       Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
       Measure { progression.chords[0].whole }
     }
@@ -412,7 +420,7 @@ func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
   /// The articles whose examples this file holds.
   static let checked: Set = [
     "CheatSheet", "WritingNotes", "StavesAndLayout", "RepeatsAndNavigation", "MarksAndDynamics", "WritingHelpers",
-    "PlayingAndExporting", "Harmony", "MigratingTo0.4",
+    "PlayingAndExporting", "Harmony", "MigratingTo0.4", "ProgrammingMusic",
   ]
 
   static func lines(_ text: String) -> [String] {
@@ -431,5 +439,59 @@ func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
       }
     }
     return blocks
+  }
+}
+
+// MARK: - ProgrammingMusic.md
+
+enum Role: CaseIterable { case melody, bass }
+let arpeggio: [Pitch] = [.c4, .e4, .g4, .c5]
+let fromData = Score {
+  for role in Role.allCases {
+    Voice {
+      switch role {
+      case .melody: Measure { for p in arpeggio { Note(p).quarter } }
+      case .bass: Measure { Note(.c3).whole }
+      }
+    }
+  }
+}
+
+let startsOnUpbeat = true
+let pickup: Note? = startsOnUpbeat ? Note(.g4).quarter : nil
+let upbeat = Score { Voice { Measure { pickup; Note(.c5).half; Rest(.quarter) } } }
+
+struct Cadence: MeasureComponent, ComposedComponent {
+  var into: Pitch = .c5
+  @MeasureBuilder var body: some MeasureComponent {
+    Note(.g4).half
+    Note(into).half
+  }
+}
+let cadences = Score { Voice { Measure { Cadence() }; Measure { Cadence(into: .e5) } } }
+
+struct Twice: VoiceComponent, ComposedComponent {
+  let content: [any MeasureComponent]
+  init(@MeasureBuilder _ content: () -> [any MeasureComponent]) { self.content = content() }
+  @VoiceBuilder var body: some VoiceComponent {
+    Measure { content }
+    Measure { content }
+  }
+}
+let twice = Score { Voice { Twice { Note(.c4).half; Note(.g4).half } } }
+
+func repeated(_ n: Int, @MeasureBuilder _ content: () -> [any MeasureComponent]) -> [Measure] {
+  let bar = Measure(content)
+  return Array(repeating: bar, count: n)
+}
+let fourBars = Score { Voice { repeated(4) { Note(.c4).half; Note(.e4).half } } }
+
+struct Exercise: View {
+  @State private var semitones = 0
+  var body: some View {
+    VStack {
+      ScoreView { Voice { Measure { Cadence() } }.transposed(by: semitones) }
+      Stepper("Transpose: \(semitones)", value: $semitones, in: -12 ... 12)
+    }
   }
 }

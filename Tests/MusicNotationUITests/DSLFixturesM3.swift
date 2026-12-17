@@ -68,10 +68,10 @@ extension DSLFixtures {
 
   static let settings = Score {
     Title("Settings"); Composer("ICM Labs"); TimeSignature(4, 4); Tempo(100)
-    Setting(.staffWidth(420)); Setting(.scale(0.9)); Setting(.leftMargin(20)); Setting(.topMargin(10))
+    Setting(.staffWidth(420)); Setting(.scaleEffect(0.9)); Setting(.leftMargin(20)); Setting(.topMargin(10))
     Setting(.barNumbers(.everyBar)); Setting(.barsPerLine(2)); Setting(.showsTempo(false))
-    Setting(.titleFont(FontSpec(family: "Helvetica", size: 24, weight: .bold)))
-    Setting(.composerFont(FontSpec(family: "Helvetica", size: 12)))
+    Setting(.font(FontSpec(family: "Helvetica", size: 24, weight: .bold), for: .title))
+    Setting(.font(FontSpec(family: "Helvetica", size: 12), for: .composer))
     Voice("1") {
       Measure { Note(.c); Note(.e); Note(.g); Note(.e) }
       Measure { Note(.d); Note(.f); Note(.a); Note(.f) }
@@ -124,7 +124,7 @@ extension DSLFixtures {
     Title("Scales"); TimeSignature(4, 4)
     Voice("1") {
       Measure { Scale(.major, tonic: .d4).eighth }
-      Measure { Scale(.harmonicMinor, tonic: .a, octave: 4).eighth.descending }
+      Measure { Scale(.harmonicMinor, tonic: .a, octave: 4).eighth.direction(.down) }
       Measure { Scale(.majorPentatonic, tonic: .g4).eighth.octaves(2).first(8) }
       Measure { Scale(.dorian, tonic: .d, octave: 4).quarter.from(.third).first(4) }
       Measure { Scale(.major, tonic: .c4).chord(on: .fifth, size: .seventh).whole }
@@ -179,7 +179,7 @@ extension DSLFixtures {
     Voice("1") {
       Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
       Measure { RhythmPattern("r q q r").notes(.c5, .g4) }
-      Measure { Notes(.c, .d, .e).rhythm("3(e e e) h") ; Note(.c).quarter }
+      Measure { RhythmPattern("3(e e e) h").notes(.c4, .d4, .e4) ; Note(.c).quarter }
       Measure { RhythmPattern([.eighth, .eighth, .quarter, .half]).notes(.f4, .a4, .c5) }
     }
   }

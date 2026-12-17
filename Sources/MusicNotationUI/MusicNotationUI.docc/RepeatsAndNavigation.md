@@ -8,7 +8,7 @@ Repeat signs, first and second endings, and the segno, coda and *D.C.* and *D.S.
 
 ```swift
 TimeSignature(3, 4)
-Voice("1") {
+Voice {
     Repeat {
         Measure { Note(.g); Note(.b); Note(.d, octave: 5) }
     }
@@ -29,7 +29,7 @@ segno, optionally playing on to the fine or the coda.
 
 ```swift
 TimeSignature(4, 4)
-Voice("1") {
+Voice {
     Measure { Segno(); Note(.c); Note(.e); Note(.g); Note(.e) }
     Measure { Note(.f).half; Note(.d).half; Fine() }
     Measure { Note(.c).whole; DalSegno(al: .fine) }

@@ -16,7 +16,7 @@ struct TuneView: View {
     var body: some View {
         ScoreView {
             Title("Scale"); Key(.dMajor); TimeSignature(4, 4)
-            Voice("1") {
+            Voice {
                 Measure { Note(.d); Note(.e); Note(.f); Note(.g) }
                 Measure { Note(.a); Note(.b); Note(.c, octave: 5); Note(.d, octave: 5) }
             }
@@ -46,6 +46,7 @@ abcjs 6.7.3 exactly.
 - <doc:RepeatsAndNavigation>
 - <doc:WritingHelpers>
 - <doc:Harmony>
+- <doc:ProgrammingMusic>
 
 ### Sound and files
 
@@ -75,4 +76,5 @@ The protocols and result builders behind the `{ }` blocks. You need them only to
 ### About this edition
 
 - <doc:OpenAndPro>
+- <doc:MigratingTo0.5>
 - <doc:MigratingTo0.4>

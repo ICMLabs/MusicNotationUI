@@ -54,7 +54,7 @@ enum ABCWriter {
     var voices: [Voice] = []
     var staves = StaffLayout()
     var diagnostics: [DSLDiagnostic] = []
-    for component in expanded(components) {
+    for component in numbered(expanded(components)) {
       switch component {
       case let voice as Voice:
         voices.append(voice)
@@ -129,6 +129,38 @@ enum ABCWriter {
       .map { "W:" + $0 }
     return Output(abc: out.joined(separator: "\n") + "\n", diagnostics: diagnostics, voiceIDs: voices.map(\.id),
                   ranges: ranges)
+  }
+
+  /// Unnamed voices (`Voice { … }`) numbered "1", "2", … in score order, skipping a number a named voice uses.
+  static func numbered(_ components: [any ScoreComponent]) -> [any ScoreComponent] {
+    func voices(_ component: any ScoreComponent) -> [Voice] {
+      switch component {
+      case let voice as Voice: [voice]
+      case let staff as Staff: staff.voices
+      case let group as StaffGroup: group.voices
+      case let group as GrandStaff: group.voices
+      default: []
+      }
+    }
+    let used = Set(components.flatMap(voices).filter { !$0.isUnnamed }.map(\.id))
+    var next = 0
+    func named(_ voice: Voice) -> Voice {
+      guard voice.isUnnamed else { return voice }
+      var copy = voice
+      repeat { next += 1 } while used.contains(String(next))
+      copy.id = String(next)
+      copy.isUnnamed = false
+      return copy
+    }
+    return components.map { component -> any ScoreComponent in
+      switch component {
+      case let voice as Voice: named(voice)
+      case let staff as Staff: Staff(voices: staff.voices.map(named))
+      case let group as StaffGroup: StaffGroup(kind: group.kind, staves: group.staves.map { $0.map(named) })
+      case let group as GrandStaff: GrandStaff(staves: group.staves.map { $0.map(named) })
+      default: component
+      }
+    }
   }
 
   /// Score components with the ones that stand for others (a lead sheet) replaced by what they stand for.

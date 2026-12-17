@@ -201,7 +201,7 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
   /// The measure numbers warned about in a 4/4 voice of `measures`.
   static func warned(@VoiceBuilder _ measures: () -> [any VoiceComponent]) -> [Int] {
     let score = Score { TimeSignature(4, 4); Voice("1", measures) }
-    return score.diagnostics.filter { $0.code == DSLDiagnostic.Code.measureDuration }.compactMap(\.measure)
+    return score.diagnostics.filter { $0.code == DSLDiagnostic.Code.measureLength }.compactMap(\.measure)
   }
 
   @Test func shortFirstAndLastBarsArePickups() {

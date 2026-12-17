@@ -24,31 +24,67 @@ public extension Setting {
     /// The width of the staves (`%%staffwidth`).
     case staffWidth(Double)
     /// The size of everything, 1 as is (`%%scale`).
-    case scale(Double)
+    case scaleEffect(Double)
     /// Which bars get a number (`%%measurenb`).
     case barNumbers(BarNumbering)
     /// Measures per line of music, instead of four.
     case barsPerLine(Int)
     /// Whether the tempo is printed above the music (`%%printtempo`); it plays either way.
     case showsTempo(Bool = true)
-    /// The title's font. abcts draws the size; the family, weight and style are drawn in its own serif.
-    case titleFont(FontSpec)
-    /// The subtitle's font (size only, as for ``titleFont(_:)``).
-    case subtitleFont(FontSpec)
-    /// The composer's font (size only).
-    case composerFont(FontSpec)
-    /// The tempo's font (size only).
-    case tempoFont(FontSpec)
-    /// The words' font, for ``Verses`` (size only).
-    case wordsFont(FontSpec)
-    /// The lyrics' font (size only).
-    case lyricsFont(FontSpec)
-    /// The chord symbols' font (size only).
-    case chordSymbolFont(FontSpec)
-    /// The text annotations' font (size only).
-    case annotationFont(FontSpec)
-    /// The bar numbers' font (size only).
-    case barNumberFont(FontSpec)
+    /// The font of one kind of text in the score: `Setting(.font(FontSpec(family: "Times", size: 24), for: .title))`.
+    /// ``Score/font(_:for:)`` sets the same thing for several kinds at once. abcts draws the size; the family,
+    /// weight and style are drawn in its own serif.
+    case font(FontSpec, for: ScoreText)
+  }
+}
+
+/// The kinds of text in a score: what ``Score/font(_:for:)`` and `Setting(.font(_:for:))` set the font of.
+public enum ScoreText: Sendable, Hashable, CaseIterable {
+  /// The title (``Title``).
+  case title
+  /// The subtitles (``Subtitle``).
+  case subtitle
+  /// The composer (``Composer``).
+  case composer
+  /// The tempo marking above the first staff.
+  case tempo
+  /// The lyrics under the notes (``Lyrics``).
+  case lyrics
+  /// The verses printed after the music (``Verses``).
+  case verses
+  /// Chord symbols above the staff, such as `Am7`.
+  case chordSymbols
+  /// Text annotations attached to notes.
+  case annotations
+  /// Bar numbers.
+  case barNumbers
+
+  /// The `%%` font line's name for this kind of text.
+  var directiveName: String {
+    switch self {
+    case .title: "titlefont"
+    case .subtitle: "subtitlefont"
+    case .composer: "composerfont"
+    case .tempo: "tempofont"
+    case .lyrics: "vocalfont"
+    case .verses: "wordsfont"
+    case .chordSymbols: "gchordfont"
+    case .annotations: "annotationfont"
+    case .barNumbers: "measurefont"
+    }
+  }
+}
+
+public extension Score {
+  /// This score with `font` for the given kinds of text, or for all of them when none are given:
+  /// `.font(FontSpec(family: "Times", size: 12), for: .lyrics, .composer)`. As in SwiftUI, a font set inside wins:
+  /// a `Setting(.font(…, for: .title))` in the score keeps its own.
+  func font(_ font: FontSpec, for texts: ScoreText...) -> Score {
+    let own = Set(components.compactMap { component -> ScoreText? in
+      if let setting = component as? Setting, case let .font(_, text) = setting.kind { text } else { nil }
+    })
+    let added = (texts.isEmpty ? ScoreText.allCases : texts).filter { !own.contains($0) }
+    return Score(components: added.map { Setting(.font(font, for: $0)) } + components)
   }
 }
 
@@ -85,21 +121,21 @@ public struct FontSpec: Sendable, Hashable {
   public var weight: FontWeight
   public var style: FontStyle
   /// Whether the text is drawn in a box.
-  public var box: Bool
+  public var isBoxed: Bool
 
   public init(family: String, size: Double, weight: FontWeight = .normal, style: FontStyle = .normal,
-              box: Bool = false) {
+              isBoxed: Bool = false) {
     self.family = family
     self.size = size
     self.weight = weight
     self.style = style
-    self.box = box
+    self.isBoxed = isBoxed
   }
 
   /// As ABC writes a font: family (one token), modifiers, size.
   var abc: String {
     let family = self.family.split(whereSeparator: \.isWhitespace).joined(separator: "-")
-    let words = [weight == .bold ? "bold" : nil, style == .italic ? "italic" : nil, box ? "box" : nil].compactMap(\.self)
+    let words = [weight == .bold ? "bold" : nil, style == .italic ? "italic" : nil, isBoxed ? "box" : nil].compactMap(\.self)
     return ([family.isEmpty ? "Times" : family] + words + [ABCWriter.number(size)]).joined(separator: " ")
   }
 }
@@ -113,21 +149,13 @@ extension Setting {
     case .bottomMargin(let v): return "%%botmargin \(n(v))"
     case .leftMargin(let v): return "%%leftmargin \(n(v))"
     case .staffWidth(let v): return "%%staffwidth \(n(v))"
-    case .scale(let v): return "%%scale \(n(v))"
+    case .scaleEffect(let v): return "%%scale \(n(v))"
     case .barNumbers(.none): return nil
     case .barNumbers(.everyLine): return "%%measurenb 0"
     case .barNumbers(.every(let k)): return "%%measurenb \(max(k, 1))"
     case .barsPerLine: return nil
     case .showsTempo(let shown): return "%%printtempo \(shown ? 1 : 0)"
-    case .titleFont(let f): return "%%titlefont \(f.abc)"
-    case .subtitleFont(let f): return "%%subtitlefont \(f.abc)"
-    case .composerFont(let f): return "%%composerfont \(f.abc)"
-    case .tempoFont(let f): return "%%tempofont \(f.abc)"
-    case .wordsFont(let f): return "%%wordsfont \(f.abc)"
-    case .lyricsFont(let f): return "%%vocalfont \(f.abc)"
-    case .chordSymbolFont(let f): return "%%gchordfont \(f.abc)"
-    case .annotationFont(let f): return "%%annotationfont \(f.abc)"
-    case .barNumberFont(let f): return "%%measurefont \(f.abc)"
+    case .font(let f, let text): return "%%\(text.directiveName) \(f.abc)"
     }
   }
 }

@@ -12,7 +12,7 @@ Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).ar
 ```
 
 - ``Scale`` takes a ``ScaleKind`` (major and minor forms, the modes, pentatonics, blues, whole-tone and others) and
-  a tonic. `.descending`, `.roundTrip`, `.octaves(_:)`, `.first(_:)` and `.from(_:)` shape it, and
+  a tonic. `.direction(_:)`, `.octaves(_:)`, `.first(_:)` and `.from(_:)` shape it, and
   `chord(on:size:)` builds a chord on a degree.
 - `Chord(_:root:)` builds a chord from a quality: `.major`, `.minor`, `.dom7`, `.maj7`, `.min7`, `.dim7`, `.sus4`
   and more.
@@ -46,7 +46,7 @@ A ``RhythmPattern`` is a rhythm written as text, given pitches later. `q` is a q
 
 ```swift
 Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
-Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
+Measure { RhythmPattern("3(e e e) h").notes(.c4, .e4, .g4); Note(.c, octave: 5).quarter }
 ```
 
 ![Rhythm patterns given pitches.](doc-rhythms)

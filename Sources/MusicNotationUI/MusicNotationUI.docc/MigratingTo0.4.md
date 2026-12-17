@@ -180,7 +180,7 @@ try await player.play(tune, loop: true)
 Why: a typed code gets leading-dot autocomplete and can't be misspelled.
 
 ```swift
-let overfull = score.diagnostics.filter { $0.code == .measureDuration }
+let overfull = score.diagnostics.filter { $0.code == .measureLength }
 let codes = overfull.map(\.code.rawValue)
 ```
 

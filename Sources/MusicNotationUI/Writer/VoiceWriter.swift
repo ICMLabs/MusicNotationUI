@@ -64,7 +64,7 @@ extension ABCWriter {
       // A short last bar is the other half of a pickup, as in print. An over-full one is still wrong.
       if bars.last?.isShort == true {
         diagnostics.removeAll {
-          $0.code == DSLDiagnostic.Code.measureDuration && $0.voice == voice.id && $0.measure == bars.count
+          $0.code == DSLDiagnostic.Code.measureLength && $0.voice == voice.id && $0.measure == bars.count
         }
       }
       if !pendingDirectives.isEmpty, !bars.isEmpty { bars[bars.count - 1].after += pendingDirectives }
@@ -182,7 +182,7 @@ extension ABCWriter {
       let pickup = bars.isEmpty && bar.isShort
       if writer.position != full, !writer.isMultiMeasureRest, !pickup, writer.position != .zero {
         diagnostics.append(DSLDiagnostic(
-          severity: .warning, code: DSLDiagnostic.Code.measureDuration,
+          severity: .warning, code: DSLDiagnostic.Code.measureLength,
           message: "the measure holds \(writer.position.num)/\(writer.position.den) of a whole note; the meter asks for \(full.num)/\(full.den)",
           voice: voice.id, measure: bars.count + 1))
       }

@@ -1,12 +1,19 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 //
 // The result builders behind `Score { }`, `Voice { }`, `Measure { }` and `Chord { }`. Each takes `if`, `if/else`,
-// `for` loops, optionals, `if #available`, and arrays or sequences of its component type from helper functions.
+// `switch`, `for` loops, optional components, `if #available`, arrays or sequences of its component type from helper
+// functions, and your own components (`ComposedComponent`), spread out where they stand.
 
 /// Builds the top-level components of a ``Score``.
 @resultBuilder
 public enum ScoreBuilder {
-  public static func buildExpression(_ expression: ScoreComponent) -> [any ScoreComponent] { [expression] }
+  public static func buildExpression(_ expression: ScoreComponent) -> [any ScoreComponent] {
+    flattened(expression, as: (any ScoreComponent).self)
+  }
+  /// An optional component: nothing when `nil`, as an optional view in SwiftUI.
+  public static func buildExpression(_ expression: (any ScoreComponent)?) -> [any ScoreComponent] {
+    expression.map { flattened($0, as: (any ScoreComponent).self) } ?? []
+  }
   public static func buildExpression(_ expression: [any ScoreComponent]) -> [any ScoreComponent] { expression }
   public static func buildExpression<S: Sequence>(_ expression: S) -> [any ScoreComponent]
     where S.Element: ScoreComponent { Array(expression) }
@@ -25,7 +32,13 @@ public enum ScoreBuilder {
 /// Builds the components of a ``Voice``.
 @resultBuilder
 public enum VoiceBuilder {
-  public static func buildExpression(_ expression: VoiceComponent) -> [any VoiceComponent] { [expression] }
+  public static func buildExpression(_ expression: VoiceComponent) -> [any VoiceComponent] {
+    flattened(expression, as: (any VoiceComponent).self)
+  }
+  /// An optional component: nothing when `nil`, as an optional view in SwiftUI.
+  public static func buildExpression(_ expression: (any VoiceComponent)?) -> [any VoiceComponent] {
+    expression.map { flattened($0, as: (any VoiceComponent).self) } ?? []
+  }
   public static func buildExpression(_ expression: [any VoiceComponent]) -> [any VoiceComponent] { expression }
   public static func buildExpression<S: Sequence>(_ expression: S) -> [any VoiceComponent]
     where S.Element: VoiceComponent { Array(expression) }
@@ -44,7 +57,13 @@ public enum VoiceBuilder {
 /// Builds the components of a ``Measure``.
 @resultBuilder
 public enum MeasureBuilder {
-  public static func buildExpression(_ expression: MeasureComponent) -> [any MeasureComponent] { [expression] }
+  public static func buildExpression(_ expression: MeasureComponent) -> [any MeasureComponent] {
+    flattened(expression, as: (any MeasureComponent).self)
+  }
+  /// An optional component: nothing when `nil`, as an optional view in SwiftUI.
+  public static func buildExpression(_ expression: (any MeasureComponent)?) -> [any MeasureComponent] {
+    expression.map { flattened($0, as: (any MeasureComponent).self) } ?? []
+  }
   public static func buildExpression(_ expression: [any MeasureComponent]) -> [any MeasureComponent] { expression }
   public static func buildExpression<S: Sequence>(_ expression: S) -> [any MeasureComponent]
     where S.Element: MeasureComponent { Array(expression) }
@@ -63,7 +82,13 @@ public enum MeasureBuilder {
 /// Builds the notes within a ``Chord`` or a ``Grace`` group.
 @resultBuilder
 public enum ChordBuilder {
-  public static func buildExpression(_ expression: ChordComponent) -> [any ChordComponent] { [expression] }
+  public static func buildExpression(_ expression: ChordComponent) -> [any ChordComponent] {
+    flattened(expression, as: (any ChordComponent).self)
+  }
+  /// An optional component: nothing when `nil`, as an optional view in SwiftUI.
+  public static func buildExpression(_ expression: (any ChordComponent)?) -> [any ChordComponent] {
+    expression.map { flattened($0, as: (any ChordComponent).self) } ?? []
+  }
   public static func buildExpression(_ expression: [any ChordComponent]) -> [any ChordComponent] { expression }
   public static func buildExpression<S: Sequence>(_ expression: S) -> [any ChordComponent]
     where S.Element: ChordComponent { Array(expression) }
@@ -82,7 +107,18 @@ public enum ChordBuilder {
 /// Builds the layers of an ``Overlay``.
 @resultBuilder
 public enum OverlayBuilder {
-  public static func buildBlock(_ layers: Layer...) -> [Layer] { layers }
+  public static func buildExpression(_ layer: Layer) -> [Layer] { [layer] }
+  /// An optional layer: nothing when `nil`.
+  public static func buildExpression(_ layer: Layer?) -> [Layer] { layer.map { [$0] } ?? [] }
+  public static func buildExpression(_ layers: [Layer]) -> [Layer] { layers }
+  public static func buildBlock() -> [Layer] { [] }
+  public static func buildPartialBlock(first: [Layer]) -> [Layer] { first }
+  public static func buildPartialBlock(accumulated: [Layer], next: [Layer]) -> [Layer] { accumulated + next }
+  public static func buildOptional(_ component: [Layer]?) -> [Layer] { component ?? [] }
+  public static func buildEither(first component: [Layer]) -> [Layer] { component }
+  public static func buildEither(second component: [Layer]) -> [Layer] { component }
+  public static func buildArray(_ components: [[Layer]]) -> [Layer] { components.flatMap(\.self) }
+  public static func buildLimitedAvailability(_ component: [Layer]) -> [Layer] { component }
 }
 
 // MARK: - Errors that name the fix

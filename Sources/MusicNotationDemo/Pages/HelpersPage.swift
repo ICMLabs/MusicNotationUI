@@ -22,7 +22,7 @@ let helpersScore = Score {
     Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
     Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
     Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
-    Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
+    Measure { RhythmPattern("3(e e e) h").notes(.c4, .e4, .g4); Note(.c, octave: 5).quarter }
   }
 }
 // sample:end

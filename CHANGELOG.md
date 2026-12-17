@@ -4,6 +4,39 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [0.5.0] - unreleased
+
+The DSL becomes as programmable as SwiftUI in two more ways, and more of its API is spelled the same as in
+MusicNotationUI Pro. The old spellings are removed, not deprecated. The
+[Migrating to 0.5](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.5.md) article lists every change with
+its replacement.
+
+### Added
+
+- `ComposedComponent`: your own component, a type with a `body` written with its level's builder. Arrays of
+  components are components. The new article "Programming Music the SwiftUI Way" teaches it.
+- Optional components in every builder; control flow in `Staff`, `StaffGroup`, `GrandStaff` and `Overlay`.
+- `Voice { … }` without a name, numbered by the score.
+- `Score.font(_:for:)` and `ScoreText`, the kinds of text a font is set for.
+- Grace notes before a chord (`Grace(main: Chord(…))`) and slashed grace notes (`slashed: true`).
+- Note modifiers on `RhythmicNotes`.
+- `Origin` from any string or a `LocalizedStringResource`; `Note(_:_:)` takes an optional length.
+
+### Changed (behavior)
+
+- `ScorePlayer.mutedVoices` and `soloedVoices` apply at once while playing (they applied at the next `play`).
+
+### Changed (breaking)
+
+- The nine `Setting.Kind` font cases are one: `.font(_:for:)`.
+- `Setting(.scale(_:))` is `Setting(.scaleEffect(_:))`; `FontSpec.box` is `isBoxed`.
+- `Score.play(rate:transpose:)` is `Score.play(transpose:)`; set `rate` on the returned player.
+- `Scale`'s `.ascending`, `.descending` and `.roundTrip` are one modifier, `.direction(_:)`, and its settings are
+  read-only.
+- `Notes.rhythm(_:)` is removed: write `pattern.notes(…)`.
+- `Phrase.count` is `copyCount`; `Grace.main` is any measure component (a `Note` or a `Chord`).
+- `DSLDiagnostic.Code.measureDuration` is `measureLength`.
+
 ## [0.4.0] - unreleased
 
 A release of breaking changes, so that each idea has one spelling and the same code means the same thing in this
