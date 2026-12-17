@@ -4,6 +4,13 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+
+- `View.highlighting(_:)`: lights the notes a player sounds in every score inside, so it works after `.padding()` or
+  any other modifier. A score's own `highlighting(_:)` still wins.
+
 ## [0.5.0] - unreleased
 
 The DSL becomes as programmable as SwiftUI in two more ways, and more of its API is spelled the same as in

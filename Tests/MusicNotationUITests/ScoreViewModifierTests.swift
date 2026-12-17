@@ -1,0 +1,36 @@
+// Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
+#if canImport(AppKit)
+  import AppKit
+  @testable import MusicNotationUI
+  import SwiftUI
+  import Testing
+
+  /// What a score inside sees.
+  private struct Probe: View {
+    let seen: (ScorePlayer?) -> Void
+    @Environment(\.highlightingPlayer) private var player
+    var body: some View { Color.clear.onAppear { seen(player) } }
+  }
+
+  @MainActor @Suite(.serialized) struct ScoreViewModifierTests {
+    static func host(_ view: some View, until done: () -> Bool) async throws {
+      let window = NSWindow(contentRect: NSRect(x: -6000, y: 0, width: 600, height: 300),
+                            styleMask: .borderless, backing: .buffered, defer: false)
+      window.contentView = NSHostingView(rootView: view.frame(width: 600, height: 300))
+      window.orderFront(nil)
+      defer { window.orderOut(nil) }
+      for _ in 0..<30 where !done() { try await Task.sleep(for: .milliseconds(100)) }
+    }
+
+    @Test func highlightingWorksAfterOtherModifiers() async throws {
+      let player = ScorePlayer()
+      let tune = Score { Voice { Measure { Note(.c4); Note(.d4) } } }
+      _ = ScoreView(score: tune).padding().highlighting(player)
+      let direct: ScoreView = ScoreView(score: tune).highlighting(player)
+      _ = direct
+      var seen: ScorePlayer?
+      try await Self.host(Probe { seen = $0 }.padding().highlighting(player)) { seen != nil }
+      #expect(seen === player)
+    }
+  }
+#endif

@@ -52,6 +52,8 @@ public struct ScoreView: View {
   private let highlighted: [NoteBox]
   /// Lights the notes it sounds while it plays this view's score; see ``highlighting(_:)``.
   private var player: ScorePlayer?
+  /// The player set with `View.highlighting(_:)` around this view; this view's own wins.
+  @Environment(\.highlightingPlayer) private var scopedPlayer
   @State private var layout: ScoreLayout?
   @State private var failure: String?
 
@@ -110,7 +112,7 @@ public struct ScoreView: View {
   }
 
   private var litNotes: [NoteBox] {
-    guard let player else { return highlighted }
+    guard let player = player ?? scopedPlayer else { return highlighted }
     return Self.lit(player.activeNotes, playing: player.loaded, shown: LayoutCache.Key(abc: abc, options: options.drawing))
   }
 
@@ -125,6 +127,25 @@ public struct ScoreView: View {
       .first { $0.hasPrefix("T:") }
       .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces) }
     return title.map { "Sheet music: \($0)" } ?? "Sheet music"
+  }
+}
+
+extension EnvironmentValues {
+  /// The player whose notes every score inside lights.
+  @Entry var highlightingPlayer: ScorePlayer? = nil
+}
+
+public extension View {
+  /// Lights the notes `player` sounds in every score inside while it plays that score, as
+  /// ``ScoreView/highlighting(_:)`` does; it works after any other modifier. A score's own `highlighting(_:)` wins.
+  ///
+  /// ```swift
+  /// ScoreView(score: tune)
+  ///     .padding()
+  ///     .highlighting(player)
+  /// ```
+  func highlighting(_ player: ScorePlayer) -> some View {
+    environment(\.highlightingPlayer, player)
   }
 }
 
