@@ -8,6 +8,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ### Added
 
+- SwiftUI's `ForEach` inside a music builder fails with "ForEach is for views: … write a for loop" instead of
+  "no exact matches in call to buildExpression".
 - `View.highlighting(_:)`: lights the notes a player sounds in every score inside, so it works after `.padding()` or
   any other modifier. A score's own `highlighting(_:)` still wins.
 - `PlayButton`: plays a score and reads Stop while it plays, with the same initializers as MusicNotationUI Pro's.
