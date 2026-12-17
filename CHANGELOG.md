@@ -11,8 +11,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 - Note shorthand: inside a measure or a chord a pitch name is the note, as in `Measure { .c4; .e4.half; .f4.sharp }`
   and `Chord { .c4; .e4; .g4 }`. `.rest(_:)` and `.chord(_:)` work the same way, `Note.c4` names a note anywhere, and
   `Note` gains `.sharp`, `.flat`, `.natural`, `.doubleSharp` and `.doubleFlat`.
-- SwiftUI's `ForEach` inside a music builder fails with "ForEach is for views: … write a for loop" instead of
-  "no exact matches in call to buildExpression".
+- Using SwiftUI's `ForEach` inside a music builder now explains itself ("ForEach is for views: … write a `for`
+  loop") instead of failing with "no exact matches in call to buildExpression".
 - `View.highlighting(_:)`: lights the notes a player sounds in every score inside, so it works after `.padding()` or
   any other modifier. A score's own `highlighting(_:)` still wins.
 - `PlayButton`: plays a score and reads Stop while it plays, with the same initializers as MusicNotationUI Pro's.
