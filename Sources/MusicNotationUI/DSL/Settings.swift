@@ -39,7 +39,7 @@ public extension Setting {
     case composerFont(FontSpec)
     /// The tempo's font (size only).
     case tempoFont(FontSpec)
-    /// The words' font, for ``Words`` (size only).
+    /// The words' font, for ``Verses`` (size only).
     case wordsFont(FontSpec)
     /// The lyrics' font (size only).
     case lyricsFont(FontSpec)

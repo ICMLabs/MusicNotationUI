@@ -229,3 +229,58 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
     } == [2, 3])
   }
 }
+
+/// 0.4: `.length(_:)` and `.octave(_:)` on a group or phrase reach only the notes that state none.
+@Suite struct GroupDefaultsTests {
+  /// The notes line of a one-voice, one-measure score.
+  private func body(_ measure: Measure) -> String {
+    let abc = Score { DefaultNoteLength(.quarter); Voice("1") { measure } }.abc
+    return abc.split(separator: "\n").last { !$0.hasPrefix("%") && $0.contains("|") }.map(String.init) ?? abc
+  }
+
+  @Test func groupLengthKeepsStatedLengths() {
+    let grouped = body(Measure { MusicGroup { Note(.c).half; Note(.d); Note(.e) }.length(.eighth) })
+    let written = body(Measure { Note(.c).half; Note(.d).eighth; Note(.e).eighth })
+    #expect(grouped == written)
+  }
+
+  @Test func groupOctaveKeepsStatedOctaves() {
+    let grouped = body(Measure { MusicGroup { Note(.c); Note(.d, octave: 3); Note(.e) }.octave(5) })
+    let written = body(Measure { Note(.c, octave: 5); Note(.d, octave: 3); Note(.e, octave: 5) })
+    #expect(grouped == written)
+  }
+
+  @Test func groupLengthKeepsANotesRunsLength() {
+    let grouped = body(Measure { MusicGroup { Notes(.c, .d).half; Note(.e) }.length(.quarter) })
+    #expect(grouped == body(Measure { Note(.c).half; Note(.d).half; Note(.e).quarter }))
+  }
+
+  @Test func phraseKeepsStatedLengthsAndOctaves() {
+    let phrase = Score {
+      Voice("1") {
+        Phrase {
+          Measure { Note(.c).half; Note(.d); Note(.e, octave: 4) }
+          Measure { Note(.f); Note(.g); Note(.a).half }.octave(3)
+        }.length(.quarter).octave(5)
+      }
+    }.abc
+    let written = Score {
+      Voice("1") {
+        Measure { Note(.c, octave: 5).half; Note(.d, octave: 5).quarter; Note(.e, octave: 4).quarter }
+        Measure { Note(.f, octave: 3).quarter; Note(.g, octave: 3).quarter; Note(.a, octave: 3).half }
+      }
+    }.abc
+    #expect(phrase == written)
+  }
+
+  @Test func notesOctaveMovesTheRun() {
+    #expect(Notes(.b4, .c5, .d5).octave(5).pitches == [.b5, .c6, .d6])
+    #expect(Notes(.g, .a, .b).octave(5).pitches == [.g5, .a5, .b5])
+  }
+
+  @Test func arpeggioIsANotesRun() {
+    let run = Chord([.c4, .e4, .g4]).arpeggio(.upAndDown, .eighth)
+    #expect(run.pitches == [.c4, .e4, .g4, .e4, .c4])
+    #expect(body(Measure { run.staccato() }) == body(Measure { Notes(.c4, .e4, .g4, .e4, .c4).eighth.staccato() }))
+  }
+}

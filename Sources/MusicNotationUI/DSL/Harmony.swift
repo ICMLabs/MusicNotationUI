@@ -65,7 +65,7 @@ public extension Chord {
 
 // MARK: - Progressions
 
-/// Chords from Roman numerals in a key: `Progression("I vi IV V7", in: .cMajor)`.
+/// Chords from Roman numerals in a key: `Progression(romanNumerals: "I vi IV V7", in: .cMajor)`.
 ///
 /// Upper case is major and lower case minor; `°` (or `o`) diminished, `ø` half-diminished, `+` augmented; `7` adds a
 /// seventh (dominant on an upper-case numeral; `maj7` or `M7` a major one); `6` and `64` invert a triad and `65`,
@@ -74,7 +74,7 @@ public extension Chord {
 /// the leading tone). Pro also reads the augmented sixths (`It+6`, `Fr+6`, `Ger+6`).
 ///
 /// ```swift
-/// let progression = Progression("ii7 V7 I", in: .cMajor)!
+/// let progression = Progression(romanNumerals: "ii7 V7 I", in: .cMajor)!
 /// Voice("piano") {
 ///     for (chord, symbol) in zip(progression.chords, progression.symbols) {
 ///         Measure { chord.chordSymbol(symbol).whole }
@@ -89,9 +89,12 @@ public struct Progression: Sendable {
   /// The chords as chord symbols (`"Dm7"`, `"G7"`, `"C"`), for chord symbols over the music.
   public let symbols: [String]
 
-  /// The chords for `numerals`, separated by spaces; `nil` when one isn't a numeral, or `key` is modal or custom.
-  public init?(_ numerals: String, in key: KeySignature) {
-    let tokens = numerals.split(separator: " ").map(String.init)
+  /// The chords for Roman numerals separated by spaces; `nil` when one isn't a numeral, or `key` is modal or custom.
+  /// - Parameters:
+  ///   - romanNumerals: The numerals, as `"ii7 V7 I"`.
+  ///   - key: The key the numerals count from.
+  public init?(romanNumerals: String, in key: KeySignature) {
+    let tokens = romanNumerals.split(separator: " ").map(String.init)
     var figures: [RomanFigure] = []
     for token in tokens {
       guard let figure = RomanFigure(token, in: key) else { return nil }

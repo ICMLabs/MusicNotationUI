@@ -45,11 +45,11 @@ public struct Voice: ScoreComponent {
   /// The voice identifier.
   public let id: String
   /// The measures and other voice components.
-  public let components: [any VoiceComponent]
+  public internal(set) var components: [any VoiceComponent]
   /// The voice's opening clef, set with ``clef(_:)``.
-  public var clef: ClefKind?
-  /// Default scientific octave (middle C = 4) for notes in this voice that don't state one.
-  public var octave: Int?
+  public internal(set) var clef: ClefKind?
+  /// Default scientific octave (middle C = 4) for notes in this voice that don't state one, set with ``octave(_:)``.
+  public internal(set) var octave: Int?
   /// The General MIDI program, set with ``instrument(program:)``.
   var program: Int?
   /// The range its notes are checked against, set with ``playableRange(_:)``; else the instrument's.
@@ -58,12 +58,20 @@ public struct Voice: ScoreComponent {
   /// Creates a voice.
   /// - Parameters:
   ///   - id: The voice identifier.
-  ///   - octave: Default octave for notes that don't state one (`nil` = 4).
   ///   - builder: The voice's measures.
-  public init(_ id: String, octave: Int? = nil, @VoiceBuilder _ builder: () -> [any VoiceComponent]) {
+  public init(_ id: String, @VoiceBuilder _ builder: () -> [any VoiceComponent]) {
     self.id = id
-    self.octave = octave
     components = builder()
+  }
+
+  /// The voice with a default octave for its notes that state none: `Voice("1") { … }.octave(5)`. A measure or
+  /// note with its own octave keeps it.
+  /// - Parameter octave: The scientific octave (middle C is in octave 4).
+  /// - Returns: A copy of the voice.
+  public func octave(_ octave: Int) -> Voice {
+    var copy = self
+    copy.octave = octave
+    return copy
   }
 
   /// The voice with its opening clef set.
@@ -82,16 +90,24 @@ public struct Voice: ScoreComponent {
 public struct Measure: VoiceComponent {
   /// The measure's notes, rests and other components.
   public internal(set) var components: [any MeasureComponent]
-  /// Default scientific octave (middle C = 4) for notes in this measure that don't state one.
-  public let octave: Int?
+  /// Default scientific octave (middle C = 4) for notes in this measure that don't state one, set with
+  /// ``octave(_:)``; `nil` takes the voice's.
+  public internal(set) var octave: Int?
 
   /// Creates a measure.
-  /// - Parameters:
-  ///   - octave: Default octave for notes that don't state one, or `nil` to take the voice's.
-  ///   - builder: The measure's contents.
-  public init(octave: Int? = nil, @MeasureBuilder _ builder: () -> [any MeasureComponent]) {
-    self.octave = octave
+  /// - Parameter builder: The measure's contents.
+  public init(@MeasureBuilder _ builder: () -> [any MeasureComponent]) {
     components = builder()
+  }
+
+  /// The measure with a default octave for its notes that state none: `Measure { … }.octave(5)`. A note with its
+  /// own octave keeps it.
+  /// - Parameter octave: The scientific octave (middle C is in octave 4).
+  /// - Returns: A copy of the measure.
+  public func octave(_ octave: Int) -> Measure {
+    var copy = self
+    copy.octave = octave
+    return copy
   }
 
   /// Ends this measure with a bar line of the given type instead of a plain one.
@@ -168,10 +184,13 @@ public struct Lyrics: VoiceComponent {
   }
 }
 
-/// Words printed after the music: verses set below the tune rather than under its notes. Each `\n` starts a line.
-public struct Words: VoiceComponent {
-  /// The words.
+/// Verses printed after the music, below the tune rather than under its notes (for words under the notes, use
+/// ``Lyrics``). Each `\n` starts a line.
+public struct Verses: VoiceComponent {
+  /// The verses' text.
   public let text: String
 
+  /// Creates verses printed after the music.
+  /// - Parameter text: The text; each `\n` starts a line.
   public init(_ text: String) { self.text = text }
 }

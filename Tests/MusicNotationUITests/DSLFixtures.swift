@@ -143,7 +143,7 @@ enum DSLFixtures {
       Measure { Note(.e).lyric("The"); Note(.g).lyric("lamps"); Note(.c, octave: 5).lyric("are") }
       Measure { Note(.b).half.lyric("lit,"); Note(.g).quarter }
       Measure { Note(.c, octave: 5).dottedHalf.lyric("still.") }
-      Words("2. The river runs, the lamps are lit,\nand all the town is still.")
+      Verses("2. The river runs, the lamps are lit,\nand all the town is still.")
     }
   }
 
@@ -202,16 +202,16 @@ enum DSLFixtures {
       Measure { Note(.g); Note(.b); Note(.e, octave: 5).half }
       Measure { Note(.d, octave: 5).whole }
     }
-    Voice("LH", octave: 3) {
+    Voice("LH") {
       Measure { Note(.d).half; Note(.a).half }
       Measure { Note(.g).half; Note(.a).half }
       Measure { Note(.d).whole }
-    }.clef(.bass)
+    }.octave(3).clef(.bass)
   }
 
   static let header = Score {
     ReferenceNumber(7); Title("Header fields"); Subtitle("every one"); Composer("ICM Labs")
-    Origin("Test suite"); Rhythm(.jig); UnitNoteLength(.eighth); Tempo(116, beat: .dottedQuarter)
+    Origin("Test suite"); Rhythm(.jig); DefaultNoteLength(.eighth); Tempo(116, beat: .dottedQuarter)
     Key(.modal(.d, .dorian)); TimeSignature(6, 8)
     Voice("1") {
       Measure { Note(.d); Note(.e); Note(.f); Note(.g); Note(.a); Note(.b) }
@@ -249,10 +249,10 @@ enum DSLFixtures {
 
   static let octaves = Score {
     Title("Octaves"); TimeSignature(4, 4)
-    Voice("1", octave: 5) {
+    Voice("1") {
       Measure { Note(.c); Note(.e); Note(.g); Note(.c).octave(by: 1) }
-      Measure(octave: 4) { Note(.c); Note(.e); Note(.g).octave(3); Note(.c6) }
+      Measure { Note(.c); Note(.e); Note(.g).octave(3); Note(.c6) }.octave(4)
       Measure { Note(.c).whole }
-    }
+    }.octave(5)
   }
 }

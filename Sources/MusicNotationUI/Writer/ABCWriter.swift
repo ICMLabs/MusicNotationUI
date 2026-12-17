@@ -33,7 +33,7 @@ struct Fraction: Hashable, Comparable {
 enum ABCWriter {
   /// The `L:` every tune is written with. Any unit works; lengths are written relative to it.
   static let writtenUnit = Fraction(1, 8)
-  /// A note with no length, first in its bar, with no ``UnitNoteLength`` in the score.
+  /// A note with no length, first in its bar, with no ``DefaultNoteLength`` in the score.
   static let defaultLength = NoteLength.quarter
   /// Measures on one line of music unless a ``SystemBreak`` says otherwise.
   static let measuresPerLine = 4
@@ -295,7 +295,7 @@ extension ABCWriter {
       case let c as Origin: origin = c.value
       case let c as Rhythm: rhythm = c.value
       case let c as TimeSignature: meter = c.value
-      case let c as UnitNoteLength: unit = c.value
+      case let c as DefaultNoteLength: unit = c.value
       case let c as Tempo: tempo = c
       case let c as Key: key = c.value
       case let c as Clef: clef = c.value

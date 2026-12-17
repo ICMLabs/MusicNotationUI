@@ -34,14 +34,16 @@ var body: some View {
         ScoreView(score: tune).highlighting(player)
         Button(player.isPlaying ? "Stop" : "Play") {
             if player.isPlaying { player.stop(); return }
-            Task { try await player.play(tune, transpose: 2, muting: ["Bass"], loop: true, countIn: true) }
+            player.mutedVoices = ["Bass"]
+            Task { try await player.play(tune, transpose: 2, loop: true, countIn: true) }
         }
     }
 }
 ```
 
-`play` can move the sound by semitones, mute or solo voices by name, loop, and count in a bar first. The player is
-observable: `isPlaying` and `progress` update as it plays.
+`play` can move the sound by semitones, loop, and count in a bar first. The player's settings ``ScorePlayer/rate``,
+``ScorePlayer/mutedVoices`` and ``ScorePlayer/soloedVoices`` set the speed and mute or solo voices by name. The player
+is observable: `isPlaying` and `progress` update as it plays.
 
 On macOS the instruments come from the system's General MIDI sounds. iPadOS has none, so there every part plays a
 plain tone.
@@ -61,6 +63,6 @@ vector PDF.
 
 ### Sound
 
-- ``GMInstrument``
+- ``InstrumentSound``
 - ``Accompaniment``
 - ``BeatAccents``

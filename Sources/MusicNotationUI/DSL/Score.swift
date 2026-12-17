@@ -69,27 +69,43 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     case warning
   }
 
-  /// The stable codes of findings.
-  public enum Code {
+  /// The stable code of a finding: `diagnostic.code == .measureDuration`.
+  public struct Code: RawRepresentable, Hashable, Sendable, CustomStringConvertible {
+    /// The code's text, as `"measure-duration"`.
+    public let rawValue: String
+    /// Creates a code from its text.
+    /// - Parameter rawValue: The code's text.
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public var description: String { rawValue }
+
     /// A measure's notes don't add up to its time signature.
-    public static let measureDuration = "measure-duration"
+    public static let measureDuration = Code(rawValue: "measure-duration")
     /// A component was placed where it can't be written, and was dropped.
-    public static let unsupportedComponent = "unsupported-component"
+    public static let unsupportedComponent = Code(rawValue: "unsupported-component")
     /// A rhythm pattern's text couldn't all be read, or it was given more pitches than it has hits.
-    public static let rhythmPattern = "rhythm-pattern"
-    /// A note is outside the range of the voice's instrument (``GMInstrument/range``).
-    public static let outOfRange = "out-of-range"
+    public static let rhythmPattern = Code(rawValue: "rhythm-pattern")
+    /// A note is outside the range of the voice's instrument (``InstrumentSound/range``).
+    public static let outOfRange = Code(rawValue: "out-of-range")
   }
 
+  /// How serious the finding is.
   public let severity: Severity
-  public let code: String
+  /// What kind of finding it is.
+  public let code: Code
   public let message: String
   /// The voice the finding is in, if any.
   public var voice: String?
   /// The measure (1-based, per voice) the finding is in, if any.
   public var measure: Int?
 
-  public init(severity: Severity, code: String, message: String, voice: String? = nil, measure: Int? = nil) {
+  /// Creates a finding.
+  /// - Parameters:
+  ///   - severity: How serious it is.
+  ///   - code: What kind of finding it is.
+  ///   - message: A sentence for a developer.
+  ///   - voice: The voice it is in, if any.
+  ///   - measure: The measure it is in, if any.
+  public init(severity: Severity, code: Code, message: String, voice: String? = nil, measure: Int? = nil) {
     self.severity = severity
     self.code = code
     self.message = message

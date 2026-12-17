@@ -2,7 +2,7 @@
 //
 // Instrument ranges: what each General MIDI instrument can play, and the warning for a note outside it.
 
-public extension GMInstrument {
+public extension InstrumentSound {
   /// The pitches the instrument can play, at sounding pitch (a guitar's low E is E2), or nil for one without a
   /// fixed range. A voice with an ``Voice/instrument(_:)`` gets an ``DSLDiagnostic/Code/outOfRange`` warning for a
   /// note outside it.

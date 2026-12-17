@@ -65,7 +65,7 @@ Measure { Chord(.major, root: .c4).chordSymbol("C").over(.e3).half; Chord(.dom7,
 ``Progression`` reads Roman numerals in a major or minor key and gives the chords and their chord symbols:
 
 ```swift
-let progression = Progression("I vi ii7 V7 I", in: .cMajor)!
+let progression = Progression(romanNumerals: "I vi ii7 V7 I", in: .cMajor)!
 ```
 
 ```swift
@@ -105,7 +105,7 @@ violin.range(of: "Violin")   // G3...G4
 
 A voice played on an instrument (`.instrument(.violin)`) is checked against what that instrument can play.
 A note outside it gets an `out-of-range` warning in ``Score/diagnostics``, one for each bar, such as "D3 is
-outside the voice's range, G3–A7". `GMInstrument.range` gives each range, at sounding pitch.
+outside the voice's range, G3–A7". `InstrumentSound.range` gives each range, at sounding pitch.
 
 The built-in ranges are generous: they flag notes the instrument can't play, not ones a beginner would avoid.
 Set your own with `.playableRange(_:)`, for a player's limits, a singer, or an instrument the table doesn't

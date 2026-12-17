@@ -84,7 +84,7 @@ public struct StaffGroup: ScoreComponent {
 /// ```swift
 /// GrandStaff {
 ///     Voice("RH") { … }
-///     Voice("LH", octave: 3) { … }.clef(.bass)
+///     Voice("LH") { … }.octave(3).clef(.bass)
 /// }
 /// ```
 public struct GrandStaff: ScoreComponent {

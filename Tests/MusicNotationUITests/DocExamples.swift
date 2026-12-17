@@ -13,7 +13,7 @@ let motif: [Note] = [Note(.c).eighth, Note(.d).eighth, Note(.e).quarter]
 let cMajor = PitchSet(.c4, .e4, .g4)
 let aMinor = PitchSet(.a3, .c4, .e4)
 
-let progression = Progression("I vi ii7 V7 I", in: .cMajor)!
+let progression = Progression(romanNumerals: "I vi ii7 V7 I", in: .cMajor)!
 
 enum DocExamples {
   // MARK: - Cheat sheet
@@ -78,7 +78,7 @@ enum DocExamples {
   static let header = Score {
     ReferenceNumber(1)
     Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Origin("Ireland")
-    Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); UnitNoteLength(.eighth)
+    Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); DefaultNoteLength(.eighth)
     Tempo(116, beat: .dottedQuarter)
     Voice("1") {
       Measure { Notes(.g, .a, .g).eighth; Notes(.g, .a, .b).eighth }
@@ -93,9 +93,9 @@ enum DocExamples {
       Voice("Right") {
         Measure { Note(.f); Note(.a); Note(.d, octave: 5) }
       }
-      Voice("Left", octave: 3) {
+      Voice("Left") {
         Measure { Note(.d).dottedHalf }
-      }.clef(.bass)
+      }.octave(3).clef(.bass)
     }
   }
 
@@ -106,7 +106,7 @@ enum DocExamples {
         Voice("S") { Measure { Note(.e, octave: 5).half; Note(.d, octave: 5).half } }
         Voice("A") { Measure { Note(.c, octave: 5).half; Note(.b).half } }
       }
-      Voice("B", octave: 3) { Measure { Note(.c).half; Note(.g, octave: 2).half } }.clef(.bass)
+      Voice("B") { Measure { Note(.c).half; Note(.g, octave: 2).half } }.octave(3).clef(.bass)
     }
   }
 
@@ -131,7 +131,7 @@ enum DocExamples {
       Measure { Note(.d).whole }
       SystemBreak()
       Measure { Note(.e).whole }
-      Words("Words printed under the music.")
+      Verses("Words printed under the music.")
     }
   }
 
@@ -185,7 +185,7 @@ enum DocExamples {
     Voice("1") {
       Measure { Scale(.major, tonic: .d4).eighth }
       Measure { Scale(.minorPentatonic, tonic: .a3).eighth.first(6); Rest(.quarter) }
-      Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggiateUp(.eighth); Rest(.eighth) }
+      Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggio(.up, .eighth); Rest(.eighth) }
       Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
       Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
     }
@@ -194,7 +194,7 @@ enum DocExamples {
   static let rhythms = Score {
     TimeSignature(4, 4)
     Voice("1") {
-      Measure { RhythmPattern("q. q. q").with(.c4, .e4, .g4) }
+      Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
       Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
     }
   }
@@ -279,6 +279,38 @@ enum DocExamples {
     violin.range(of: "Violin")   // G3...G4
   }
 
+  // MARK: - Migrating to 0.4
+
+  static let migratedOctaves = Score {
+    Voice("Left") {
+      Measure { Note(.d).half; Note(.a).half }.octave(2)
+      Phrase { Measure { Note(.d); Note(.f); Note(.a).half } }.octave(3).copies(2)
+    }.octave(3).clef(.bass)
+  }
+
+  static let migratedArpeggios = Score {
+    Voice("1") {
+      Measure { Chord(.major, root: .c4).arpeggio(.upAndDown, .eighth).staccato(); Chord(.minor, root: .a3).arpeggio(.up, .eighth) }
+    }
+  }
+
+  static let migratedPhrase = Score {
+    Voice("1") {
+      Phrase { Measure { Note(.d).dottedHalf } }.transposed(by: -2).dynamic(.mp)
+    }
+  }
+
+  static let groupDefaults = Score {
+    Voice("1") {
+      Measure { MusicGroup { Note(.c).half; Note(.d); Note(.e) }.length(.quarter) }
+      // 0.3: C, D and E are all quarters. 0.4: C stays a half; D and E are quarters.
+      Measure { MusicGroup { Note(.c); Note(.b, octave: 3); Note(.d).half }.octave(5) }
+      // 0.3: C5 B5 D5. 0.4: C5 B3 D5, because the B states its own octave.
+      Measure { Notes(.b4, .c5, .d5).octave(5); Rest() }
+      // 0.3: B5 C5 D5. 0.4: B5 C6 D6, because the run moves as one.
+    }
+  }
+
   static let all: [(String, Score)] = [
     ("cheatSheet", cheatSheet), ("pitches", pitches), ("lengths", lengths), ("restsAndChords", restsAndChords),
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
@@ -286,6 +318,8 @@ enum DocExamples {
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
     ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
     ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin), ("singer", singer),
+    ("migratedOctaves", migratedOctaves), ("migratedArpeggios", migratedArpeggios), ("migratedPhrase", migratedPhrase),
+    ("groupDefaults", groupDefaults),
   ]
 }
 
@@ -300,8 +334,34 @@ struct DocPlayerExample: View {
       ScoreView(score: tune).highlighting(player)
       Button(player.isPlaying ? "Stop" : "Play") {
         if player.isPlaying { player.stop(); return }
-        Task { try await player.play(tune, transpose: 2, muting: ["Bass"], loop: true, countIn: true) }
+        player.mutedVoices = ["Bass"]
+        Task { try await player.play(tune, transpose: 2, loop: true, countIn: true) }
       }
+    }
+  }
+}
+
+/// The 0.4 playback settings example.
+@MainActor func docMigratedPlayback(_ player: ScorePlayer, _ tune: Score) async throws {
+  player.rate = 0.8
+  player.mutedVoices = ["Bass"]
+  try await player.play(tune, loop: true)
+}
+
+/// The 0.4 diagnostic code example.
+func docMigratedDiagnostics(_ score: Score) -> [String] {
+  let overfull = score.diagnostics.filter { $0.code == .measureDuration }
+  let codes = overfull.map(\.code.rawValue)
+  return codes
+}
+
+/// The 0.4 rhythm and progression example.
+func docMigratedRhythm() -> Score {
+  let progression = Progression(romanNumerals: "ii7 V7 I", in: .cMajor)!
+  return Score {
+    Voice("1") {
+      Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
+      Measure { progression.chords[0].whole }
     }
   }
 }
@@ -352,7 +412,7 @@ func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
   /// The articles whose examples this file holds.
   static let checked: Set = [
     "CheatSheet", "WritingNotes", "StavesAndLayout", "RepeatsAndNavigation", "MarksAndDynamics", "WritingHelpers",
-    "PlayingAndExporting", "Harmony",
+    "PlayingAndExporting", "Harmony", "MigratingTo0.4",
   ]
 
   static func lines(_ text: String) -> [String] {

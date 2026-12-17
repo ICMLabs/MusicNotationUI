@@ -8,7 +8,7 @@ plain notes, so the result looks and plays as if you had written every note your
 ```swift
 Measure { Scale(.major, tonic: .d4).eighth }
 Measure { Scale(.minorPentatonic, tonic: .a3).eighth.first(6); Rest(.quarter) }
-Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggiateUp(.eighth); Rest(.eighth) }
+Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggio(.up, .eighth); Rest(.eighth) }
 ```
 
 - ``Scale`` takes a ``ScaleKind`` (major and minor forms, the modes, pentatonics, blues, whole-tone and others) and
@@ -16,8 +16,9 @@ Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).ar
   `chord(on:size:)` builds a chord on a degree.
 - `Chord(_:root:)` builds a chord from a quality: `.major`, `.minor`, `.dom7`, `.maj7`, `.min7`, `.dim7`, `.sus4`
   and more.
-- `.arpeggiate()` rolls a chord with a wavy line. `.arpeggiateUp(_:)` and `.arpeggiateDown(_:)` write it out as
-  single notes.
+- `.arpeggiate()` rolls a chord with a wavy line. `.arpeggio(_:_:)` writes it out as single notes, in a
+  ``Direction`` (`.up`, `.down` or `.upAndDown`), and returns a ``Notes`` run, so `.staccato()`, `.lyrics(_:)` and
+  the other run modifiers work on it.
 
 ## Motifs
 
@@ -44,7 +45,7 @@ A ``RhythmPattern`` is a rhythm written as text, given pitches later. `q` is a q
 `q.` a dotted quarter, `r` a rest and `3(e e e)` a triplet.
 
 ```swift
-Measure { RhythmPattern("q. q. q").with(.c4, .e4, .g4) }
+Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
 Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
 ```
 
@@ -67,6 +68,10 @@ Phrase {
 
 `copies(_:)` writes a measure or a ``Phrase`` out again, rather than drawing repeat signs.
 
+A modifier on a ``MusicGroup`` or a ``Phrase`` reaches every note inside. `.length(_:)` and `.octave(_:)` give a
+length or octave to the notes that state none, and leave a note that states its own alone; `.octave(by:)`,
+`.transposed(by:)` and the articulations change every note.
+
 ## Topics
 
 ### Runs and scales
@@ -74,15 +79,13 @@ Phrase {
 - ``Notes``
 - ``Scale``
 - ``ScaleKind``
-- ``ScaleDirection``
+- ``Direction``
 - ``ScaleDegree``
 - ``ChordSize``
 
 ### Chords
 
 - ``ArpeggiatedChord``
-- ``ArpeggioFlattened``
-- ``ArpeggioDirection``
 
 ### Rhythm
 

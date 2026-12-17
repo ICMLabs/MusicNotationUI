@@ -67,9 +67,12 @@ public struct TimeSignature: HeaderComponent {
   public init(_ value: Meter) { self.value = value }
 }
 
-/// The default length of a note written without one. Without it, a quarter.
-public struct UnitNoteLength: HeaderComponent {
+/// The length of a note written without one when nothing before it in the bar gives one. Without it, a quarter.
+public struct DefaultNoteLength: HeaderComponent {
+  /// The default length.
   public let value: NoteLength
+  /// Creates the default note length: `DefaultNoteLength(.eighth)`.
+  /// - Parameter value: The length of a note that states none, first in its bar.
   public init(_ value: NoteLength) { self.value = value }
 }
 

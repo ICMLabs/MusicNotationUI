@@ -1,0 +1,95 @@
+# Changelog
+
+All notable changes to MusicNotationUI are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
+
+## [0.4.0] - unreleased
+
+A release of breaking changes, so that each idea has one spelling and the same code means the same thing in this
+package and in MusicNotationUI Pro. The old spellings are removed, not deprecated. The
+[Migrating to 0.4](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.4.md) article lists every change
+with its replacement.
+
+### Changed (behavior)
+
+- `.length(_:)` and `.octave(_:)` on a `MusicGroup` or a `Phrase` set only the notes that state no length or octave;
+  a note with its own keeps it. They used to overwrite every note. This compiles unchanged but can draw and play
+  different notes.
+- `Notes.octave(_:)` moves the run as one, so its first note lands in the octave: `Notes(.b4, .c5, .d5).octave(5)`
+  is B5 C6 D6 (it was B5 C5 D5).
+
+### Changed (breaking)
+
+- Octaves on containers are modifiers: `Voice("1") { … }.octave(3)`, `Measure { … }.octave(5)`,
+  `Phrase { … }.octave(5)`. The `octave:` parameter of their initializers is removed.
+- `Chord.arpeggio(_:_:)` returns `Notes`. `arpeggiateUp(_:)`, `arpeggiateDown(_:)` and `ArpeggioFlattened` are
+  removed: use `arpeggio(.up, _:)` and `arpeggio(.down, _:)`.
+- One `Direction` enum (`.up`, `.down`, `.upAndDown`) replaces `ScaleDirection` and `ArpeggioDirection`.
+- `MusicGroup(measures:)` is removed: use `Phrase { … }`, which gains `transposed(by:)` and `dynamic(_:)`.
+  `MusicGroup` goes in a `Measure` only.
+- `Note(_:length:)` is removed for pitch constants, and the `length:` parameter of the letter-name initializer is
+  removed: use `Note(.c4, .half)` or `Note(.c, .half)`.
+- `ScorePlayer.play(_:transpose:loop:countIn:)` loses its `rate:`, `muting:` and `soloing:` arguments: set
+  `rate`, `mutedVoices` and `soloedVoices` on the player.
+- Renamed: `Progression(_:in:)` to `Progression(romanNumerals:in:)`; `RhythmPattern.with(_:)` to `notes(_:)`;
+  `UnitNoteLength` to `DefaultNoteLength`; `GMInstrument` to `InstrumentSound`; `Words` to `Verses`.
+- `DSLDiagnostic.code` is a typed `DSLDiagnostic.Code`, so `$0.code == .measureDuration` works.
+- Read-only: `Voice.clef`, `Voice.octave`, `Voice.components`. No longer public: `Notes.duration`,
+  `Notes.lyricSyllables`, `Scale.duration` (read `writtenLength`).
+
+### Removed
+
+- `ClefKind.perc`: use `.percussion`.
+- `NoteMarkable.marked(_:)` is hidden from the documentation and autocomplete.
+
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- `PitchSet`: a set of sounding pitches, with union, intersection, subtraction and interval moves; written as
+  `Chord(set)` or `Notes(set)`.
+- Inversions (`Chord.inversion1`, `.inversion2`, `.inversion3`) and slash chords (`Chord.over(_:)`).
+- `Progression`: chords and chord symbols from Roman numerals in a major or minor key.
+- Chord moves: `PitchSet.parallel`, `.relative` and `.leadingToneExchange`.
+- Instrument ranges: `Score.range(of:)`, an `out-of-range` warning for notes outside a voice's instrument, and
+  `Voice.playableRange(_:)` to set a range of your own.
+- A Harmony article.
+
+## [0.2.3] - 2026-12-15
+
+### Changed
+
+- Documentation: what MusicNotationUI Pro adds for sound.
+
+## [0.2.2] - 2026-12-15
+
+### Fixed
+
+- An over-full first or last measure now gets a `measure-duration` warning; only a short one is taken as a pickup.
+
+## [0.2.1] - 2026-12-15
+
+### Added
+
+- A cheat sheet and guides to the DSL in the documentation.
+
+## [0.2.0] - 2026-12-15
+
+### Added
+
+- `ScoreView.highlighting(_:)`: lights the notes a `ScorePlayer` is sounding.
+
+### Fixed
+
+- The demo app's pages were blank.
+
+## [0.1.1] - 2026-12-15
+
+### Fixed
+
+- The demo app compiles with Swift 6.2.
+
+## [0.1.0] - 2026-12-15
+
+First release: the `Score { }` DSL, `ScoreView`, `ScorePlayer`, and export to SVG, MIDI and PDF.

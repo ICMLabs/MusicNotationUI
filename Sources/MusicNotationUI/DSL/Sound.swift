@@ -4,9 +4,9 @@
 // Each is written as a `%%MIDI` line abcts reads. They change the MIDI file; the open player plays every part
 // with Apple's built-in sampler sound, so an instrument is heard only through the exported MIDI.
 
-/// General MIDI program numbers: 20 common instruments as named cases. Reach any other program with
-/// ``Voice/instrument(program:)``.
-public enum GMInstrument: Int, Sendable, Hashable {
+/// The sound a voice or accompaniment part plays: 20 common General MIDI programs as named cases, the raw value
+/// being the program number. Reach any other program with ``Voice/instrument(program:)``.
+public enum InstrumentSound: Int, Sendable, Hashable {
   case acousticGrandPiano = 0
   case electricGrandPiano = 2
   case honkyTonkPiano = 3
@@ -30,20 +30,20 @@ public enum GMInstrument: Int, Sendable, Hashable {
   case flute = 73
 }
 
-public extension GMInstrument {
+public extension InstrumentSound {
   /// ``acousticGrandPiano``.
-  static var piano: GMInstrument { .acousticGrandPiano }
+  static var piano: InstrumentSound { .acousticGrandPiano }
   /// ``acousticGuitarSteel``.
-  static var guitar: GMInstrument { .acousticGuitarSteel }
+  static var guitar: InstrumentSound { .acousticGuitarSteel }
   /// ``acousticBass``.
-  static var bass: GMInstrument { .acousticBass }
+  static var bass: InstrumentSound { .acousticBass }
   /// ``strings``.
-  static var stringEnsemble: GMInstrument { .strings }
+  static var stringEnsemble: InstrumentSound { .strings }
 }
 
 public extension Voice {
   /// The voice played on a General MIDI instrument (`%%MIDI program`).
-  func instrument(_ instrument: GMInstrument) -> Voice { self.instrument(program: instrument.rawValue) }
+  func instrument(_ instrument: InstrumentSound) -> Voice { self.instrument(program: instrument.rawValue) }
 
   /// The voice played on General MIDI program `program` (0–127, 0 = Acoustic Grand Piano).
   func instrument(program: Int) -> Voice {
@@ -106,16 +106,6 @@ public struct BeatAccents: HeaderComponent {
   }
 }
 
-/// The direction of a broken chord.
-public enum ArpeggioDirection: Sendable, Hashable {
-  /// Lowest note first.
-  case up
-  /// Highest note first.
-  case down
-  /// Up, then back down.
-  case upDown
-}
-
 /// The bass-and-chord part abcts plays from the chord symbols in the music (ABC's "gchord").
 ///
 /// ```swift
@@ -137,7 +127,7 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
     /// The jig's long-short pulse: bass, rest, chord, twice a bar.
     case jig
     /// The chord broken into single notes, an eighth each.
-    case arpeggio(ArpeggioDirection)
+    case arpeggio(Direction)
     /// The bass on the downbeat, the chord on every off-beat eighth.
     case offbeat
     /// Any pattern, a slot at a time: the slots share the bar evenly.
@@ -182,8 +172,8 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
 
   /// The pattern, or `nil` for ``off``.
   public let style: Style?
-  var bass: GMInstrument?
-  var chords: GMInstrument?
+  var bass: InstrumentSound?
+  var chords: InstrumentSound?
   var bassVelocity: Int?
   var chordVelocity: Int?
 
@@ -192,7 +182,7 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
   ///   - style: The pattern.
   ///   - bass: The bass part's instrument; `nil` keeps the one in force.
   ///   - chords: The chord part's instrument; `nil` keeps the one in force.
-  public init(_ style: Style, bass: GMInstrument? = nil, chords: GMInstrument? = nil) {
+  public init(_ style: Style, bass: InstrumentSound? = nil, chords: InstrumentSound? = nil) {
     self.style = style
     self.bass = bass
     self.chords = chords
@@ -203,7 +193,7 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
   ///   - pattern: The slots, sharing the bar evenly.
   ///   - bass: The bass part's instrument; `nil` keeps the one in force.
   ///   - chords: The chord part's instrument; `nil` keeps the one in force.
-  public init(_ pattern: [Slot], bass: GMInstrument? = nil, chords: GMInstrument? = nil) {
+  public init(_ pattern: [Slot], bass: InstrumentSound? = nil, chords: InstrumentSound? = nil) {
     self.init(.custom(pattern), bass: bass, chords: chords)
   }
 
@@ -253,7 +243,7 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
     case .offbeat: return String((0..<n).map { $0 == 0 ? "f" : $0 % 2 == 1 ? "c" : "z" })
     case .arpeggio(.up): return fill("ghij")
     case .arpeggio(.down): return fill("jihg")
-    case .arpeggio(.upDown): return fill("ghijih")
+    case .arpeggio(.upAndDown): return fill("ghijih")
     case .custom(let slots): return spread(slots, eighths: n)
     }
   }

@@ -82,13 +82,13 @@ See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 | `.inversion1`, `.over(.e3)` | an inversion, a slash chord |
 | `.c4 + .majorThird` | a pitch an interval away |
 | `PitchSet(.c4, .e4, .g4)` | a set of pitches to combine and move |
-| `Progression("I vi IV V7", in: .cMajor)` | chords from Roman numerals |
+| `Progression(romanNumerals: "I vi IV V7", in: .cMajor)` | chords from Roman numerals |
 | `set.parallel`, `.relative`, `.leadingToneExchange` | the chord moves: C to Cm, Am, Em |
 | `score.range(of: "Violin")` | a voice's lowest and highest note |
 | `Voice("S") { … }.playableRange(.c4 ... .a5)` | warn about notes outside your own range |
-| `.arpeggiate()`, `.arpeggiateUp(.eighth)` | rolled and broken chords |
+| `.arpeggiate()`, `.arpeggio(.up, .eighth)` | rolled and broken chords |
 | `motif.transposed(steps: 2, in: .cMajor)`, `.retrograde`, `.inverted(around:in:)` | motif transforms |
-| `RhythmPattern("q. q. q").with(.c4, .e4, .g4)` | a rhythm given pitches |
+| `RhythmPattern("q. q. q").notes(.c4, .e4, .g4)` | a rhythm given pitches |
 | `Measure { … }.copies(2)`, `Phrase { … }.copies(2)` | written-out repeats |
 
 See <doc:WritingHelpers>.

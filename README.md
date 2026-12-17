@@ -60,10 +60,13 @@ the package builds for visionOS and tvOS, but they aren't tested or supported.
 In Xcode choose File ▸ Add Package Dependencies and enter the repository URL, or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/ICMLabs/MusicNotationUI.git", from: "0.3.0")
+.package(url: "https://github.com/ICMLabs/MusicNotationUI.git", from: "0.4.0")
 ```
 
 and depend on the `MusicNotationUI` product.
+
+Upgrading from 0.3? Version 0.4 renames and removes API: see
+[Migrating to 0.4](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.4.md) and the [CHANGELOG](CHANGELOG.md).
 
 ## Documentation and demo
 

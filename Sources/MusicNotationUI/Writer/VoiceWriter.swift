@@ -112,7 +112,7 @@ extension ABCWriter {
           pendingFields += "[K:clef=\(ABCWriter.clef(clef.value))]"
         case let lyrics as Lyrics:
           verses.append(lyrics.text)
-        case let text as Words:
+        case let text as Verses:
           words.append(text.text)
         case let accompaniment as Accompaniment:
           pendingDirectives += accompaniment.lines(eighths: ABCWriter.eighths(meter), inBody: true)

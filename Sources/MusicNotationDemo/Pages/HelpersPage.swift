@@ -18,10 +18,10 @@ let helpersScore = Score {
   Voice("1") {
     Measure { Scale(.major, tonic: .d4).eighth }
     Measure { Scale(.blues, tonic: .a3).eighth.first(6); Rest(.quarter) }
-    Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord([.c4, .e4, .g4, .c5]).arpeggiateUp(.eighth) }
+    Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord([.c4, .e4, .g4, .c5]).arpeggio(.up, .eighth) }
     Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
     Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
-    Measure { RhythmPattern("q. q. q").with(.c4, .e4, .g4) }
+    Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
     Measure { Notes(.c, .e, .g).rhythm("3(e e e) h"); Note(.c, octave: 5).quarter }
   }
 }

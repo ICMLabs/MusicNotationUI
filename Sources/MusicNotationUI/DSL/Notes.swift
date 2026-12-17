@@ -9,7 +9,7 @@
 /// ```
 ///
 /// A note, chord or rest with no length takes the length of the one before it in the bar, so a length is written
-/// only where it changes. The first in a bar takes the score's ``UnitNoteLength``, else a quarter. A tuplet or
+/// only where it changes. The first in a bar takes the score's ``DefaultNoteLength``, else a quarter. A tuplet or
 /// grace group neither takes nor passes the length on.
 public struct Note: MeasureComponent, ChordComponent {
   var step: Step
@@ -21,38 +21,50 @@ public struct Note: MeasureComponent, ChordComponent {
   var duration: NoteLength?
   var marks: [NoteMark] = []
 
-  /// Creates a note.
+  /// Creates a note with no length of its own: it takes the length before it.
   /// - Parameters:
   ///   - step: The letter name.
   ///   - accidental: A written accidental; `nil` follows the key signature.
   ///   - octave: Scientific octave: middle C is `4`. `nil` takes the enclosing measure's or voice's, else 4.
-  ///   - length: The note's length; `nil` takes the length before it.
-  public init(_ step: Step, accidental: Accidental? = nil, octave: Int? = nil, length: NoteLength? = nil) {
+  public init(_ step: Step, accidental: Accidental? = nil, octave: Int? = nil) {
     self.step = step
     self.accidental = accidental
     scientificOctave = octave
+  }
+
+  /// Creates a note with a length: `Note(.c, .half)`.
+  /// - Parameters:
+  ///   - step: The letter name.
+  ///   - length: The note's length.
+  ///   - accidental: A written accidental; `nil` follows the key signature.
+  ///   - octave: Scientific octave: middle C is `4`. `nil` takes the enclosing measure's or voice's, else 4.
+  public init(_ step: Step, _ length: NoteLength, accidental: Accidental? = nil, octave: Int? = nil) {
+    self.init(step, accidental: accidental, octave: octave)
     duration = length
   }
 
-  /// Creates a note with an inline length: `Note(.c, .half)`.
-  public init(_ step: Step, _ duration: NoteLength, accidental: Accidental? = nil, octave: Int? = nil) {
-    self.init(step, accidental: accidental, octave: octave, length: duration)
+  /// Creates a note from a pitch constant such as `.c4` or `.d3.flat`. The octave is always stated; the length is
+  /// the one before it.
+  /// - Parameter pitch: The pitch.
+  public init(_ pitch: Pitch) {
+    self.init(pitch.step, accidental: pitch.accidental, octave: pitch.octave + Self.middleCOctave)
   }
 
-  /// Creates a note from a pitch constant such as `.c4` or `.d3.flat`. The octave is always stated.
-  public init(_ pitch: Pitch, length: NoteLength? = nil) {
-    self.init(pitch.step, accidental: pitch.accidental, octave: pitch.octave + Self.middleCOctave, length: length)
-  }
-
-  /// Creates a note from a pitch constant with an inline length: `Note(.f5.sharp, .quarter)`.
-  public init(_ pitch: Pitch, _ duration: NoteLength) {
-    self.init(pitch, length: duration)
+  /// Creates a note from a pitch constant with a length: `Note(.f5.sharp, .quarter)`.
+  /// - Parameters:
+  ///   - pitch: The pitch.
+  ///   - length: The note's length.
+  public init(_ pitch: Pitch, _ length: NoteLength) {
+    self.init(pitch)
+    duration = length
   }
 
   /// The note with the given length.
-  public func length(_ duration: NoteLength) -> Note {
+  /// - Parameter length: The new length.
+  /// - Returns: A copy of the note with that length.
+  public func length(_ length: NoteLength) -> Note {
     var copy = self
-    copy.duration = duration
+    copy.duration = length
     return copy
   }
 
@@ -93,9 +105,11 @@ public struct Rest: MeasureComponent {
   }
 
   /// The rest with the given length.
-  public func length(_ duration: NoteLength) -> Rest {
+  /// - Parameter length: The new length.
+  /// - Returns: A copy of the rest with that length.
+  public func length(_ length: NoteLength) -> Rest {
     var copy = self
-    copy.duration = duration
+    copy.duration = length
     return copy
   }
 
@@ -148,9 +162,11 @@ public struct Chord: MeasureComponent, ExpressibleByArrayLiteral {
   }
 
   /// The chord with the given length.
-  public func length(_ duration: NoteLength) -> Chord {
+  /// - Parameter length: The new length.
+  /// - Returns: A copy of the chord with that length.
+  public func length(_ length: NoteLength) -> Chord {
     var copy = self
-    copy.duration = duration
+    copy.duration = length
     return copy
   }
 }
