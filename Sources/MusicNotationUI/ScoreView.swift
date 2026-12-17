@@ -177,20 +177,50 @@ package struct ScoreTiles: View {
   }
 }
 
-/// One system. Ink is drawn in the foreground style, so it follows dark mode.
+/// One system. Ink is drawn in the foreground style, so it follows dark mode; its text follows Dynamic Type, and the
+/// lit notes show by shape as well as color when the reader asks for that.
 struct TileCanvas: View {
   let tile: ScoreDrawing.Tile
   let pageWidth: CGFloat
   let highlighted: [NoteBox]
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  /// A lit note's wash, and under Increase Contrast. App choice.
+  static let litOpacity = 0.25
+  static let litOpacityIncreasedContrast = 0.45
+  /// Under Differentiate Without Color a lit note is outlined too, so it doesn't show by hue alone. App choice.
+  static let litOutlineWidth: CGFloat = 1.5
+
+  /// How much larger than the default (Large) a Dynamic Type size draws text: Apple's body sizes over 17 pt.
+  // shortcut: the text grows in place, without re-laying out the score, so the sizes stop at xxxLarge (about a
+  // third larger), past which words would run into the notes; lift the cap when the engine can lay text out larger.
+  static func textScale(for size: DynamicTypeSize) -> CGFloat {
+    let body: CGFloat = switch size {
+    case .xSmall: 14
+    case .small: 15
+    case .medium: 16
+    case .large: 17
+    case .xLarge: 19
+    case .xxLarge: 21
+    default: 23
+    }
+    return body / 17
+  }
 
   var body: some View {
     Canvas { context, size in
       let scale = size.width / max(pageWidth, 1)
       context.scaleBy(x: scale, y: scale)
       context.translateBy(x: -tile.rect.minX, y: -tile.rect.minY)
+      let litOpacity = contrast == .increased ? Self.litOpacityIncreasedContrast : Self.litOpacity
       for note in highlighted {
-        context.fill(Path(roundedRect: note.rect.insetBy(dx: -2, dy: 0), cornerRadius: 3),
-                     with: .color(.accentColor.opacity(0.25)))
+        let box = Path(roundedRect: note.rect.insetBy(dx: -2, dy: 0), cornerRadius: 3)
+        context.fill(box, with: .color(.accentColor.opacity(litOpacity)))
+        if differentiateWithoutColor {
+          context.stroke(box, with: .color(.accentColor), lineWidth: Self.litOutlineWidth)
+        }
       }
       for item in tile.items {
         switch item {
@@ -207,7 +237,8 @@ struct TileCanvas: View {
   }
 
   private func draw(_ run: ScoreDrawing.TextRun, in context: inout GraphicsContext) {
-    var font = Font.custom(run.serif ? "Times New Roman" : "Helvetica", fixedSize: run.size)
+    var font = Font.custom(run.serif ? "Times New Roman" : "Helvetica",
+                           fixedSize: run.size * Self.textScale(for: dynamicTypeSize))
     if run.bold { font = font.bold() }
     if run.italic { font = font.italic() }
     var resolved = context.resolve(Text(run.string).font(font))

@@ -33,4 +33,13 @@
       #expect(seen === player)
     }
   }
+
+@Suite struct ScoreViewAccessibilityTests {
+  @Test func textFollowsDynamicTypeUpToTheCap() {
+    #expect(TileCanvas.textScale(for: .large) == 1)
+    #expect(TileCanvas.textScale(for: .xSmall) < 1)
+    #expect(TileCanvas.textScale(for: .xxxLarge) > 1.3)
+    #expect(TileCanvas.textScale(for: .accessibility5) == TileCanvas.textScale(for: .xxxLarge))
+  }
+}
 #endif

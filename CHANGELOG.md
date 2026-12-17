@@ -11,6 +11,12 @@ All notable changes to MusicNotationUI are listed here. The format follows
 - `View.highlighting(_:)`: lights the notes a player sounds in every score inside, so it works after `.padding()` or
   any other modifier. A score's own `highlighting(_:)` still wins.
 
+### Changed
+
+- A score's text (title, lyrics, chord symbols) follows Dynamic Type, up to the xxxLarge size.
+- Under Differentiate Without Color the notes a player lights are outlined as well as tinted; under Increase
+  Contrast the tint is stronger.
+
 ## [0.5.0] - unreleased
 
 The DSL becomes as programmable as SwiftUI in two more ways, and more of its API is spelled the same as in
