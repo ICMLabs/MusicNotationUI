@@ -12,8 +12,8 @@ import SwiftUI
 let tune = Score {
     Title("Scale"); Key(.dMajor); TimeSignature(4, 4); Tempo(100)
     Voice("1") {
-        Measure { Note(.d); Note(.e); Note(.f); Note(.g) }
-        Measure { Note(.a); Note(.b); Note(.c, octave: 5); Note(.d, octave: 5) }
+        Measure { .d4; .e4; .f4; .g4 }
+        Measure { .a4; .b4; .c5; .d5 }
     }
 }
 
