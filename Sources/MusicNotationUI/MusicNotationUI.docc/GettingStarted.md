@@ -22,8 +22,8 @@ notes, rests, chords and marks.
 let tune = Score {
     Title("Evening Song"); Key(.fMajor); TimeSignature(4, 4); Tempo(84)
     Voice("Melody") {
-        Measure { Note(.f).chordSymbol("F"); Note(.a).eighth; Note(.c, octave: 5).eighth; Note(.f, octave: 5).half }
-        Measure { Note(.e, octave: 5).chordSymbol("C7"); Note(.d, octave: 5); Note(.c, octave: 5).half }
+        Measure { .f4.chordSymbol("F"); .a4.eighth; .c5.eighth; .f5.half }
+        Measure { .e5.chordSymbol("C7"); .d5; .c5.half }
         Lyrics("Eve-ning comes, the lamps are lit")
     }
 }
