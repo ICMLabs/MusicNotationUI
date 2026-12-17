@@ -4,10 +4,13 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-17
 
 ### Added
 
+- Note shorthand: inside a measure or a chord a pitch name is the note, as in `Measure { .c4; .e4.half; .f4.sharp }`
+  and `Chord { .c4; .e4; .g4 }`. `.rest(_:)` and `.chord(_:)` work the same way, `Note.c4` names a note anywhere, and
+  `Note` gains `.sharp`, `.flat`, `.natural`, `.doubleSharp` and `.doubleFlat`.
 - SwiftUI's `ForEach` inside a music builder fails with "ForEach is for views: … write a for loop" instead of
   "no exact matches in call to buildExpression".
 - `View.highlighting(_:)`: lights the notes a player sounds in every score inside, so it works after `.padding()` or
@@ -26,7 +29,7 @@ All notable changes to MusicNotationUI are listed here. The format follows
 - While a score lays out, `ScoreView` shows a progress indicator, which VoiceOver reads as in progress rather than
   as an empty picture. Its "This tune could not be drawn." message is a localizable key.
 
-## [0.5.0] - unreleased
+## [0.5.0] - 2026-12-16
 
 The DSL becomes as programmable as SwiftUI in two more ways, and more of its API is spelled the same as in
 MusicNotationUI Pro. The old spellings are removed, not deprecated. The
@@ -59,7 +62,7 @@ its replacement.
 - `Phrase.count` is `copyCount`; `Grace.main` is any measure component (a `Note` or a `Chord`).
 - `DSLDiagnostic.Code.measureDuration` is `measureLength`.
 
-## [0.4.0] - unreleased
+## [0.4.0] - 2026-12-16
 
 A release of breaking changes, so that each idea has one spelling and the same code means the same thing in this
 package and in MusicNotationUI Pro. The old spellings are removed, not deprecated. The

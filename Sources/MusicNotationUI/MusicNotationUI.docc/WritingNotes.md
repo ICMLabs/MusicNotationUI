@@ -15,6 +15,15 @@ Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
 
 ![Notes at several pitches.](doc-pitches)
 
+Inside a measure or a chord, the pitch name alone is the note, as SwiftUI's `.buttonStyle(.bordered)` leaves out
+the type. Lengths and accidentals chain on, and `.rest(_:)` and `.chord(_:)` work the same way:
+
+```swift
+Measure { .c4; .e4; .f4.sharp.half }
+Measure { .chord(.c4, .e4, .g4); .g4; .rest(.half) }
+Measure { Chord { .c4; .e4; .g4 } }
+```
+
 A ``Voice`` or a ``Measure`` can set the octave for the notes inside it: `Voice("Left") { … }.octave(3)`.
 
 Accidentals follow the key, as on paper: in G major, `Note(.f)` is already F♯. Write an accidental only where the
