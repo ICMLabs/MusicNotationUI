@@ -34,6 +34,7 @@ abcjs 6.7.3 exactly.
 
 - <doc:GettingStarted>
 - <doc:CheatSheet>
+- <doc:UIKitAndAppKit>
 - ``Score``
 - ``ScoreView``
 - ``ScorePlayer``

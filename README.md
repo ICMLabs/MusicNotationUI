@@ -41,6 +41,9 @@ struct TuneView: View {
 - **`ScoreView`** draws the score with SwiftUI, and lights the notes as they play (`.highlighting(player)`).
 - **`ScorePlayer`** plays it, with tempo, transposition, muting and looping.
 - **Export** to SVG (`toSVG()`), MIDI (`toMIDI()`) and vector PDF (`toPDF()`).
+- **Works in UIKit and AppKit apps too.** Host `ScoreView` in a `UIHostingController` or `NSHostingView`;
+  the DSL, the player and export are plain Swift. See
+  [Using MusicNotationUI in UIKit and AppKit](https://swiftpackageindex.com/ICMLabs/MusicNotationUI/documentation/musicnotationui/uikitandappkit).
 
 The engine is [abcts](https://github.com/ICMLabs/abcts) (MIT), a TypeScript port of
 [abcjs](https://github.com/paulrosen/abcjs), running in JavaScriptCore. abcjs is by Paul Rosen and
