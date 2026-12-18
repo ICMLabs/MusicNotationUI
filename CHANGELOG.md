@@ -4,6 +4,22 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+### Added
+
+- Documentation: Using MusicNotationUI in UIKit and AppKit. Host `ScoreView` in a `UIHostingController` or
+  `NSHostingView`; the DSL, `ScorePlayer` and export are plain Swift. Checked on iPad and Mac: the hosted view
+  sizes itself to its music.
+
+## [0.6.1] - 2026-12-18
+
+### Changed
+
+- Documentation only, no API changes: the README, the documentation landing page and Getting Started use the
+  0.6.0 pitch shorthand; Open and Pro says what this package plays with (Apple's General MIDI set on the Mac, one
+  plain tone on iPad, no SoundFonts); the `ForEach` line in 0.6.0's notes is clearer.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added
