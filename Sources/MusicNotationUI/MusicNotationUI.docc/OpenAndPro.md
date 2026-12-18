@@ -24,7 +24,7 @@ MusicNotationUI Pro uses ICM Labs' native engine and adds the features that **cr
 exchange** music:
 
 - Real instruments from any SoundFont or DLS file you supply, bundled with your app or downloaded at runtime, on the
-  Mac and iPad alike (`SoundBank`, `.soundBank(_:)`), and audio export to WAV and M4A.
+  Mac and iPad alike (`SoundBank`, `.soundBank(_:)`), and audio files in WAV or M4A from a score that is never drawn (`toAudio(_:)`).
 - Interaction: tapping and selecting notes, dragging a note to a new pitch, and context menus.
 - MusicInputKit: MIDI in and out, and note entry.
 - MusicToolsKit: metronome, drone, practice timers, backing tracks and a speed trainer.
