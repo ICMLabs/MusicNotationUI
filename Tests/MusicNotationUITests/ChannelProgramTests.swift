@@ -38,8 +38,8 @@ import Testing
     let player = ScorePlayer()
     try await player.load(abc: DSLFixtures.instruments.abc)
     #expect(player.programs == [0: 42, 1: 0])
-    #if os(macOS)
-    #expect(ScorePlayer.soundBank != nil, "macOS has the system General MIDI bank")
-    #endif
+    let bank = try #require(ScorePlayer.soundBank, "the package bundles GeneralUser GS")
+    let header = try FileHandle(forReadingFrom: bank).read(upToCount: 12) ?? Data()
+    #expect(header.prefix(4) == Data("RIFF".utf8) && header.suffix(4) == Data("sfbk".utf8))
   }
 }

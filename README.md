@@ -39,7 +39,8 @@ struct TuneView: View {
   groups; scales, arpeggios and transposition helpers; intervals, pitch sets, inversions, slash chords and
   Roman-numeral progressions. Mistakes come back as diagnostics, not crashes.
 - **`ScoreView`** draws the score with SwiftUI, and lights the notes as they play (`.highlighting(player)`).
-- **`ScorePlayer`** plays it, with tempo, transposition, muting and looping.
+- **`ScorePlayer`** plays it, with tempo, transposition, muting and looping, on real instruments and drums
+  from a built-in General MIDI SoundFont, on the Mac and iPad alike.
 - **Export** to SVG (`toSVG()`), MIDI (`toMIDI()`) and vector PDF (`toPDF()`).
 - **Works in UIKit and AppKit apps too.** Host `ScoreView` in a `UIHostingController` or `NSHostingView`;
   the DSL, the player and export are plain Swift. See
@@ -106,3 +107,5 @@ The engine bundle is checked in. To rebuild it from abcts, run
 
 Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled engine includes MIT and
 SIL OFL 1.1 components: [third-party licenses](Sources/MusicNotationEngine/Resources/THIRD-PARTY-LICENSES.txt).
+The instrument sounds are the [GeneralUser GS](https://www.schristiancollins.com/generaluser) SoundFont by
+S. Christian Collins: [its license](Sources/MusicNotationUI/Resources/GeneralUser-GS-LICENSE.txt).
