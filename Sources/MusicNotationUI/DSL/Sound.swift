@@ -48,7 +48,7 @@ public extension Voice {
   /// The voice played on General MIDI program `program` (0–127, 0 = Acoustic Grand Piano).
   func instrument(program: Int) -> Voice {
     var copy = self
-    copy.program = min(max(program, 0), 127)
+    copy.program = MIDIData.clamped(program)
     return copy
   }
 
@@ -91,8 +91,7 @@ public struct BeatAccents: HeaderComponent {
   ///   - strongEvery: How many beats apart the strong beats are.
   public init(downbeat: Int = defaultDownbeat, strong: Int = defaultStrong, other: Int = defaultOther,
               strongEvery: Int = 1) {
-    let clamp = { (v: Int) in min(max(v, 0), 127) }
-    values = (clamp(downbeat), clamp(strong), clamp(other), max(strongEvery, 1))
+    values = (MIDIData.clamped(downbeat), MIDIData.clamped(strong), MIDIData.clamped(other), max(strongEvery, 1))
   }
 
   private init(off: Void) { values = nil }
@@ -208,8 +207,8 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
   ///   - chords: The chord's velocity (`%%MIDI chordvol`).
   public func velocity(bass: Int? = nil, chords: Int? = nil) -> Accompaniment {
     var copy = self
-    if let bass { copy.bassVelocity = min(max(bass, 0), 127) }
-    if let chords { copy.chordVelocity = min(max(chords, 0), 127) }
+    if let bass { copy.bassVelocity = MIDIData.clamped(bass) }
+    if let chords { copy.chordVelocity = MIDIData.clamped(chords) }
     return copy
   }
 
@@ -265,4 +264,13 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
       String(Array(octave == .chord ? "ghijk" : "GHIJK")[Tone.allCases.firstIndex(of: tone)!])
     }
   }
+}
+
+/// A MIDI data byte: program, velocity and controller values all fit in seven bits.
+enum MIDIData {
+  /// The values a data byte holds (MIDI 1.0: the high bit is reserved for status bytes).
+  static let range: ClosedRange<Int> = 0...127
+
+  /// `value` moved into ``range``.
+  static func clamped(_ value: Int) -> Int { min(max(value, range.lowerBound), range.upperBound) }
 }

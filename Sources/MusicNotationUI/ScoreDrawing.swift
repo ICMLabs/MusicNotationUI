@@ -165,7 +165,7 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
       case "tspan":
         guard let t = text else { ignored[name, default: 0] += 1; return }
         flushLine()
-        let size = CGFloat(Double(t.attributes["font-size"] ?? "") ?? 12)
+        let size = CGFloat(Double(t.attributes["font-size"] ?? "") ?? ScoreDrawing.defaultFontSize)
         let previous = line ?? (t.x, t.y, "")
         // abcjs writes each line as `<tspan x=… dy="1.2em">`: x absolute, y relative to the line before.
         var y = a["y"].flatMap(Double.init).map { CGFloat($0) } ?? previous.y
@@ -192,7 +192,8 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
       items.append(.text(TextRun(
         string: l.buffer, origin: CGPoint(x: l.x, y: l.y).applying(t.paint.transform),
         serif: !(family.contains("sans") || family.contains("arial") || family.contains("helvetica")),
-        size: CGFloat(Double(a["font-size"] ?? "") ?? 12) * Swift.abs(t.paint.transform.a == 0 ? 1 : t.paint.transform.a),
+        size: CGFloat(Double(a["font-size"] ?? "") ?? ScoreDrawing.defaultFontSize)
+          * Swift.abs(t.paint.transform.a == 0 ? 1 : t.paint.transform.a),
         bold: a["font-weight"] == "bold", italic: a["font-style"] == "italic", anchor: anchor)))
       line?.buffer = ""
     }
@@ -211,6 +212,10 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
       }
     }
   }
+
+  /// The font size of a `text` without a `font-size`: SVG's initial value is CSS `medium`, 16 px, but abcjs always
+  /// writes one, so this only covers a text that lost it (12, as the drawing has always used).
+  static let defaultFontSize = 12.0
 
   /// SVG `transform`: `translate()` and `scale()`, the only two abcts writes.
   static func transform(_ s: String?) -> CGAffineTransform {
@@ -236,16 +241,18 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
     /// The last cubic's second control point, which a following `s` mirrors.
     var lastControl: CGPoint?
 
-    func skipSeparators() { while i < u.count, u[i] == 32 || u[i] == 44 || u[i] == 10 || u[i] == 9 { i += 1 } }
+    let separators = Set(" ,\n\t".utf8)
+    func skipSeparators() { while i < u.count, separators.contains(u[i]) { i += 1 } }
+    func isDigit(_ byte: UInt8) -> Bool { (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte) }
     func number() -> CGFloat? {
       skipSeparators()
       var j = i
       if j < u.count, u[j] == UInt8(ascii: "-") || u[j] == UInt8(ascii: "+") { j += 1 }
-      while j < u.count, (u[j] >= 48 && u[j] <= 57) || u[j] == UInt8(ascii: ".") { j += 1 }
+      while j < u.count, isDigit(u[j]) || u[j] == UInt8(ascii: ".") { j += 1 }
       if j < u.count, u[j] == UInt8(ascii: "e") || u[j] == UInt8(ascii: "E") {
         j += 1
         if j < u.count, u[j] == UInt8(ascii: "-") || u[j] == UInt8(ascii: "+") { j += 1 }
-        while j < u.count, u[j] >= 48 && u[j] <= 57 { j += 1 }
+        while j < u.count, isDigit(u[j]) { j += 1 }
       }
       guard j > i, let v = Double(String(decoding: u[i..<j], as: UTF8.self)) else { return nil }
       i = j
@@ -256,7 +263,7 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
       skipSeparators()
       guard i < u.count else { break }
       let c = u[i]
-      if (c >= 65 && c <= 90) || (c >= 97 && c <= 122) {
+      if (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(c) || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(c) {
         command = c
         i += 1
         if c == UInt8(ascii: "Z") || c == UInt8(ascii: "z") {
@@ -265,7 +272,7 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
           continue
         }
       }
-      let relative = command >= 97
+      let relative = command >= UInt8(ascii: "a")
       let previousControl = lastControl
       lastControl = nil
       func point() -> CGPoint? {

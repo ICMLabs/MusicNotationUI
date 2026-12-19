@@ -147,7 +147,7 @@ public final class ScorePlayer {
     let midi = try Engine.shared.midi(abc: abc, options: options)
     notes = try await ScoreLayout.make(abc: abc, options: options.drawing).rendering.notes
     loaded = LayoutCache.Key(abc: abc, options: options.drawing)
-    leadIn = options.countIn ? try Engine.shared.leadInMs(abc: abc, options: options) / 1000 : 0
+    leadIn = options.countIn ? Self.seconds(milliseconds: try Engine.shared.leadInMs(abc: abc, options: options)) : 0
     let sequencer = try makeSequencer(midi: midi, loop: loop)
     let length = sequencer.tracks.map(\.lengthInSeconds).max() ?? 0
     loopLength = loop ? max(length - leadIn, 0) : nil
@@ -241,14 +241,15 @@ public final class ScorePlayer {
     sequencer.prepareToPlay()
     try sequencer.start()
     isPlaying = true
-    let end = (sequencer.tracks.map(\.lengthInSeconds).max() ?? 0) * 1000
+    let end = Self.milliseconds(sequencer.tracks.map(\.lengthInSeconds).max() ?? 0)
     clock = Task { [weak self] in
       while !Task.isCancelled, let self, let sequencer = self.sequencer {
-        let now = Self.musicTime(sequencer.currentPositionInSeconds, leadIn: self.leadIn, loop: self.loopLength) * 1000
+        let now = Self.milliseconds(
+          Self.musicTime(sequencer.currentPositionInSeconds, leadIn: self.leadIn, loop: self.loopLength))
         self.position = now
-        self.progress = end > 0 ? min((now + self.leadIn * 1000) / end, 1) : 0
+        self.progress = end > 0 ? min((now + Self.milliseconds(self.leadIn)) / end, 1) : 0
         self.activeNotes = Self.notes(self.notes, soundingAt: now)
-        if self.loopLength == nil, sequencer.currentPositionInSeconds * 1000 >= end || !sequencer.isPlaying {
+        if self.loopLength == nil, Self.milliseconds(sequencer.currentPositionInSeconds) >= end || !sequencer.isPlaying {
           self.stop()
           break
         }
@@ -256,6 +257,15 @@ public final class ScorePlayer {
       }
     }
   }
+
+  /// Milliseconds in a second: the engine and the note map count milliseconds, the sequencer seconds.
+  nonisolated static let millisecondsPerSecond = 1000.0
+
+  /// `seconds` in milliseconds.
+  nonisolated static func milliseconds(_ seconds: Double) -> Double { seconds * millisecondsPerSecond }
+
+  /// `milliseconds` in seconds.
+  nonisolated static func seconds(milliseconds: Double) -> Double { milliseconds / millisecondsPerSecond }
 
   /// Seconds into the music (negative during the count-in) at `seconds` of sequencer time, folded into the loop.
   nonisolated package static func musicTime(_ seconds: Double, leadIn: Double, loop: Double?) -> Double {
