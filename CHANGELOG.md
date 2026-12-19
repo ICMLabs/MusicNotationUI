@@ -6,6 +6,14 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Real instruments and drums on iPad as well as the Mac: `ScorePlayer` and `PlayButton` play with GeneralUser GS
+  (S. Christian Collins), a General MIDI SoundFont now built into the package, instead of the Mac's system sounds
+  and a plain tone on iPad. The sounds are fixed. The SoundFont adds about 32 MB to an app.
+
+## [0.6.2] - 2026-12-18
+
 ### Added
 
 - Documentation: Using MusicNotationUI in UIKit and AppKit. Host `ScoreView` in a `UIHostingController` or

@@ -48,8 +48,8 @@ your way, and it shows a spinner while the score renders and reads Stop while it
 ``ScorePlayer/mutedVoices`` and ``ScorePlayer/soloedVoices`` set the speed and mute or solo voices by name. The player
 is observable: `isPlaying` and `progress` update as it plays.
 
-On macOS the instruments come from the system's General MIDI sounds. iPadOS has none, so there every part plays a
-plain tone.
+The instruments and drums come from GeneralUser GS, the General MIDI SoundFont built into the package, on macOS and
+iPadOS alike.
 
 ## Exporting
 

@@ -12,9 +12,9 @@ import Observation
 /// ```
 ///
 /// The engine writes the score's MIDI; `AVAudioSequencer` plays it, each MIDI channel into its own
-/// `AVAudioUnitSampler` loaded with that channel's General MIDI program from the file. On macOS the sounds come from
-/// the system's General MIDI bank, with the drum kit on channel 10. iPadOS has no such bank, so there every channel
-/// plays the sampler's plain built-in tone, drums included.
+/// `AVAudioUnitSampler` loaded with that channel's General MIDI program from the file. The sounds come from
+/// GeneralUser GS, the General MIDI SoundFont built into the package, with the drum kit on channel 10, on the Mac and
+/// on iPad alike.
 @MainActor @Observable
 public final class ScorePlayer {
   /// Whether the score is sounding (paused counts as playing).
@@ -71,11 +71,9 @@ public final class ScorePlayer {
 
   public init() {}
 
-  /// Apple's General MIDI sound bank, where the system has one (macOS); `nil` on iPadOS.
-  nonisolated package static let soundBank: URL? = {
-    let url = URL(fileURLWithPath: "/System/Library/Components/CoreAudio.component/Contents/Resources/gs_instruments.dls")
-    return FileManager.default.fileExists(atPath: url.path) ? url : nil
-  }()
+  /// GeneralUser GS 2.0.3 by S. Christian Collins, the General MIDI SoundFont built into the package (its license,
+  /// `GeneralUser-GS-LICENSE.txt`, is beside it). Fixed: this package plays with no other sounds.
+  nonisolated package static let soundBank: URL? = Bundle.module.url(forResource: "GeneralUser-GS", withExtension: "sf2")
   /// The MIDI channel General MIDI keeps for drums (channel 10, counted from 0).
   nonisolated package static let drumChannel: UInt8 = 9
 

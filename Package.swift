@@ -16,7 +16,12 @@ let package = Package(
     ),
     // Pitch, interval and key: the theory types the DSL is written in.
     .target(name: "MusicTheoryCore"),
-    .target(name: "MusicNotationUI", dependencies: ["MusicNotationEngine", "MusicTheoryCore"]),
+    // GeneralUser GS 2.0.3 (S. Christian Collins; its license is beside it): the instrument sounds ScorePlayer plays.
+    .target(
+      name: "MusicNotationUI",
+      dependencies: ["MusicNotationEngine", "MusicTheoryCore"],
+      resources: [.copy("Resources/GeneralUser-GS.sf2"), .copy("Resources/GeneralUser-GS-LICENSE.txt")]
+    ),
     .executableTarget(name: "MusicNotationDemo", dependencies: ["MusicNotationUI"]),
     .testTarget(
       name: "MusicNotationEngineTests",
