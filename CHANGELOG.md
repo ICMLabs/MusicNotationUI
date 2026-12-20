@@ -4,6 +4,13 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+### Fixed
+
+- Dense piano chords no longer fall silent after a few bars: the built-in GeneralUser GS pianos now fade out
+  within 1.5 s, so they no longer use up the player's 64 voices.
+
 ## [0.7.0] - 2026-12-18
 
 ### Changed

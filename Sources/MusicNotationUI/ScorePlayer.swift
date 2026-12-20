@@ -73,6 +73,8 @@ public final class ScorePlayer {
 
   /// GeneralUser GS 2.0.3 by S. Christian Collins, the General MIDI SoundFont built into the package (its license,
   /// `GeneralUser-GS-LICENSE.txt`, is beside it). Fixed: this package plays with no other sounds.
+  /// One change from the published file: the acoustic pianos (programs 1-4) release in at most 1.5 s. Their tails of up
+  /// to 8.6 s held all 64 of the sampler's voices, so dense piano chords fell silent after a few bars.
   nonisolated package static let soundBank: URL? = Bundle.module.url(forResource: "GeneralUser-GS", withExtension: "sf2")
   /// The MIDI channel General MIDI keeps for drums (channel 10, counted from 0).
   nonisolated package static let drumChannel: UInt8 = 9
