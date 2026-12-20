@@ -8,5 +8,6 @@ Steinberg Media Technologies GmbH). Full license texts:
 Sources/MusicNotationEngine/Resources/THIRD-PARTY-LICENSES.txt
 
 This product includes the GeneralUser GS SoundFont, version 2.0.3, by S. Christian
-Collins (https://www.schristiancollins.com), used under its license:
+Collins (https://www.schristiancollins.com), modified (the acoustic pianos' release is
+capped at 1.5 s) and used under its license:
 Sources/MusicNotationUI/Resources/GeneralUser-GS-LICENSE.txt

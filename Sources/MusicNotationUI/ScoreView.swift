@@ -202,13 +202,16 @@ struct TileCanvas: View {
     case .xSmall: 14
     case .small: 15
     case .medium: 16
-    case .large: 17
+    case .large: defaultBodySize
     case .xLarge: 19
     case .xxLarge: 21
     default: 23
     }
-    return body / 17
+    return body / defaultBodySize
   }
+
+  /// The body text size at the default Dynamic Type size, Large (Apple's Human Interface Guidelines, Typography).
+  static let defaultBodySize: CGFloat = 17
 
   var body: some View {
     Canvas { context, size in

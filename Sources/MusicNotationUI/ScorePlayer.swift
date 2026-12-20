@@ -73,6 +73,8 @@ public final class ScorePlayer {
 
   /// GeneralUser GS 2.0.3 by S. Christian Collins, the General MIDI SoundFont built into the package (its license,
   /// `GeneralUser-GS-LICENSE.txt`, is beside it). Fixed: this package plays with no other sounds.
+  /// One change from the published file: the acoustic pianos (programs 1-4) release in at most 1.5 s. Their tails of up
+  /// to 8.6 s held all 64 of the sampler's voices, so dense piano chords fell silent after a few bars.
   nonisolated package static let soundBank: URL? = Bundle.module.url(forResource: "GeneralUser-GS", withExtension: "sf2")
   /// The MIDI channel General MIDI keeps for drums (channel 10, counted from 0).
   nonisolated package static let drumChannel: UInt8 = 9
@@ -147,7 +149,7 @@ public final class ScorePlayer {
     let midi = try Engine.shared.midi(abc: abc, options: options)
     notes = try await ScoreLayout.make(abc: abc, options: options.drawing).rendering.notes
     loaded = LayoutCache.Key(abc: abc, options: options.drawing)
-    leadIn = options.countIn ? try Engine.shared.leadInMs(abc: abc, options: options) / 1000 : 0
+    leadIn = options.countIn ? Self.seconds(milliseconds: try Engine.shared.leadInMs(abc: abc, options: options)) : 0
     let sequencer = try makeSequencer(midi: midi, loop: loop)
     let length = sequencer.tracks.map(\.lengthInSeconds).max() ?? 0
     loopLength = loop ? max(length - leadIn, 0) : nil
@@ -241,14 +243,15 @@ public final class ScorePlayer {
     sequencer.prepareToPlay()
     try sequencer.start()
     isPlaying = true
-    let end = (sequencer.tracks.map(\.lengthInSeconds).max() ?? 0) * 1000
+    let end = Self.milliseconds(sequencer.tracks.map(\.lengthInSeconds).max() ?? 0)
     clock = Task { [weak self] in
       while !Task.isCancelled, let self, let sequencer = self.sequencer {
-        let now = Self.musicTime(sequencer.currentPositionInSeconds, leadIn: self.leadIn, loop: self.loopLength) * 1000
+        let now = Self.milliseconds(
+          Self.musicTime(sequencer.currentPositionInSeconds, leadIn: self.leadIn, loop: self.loopLength))
         self.position = now
-        self.progress = end > 0 ? min((now + self.leadIn * 1000) / end, 1) : 0
+        self.progress = end > 0 ? min((now + Self.milliseconds(self.leadIn)) / end, 1) : 0
         self.activeNotes = Self.notes(self.notes, soundingAt: now)
-        if self.loopLength == nil, sequencer.currentPositionInSeconds * 1000 >= end || !sequencer.isPlaying {
+        if self.loopLength == nil, Self.milliseconds(sequencer.currentPositionInSeconds) >= end || !sequencer.isPlaying {
           self.stop()
           break
         }
@@ -256,6 +259,15 @@ public final class ScorePlayer {
       }
     }
   }
+
+  /// Milliseconds in a second: the engine and the note map count milliseconds, the sequencer seconds.
+  nonisolated static let millisecondsPerSecond = 1000.0
+
+  /// `seconds` in milliseconds.
+  nonisolated static func milliseconds(_ seconds: Double) -> Double { seconds * millisecondsPerSecond }
+
+  /// `milliseconds` in seconds.
+  nonisolated static func seconds(milliseconds: Double) -> Double { milliseconds / millisecondsPerSecond }
 
   /// Seconds into the music (negative during the count-in) at `seconds` of sequencer time, folded into the loop.
   nonisolated package static func musicTime(_ seconds: Double, leadIn: Double, loop: Double?) -> Double {
