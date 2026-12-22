@@ -15,6 +15,31 @@ let aMinor = PitchSet(.a3, .c4, .e4)
 
 let progression = Progression(romanNumerals: "I vi ii7 V7 I", in: .cMajor)!
 
+/// The README's first example.
+enum ReadMe {
+  static let tune = Score {
+    Title("Scale")
+    Key(.dMajor)
+    TimeSignature(4, 4)
+    Tempo(100)
+    Setting(.staffWidth(360))
+    Voice("1") {
+      Measure { .d4; .e4; .f4; .g4 }
+      Measure { .a4; .b4; .c5; .d5 }
+    }
+  }
+
+  struct TuneView: View {
+    @State private var player = ScorePlayer()
+    var body: some View {
+      VStack {
+        ScoreView(score: tune).highlighting(player)
+        Button("Play") { Task { try await player.play(tune) } }
+      }
+    }
+  }
+}
+
 enum DocExamples {
   // MARK: - Cheat sheet
 
@@ -391,10 +416,11 @@ func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
 }
 
 @Suite struct DocExamplesTests {
-  /// The documentation catalog.
-  static let catalog = URL(fileURLWithPath: #filePath)
+  /// The package's folder.
+  static let root = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    .appendingPathComponent("Sources/MusicNotationUI/MusicNotationUI.docc")
+  /// The documentation catalog.
+  static let catalog = root.appendingPathComponent("Sources/MusicNotationUI/MusicNotationUI.docc")
 
   @Test(arguments: DocExamples.all.map(\.0))
   func scoreHasNoDiagnostics(_ name: String) throws {
@@ -422,6 +448,18 @@ func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
         let needle = Self.lines(block).joined(separator: "\n")
         #expect(haystack.contains(needle), "\(article.lastPathComponent): not in DocExamples.swift:\n\(block)")
       }
+    }
+  }
+
+  /// The README's score and the view that shows it are ``ReadMe``'s, which `DocPictures.swift` draws.
+  @Test func readmeExampleComesFromThisFile() throws {
+    let readme = try String(contentsOf: Self.root.appendingPathComponent("README.md"), encoding: .utf8)
+    let haystack = Self.lines(try String(contentsOfFile: #filePath, encoding: .utf8)).joined(separator: "\n")
+    let blocks = Self.swiftBlocks(readme).prefix(2)
+    #expect(blocks.count == 2 && blocks[blocks.startIndex].contains("let tune") && ReadMe.tune.diagnostics.isEmpty)
+    for block in blocks {
+      let needle = Self.lines(block).filter { !$0.hasPrefix("import ") }.joined(separator: "\n")
+      #expect(haystack.contains(needle), "not in DocExamples.swift:\n\(block)")
     }
   }
 

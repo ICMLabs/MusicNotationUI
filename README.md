@@ -5,17 +5,40 @@
 
 Write music in Swift, and show it, play it and export it in SwiftUI.
 
-```swift
-import MusicNotationUI
-import SwiftUI
+<table>
+<tr><th>Swift</th><th>Notation</th></tr>
+<tr>
+<td>
 
+```swift
 let tune = Score {
-    Title("Scale"); Key(.dMajor); TimeSignature(4, 4); Tempo(100)
+    Title("Scale")
+    Key(.dMajor)
+    TimeSignature(4, 4)
+    Tempo(100)
+    Setting(.staffWidth(360))
     Voice("1") {
         Measure { .d4; .e4; .f4; .g4 }
         Measure { .a4; .b4; .c5; .d5 }
     }
 }
+```
+
+</td>
+<td>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="Docs/Images/scale~dark.png">
+<img src="Docs/Images/scale.png" width="420" alt="A D major scale in 4/4, two measures of quarter notes from D4 to D5, titled Scale, at 100 beats a minute">
+</picture>
+</td>
+</tr>
+</table>
+
+Show it in a SwiftUI view, and light each note as it plays:
+
+```swift
+import MusicNotationUI
+import SwiftUI
 
 struct TuneView: View {
     @State private var player = ScorePlayer()
@@ -27,6 +50,8 @@ struct TuneView: View {
     }
 }
 ```
+
+More, each picture with its code:
 
 ![A lead sheet written with the DSL: melody, chord symbols, a tuplet, a grace note and lyrics](Docs/Images/notes.png)
 
