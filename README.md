@@ -56,6 +56,10 @@ struct TuneView: View {
 <img src="Docs/Images/scale-playing.gif" width="420" alt="The same scale while it plays: each note lights up in turn, from D4 to D5">
 </picture>
 
+With sound, and a waltz whose accompaniment plays from its chord symbols:
+
+https://github.com/user-attachments/assets/7bf09150-aa7c-46e8-9a7b-36c761e5591d
+
 More, each picture with its code:
 
 ![A lead sheet written with the DSL: melody, chord symbols, a tuplet, a grace note and lyrics](Docs/Images/notes.png)
