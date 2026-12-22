@@ -51,6 +51,11 @@ struct TuneView: View {
 }
 ```
 
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="Docs/Images/scale-playing~dark.gif">
+<img src="Docs/Images/scale-playing.gif" width="420" alt="The same scale while it plays: each note lights up in turn, from D4 to D5">
+</picture>
+
 More, each picture with its code:
 
 ![A lead sheet written with the DSL: melody, chord symbols, a tuplet, a grace note and lyrics](Docs/Images/notes.png)
