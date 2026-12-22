@@ -50,11 +50,12 @@ public final class ScorePlayer {
   /// The tune and drawing options of the loaded note map, so a ``ScoreView`` lights notes only for its own score.
   private(set) var loaded: LayoutCache.Key?
 
-  @ObservationIgnored private let audio = AVAudioEngine()
-  /// One sampler per MIDI channel the loaded tune uses, with the program loaded into it.
-  @ObservationIgnored private var samplers: [UInt8: (sampler: AVAudioUnitSampler, program: UInt8)] = [:]
-  /// The General MIDI program each channel of the loaded tune plays (channel 9 is the drum kit).
-  package private(set) var programs: [UInt8: UInt8] = [:]
+  @ObservationIgnored let audio = AVAudioEngine()
+  /// One sampler for each of ``instruments``, in order, with the instrument loaded into it.
+  @ObservationIgnored private var samplers: [(sampler: AVAudioUnitSampler, instrument: Int)] = []
+  /// What each part of the loaded tune plays: a General MIDI program (0…127), or ``drumKit``. A voice is a part for
+  /// each instrument it plays, and so is the accompaniment (its bass and its chords).
+  package private(set) var instruments: [Int] = []
   @ObservationIgnored private var sequencer: AVAudioSequencer?
   @ObservationIgnored private var notes: [NoteBox] = []
   @ObservationIgnored private var clock: Task<Void, Never>?
@@ -76,8 +77,11 @@ public final class ScorePlayer {
   /// One change from the published file: the acoustic pianos (programs 1-4) release in at most 1.5 s. Their tails of up
   /// to 8.6 s held all 64 of the sampler's voices, so dense piano chords fell silent after a few bars.
   nonisolated package static let soundBank: URL? = Bundle.module.url(forResource: "GeneralUser-GS", withExtension: "sf2")
-  /// The MIDI channel General MIDI keeps for drums (channel 10, counted from 0).
-  nonisolated package static let drumChannel: UInt8 = 9
+  /// The engine's instrument number for the drum kit, one past the 128 General MIDI programs.
+  nonisolated package static let drumKit = 128
+  /// How much the mixed sound is turned down. At full level a single piano note is about twice as loud as the output
+  /// can carry, and it crackles. Measured on this package's documentation examples.
+  nonisolated static let mixVolume: Float = 0.4
 
   /// Plays a score from the start, at the player's ``rate`` and with its ``mutedVoices`` and ``soloedVoices``.
   /// - Parameters:
@@ -104,7 +108,8 @@ public final class ScorePlayer {
     var options = playing.options
     options.silentVoices = silent(playing.voiceIDs)
     guard let midi = try? Engine.shared.midi(abc: playing.abc, options: options),
-          let fresh = try? makeSequencer(midi: midi, loop: playing.loop) else { return }
+          let events = try? Engine.shared.events(abc: playing.abc, options: options),
+          let fresh = try? makeSequencer(midi: midi, events: events, loop: playing.loop) else { return }
     self.playing?.options = options
     fresh.currentPositionInSeconds = old.currentPositionInSeconds
     old.stop()
@@ -150,75 +155,116 @@ public final class ScorePlayer {
     notes = try await ScoreLayout.make(abc: abc, options: options.drawing).rendering.notes
     loaded = LayoutCache.Key(abc: abc, options: options.drawing)
     leadIn = options.countIn ? Self.seconds(milliseconds: try Engine.shared.leadInMs(abc: abc, options: options)) : 0
-    let sequencer = try makeSequencer(midi: midi, loop: loop)
+    let events = try Engine.shared.events(abc: abc, options: options)
+    let sequencer = try makeSequencer(midi: midi, events: events, loop: loop)
     let length = sequencer.tracks.map(\.lengthInSeconds).max() ?? 0
     loopLength = loop ? max(length - leadIn, 0) : nil
     duration = length / max(rate, 0.01)
     self.sequencer = sequencer
   }
 
-  /// A sequencer for `midi`, each channel routed to a sampler with its program, at the player's rate.
-  private func makeSequencer(midi: Data, loop: Bool) throws -> AVAudioSequencer {
+  /// A sequencer for `midi`, each part routed to a sampler with its instrument, at the player's rate.
+  private func makeSequencer(midi: Data, events: [NoteEvent], loop: Bool) throws -> AVAudioSequencer {
     let sequencer = AVAudioSequencer(audioEngine: audio)
     try sequencer.load(from: midi, options: [])
-    let routing = Self.channels(of: sequencer)
-    programs = routing.programs
-    for (channel, program) in routing.programs where samplers[channel]?.program != program {
-      let sampler = samplers[channel]?.sampler ?? AVAudioUnitSampler()
-      if samplers[channel] == nil {
+    var parts = Self.parts(of: sequencer, events: events)
+    // A score of rests alone still plays: the audio engine needs one sampler to start.
+    if parts.isEmpty, let track = sequencer.tracks.last { parts = [(track, 0)] }
+    instruments = parts.map(\.instrument)
+    if samplers.isEmpty { connectOutput() }
+    for (index, part) in parts.enumerated() {
+      if index == samplers.count {
+        let sampler = AVAudioUnitSampler()
         audio.attach(sampler)
         audio.connect(sampler, to: audio.mainMixerNode, format: nil)
+        samplers.append((sampler, -1))
       }
-      Self.loadProgram(program, channel: channel, into: sampler)
-      samplers[channel] = (sampler, program)
+      if samplers[index].instrument != part.instrument {
+        Self.loadInstrument(part.instrument, into: samplers[index].sampler)
+        samplers[index].instrument = part.instrument
+      }
+      part.track.destinationAudioUnit = samplers[index].sampler
     }
-    for (track, channel) in zip(sequencer.tracks, routing.trackChannels) {
-      track.destinationAudioUnit = samplers[channel]?.sampler ?? samplers.values.first?.sampler
+    for track in sequencer.tracks where track.destinationAudioUnit == nil {
+      track.destinationAudioUnit = samplers.first?.sampler   // no notes, but starting needs a destination
     }
     if loop { Self.loop(sequencer, from: leadIn) }
     sequencer.rate = Float(rate)
     return sequencer
   }
 
-  /// What the file plays on each channel, read from its own events: the channel each track's notes are on, and the
-  /// program each channel ends up with. A program change counts for the channel it is written on, as in any General
-  /// MIDI player, so where the engine writes every program on channel 0 (Docs/KNOWN-ABCJS-ISSUES.md) channel 0 gets
-  /// the last one and the other channels keep program 0. The program changes are taken out of the sequencer's copy
-  /// of the tune, because a sampler holds one instrument: each channel's program is loaded into its sampler instead.
-  nonisolated package static func channels(of sequencer: AVAudioSequencer)
-    -> (trackChannels: [UInt8], programs: [UInt8: UInt8]) {
-    var programs: [UInt8: UInt8] = [:]
-    var changes: [(beat: Double, channel: UInt8, program: UInt8)] = []
-    var trackChannels: [UInt8] = []
-    for track in sequencer.tracks {
-      var channel: UInt8?
-      track.enumerateEvents(in: AVBeatRange(start: 0, length: AVMusicTimeStampEndOfTrack)) { event, time, remove in
-        if let change = event as? AVMIDIProgramChangeEvent {
-          changes.append((time.pointee, UInt8(change.channel), UInt8(change.programNumber)))
-          remove.pointee = true
-        } else if let note = event as? AVMIDINoteEvent {
-          // shortcut: a track takes the channel of its first note; the engine writes one channel a track.
-          if channel == nil { channel = UInt8(note.channel) }
-          if programs[UInt8(note.channel)] == nil { programs[UInt8(note.channel)] = 0 }
-        }
-      }
-      trackChannels.append(channel ?? 0)
-    }
-    // In time order; at the same time, the later track's change wins, as a player reading the tracks in order hears.
-    for change in changes.enumerated().sorted(by: { ($0.element.beat, $0.offset) < ($1.element.beat, $1.offset) })
-    where programs[change.element.channel] != nil {
-      programs[change.element.channel] = change.element.program
-    }
-    return (trackChannels, programs)
+  /// Turns the mix down by ``mixVolume`` and puts a limiter after it, for the dense or loud chords still over.
+  private func connectOutput() {
+    let limiter = AVAudioUnitEffect(audioComponentDescription: AudioComponentDescription(
+      componentType: kAudioUnitType_Effect, componentSubType: kAudioUnitSubType_PeakLimiter,
+      componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0))
+    audio.attach(limiter)
+    audio.connect(audio.mainMixerNode, to: limiter, format: nil)
+    audio.connect(limiter, to: audio.outputNode, format: nil)
+    AudioUnitSetParameter(limiter.audioUnit, kLimiterParam_AttackTime, kAudioUnitScope_Global, 0, Self.limiterAttack, 0)
+    audio.mainMixerNode.outputVolume = Self.mixVolume
   }
 
-  /// Loads General MIDI `program` (the drum kit on the drum channel) from ``soundBank``. Without a bank the sampler
-  /// keeps its built-in tone.
-  nonisolated private static func loadProgram(_ program: UInt8, channel: UInt8, into sampler: AVAudioUnitSampler) {
+  /// The limiter's fastest attack, in seconds: its default lets the start of a loud chord through.
+  nonisolated private static let limiterAttack: Float = 0.001
+
+  /// The tune's tracks, each with the one instrument it plays. abcjs writes every program change on channel 0, and one
+  /// for the whole accompaniment (Docs/KNOWN-ABCJS-ISSUES.md), so the instruments come from the engine's own notes
+  /// (`events`), which name one each. A track that plays several is split: a sampler holds one instrument.
+  nonisolated package static func parts(of sequencer: AVAudioSequencer, events: [NoteEvent])
+    -> [(track: AVMusicTrack, instrument: Int)] {
+    struct Onset: Hashable { var track, pitch, tick: Int }
+    func tick(_ beat: Double) -> Int { Int((beat * ticksPerBeat).rounded()) }
+    let named = Dictionary(events.map { event in
+      (Onset(track: event.track, pitch: event.pitch, tick: tick(event.start * beatsPerWhole)), event.instrument)
+    }, uniquingKeysWith: { first, _ in first })
+
+    var parts: [(track: AVMusicTrack, instrument: Int)] = []
+    // The file's first track holds the tempo; the engine counts its tracks from the one after.
+    for (index, track) in sequencer.tracks.dropFirst().enumerated() {
+      let everything = AVBeatRange(start: 0, length: AVMusicTimeStampEndOfTrack)
+      var notes: [(note: AVMIDINoteEvent, beat: Double, instrument: Int?)] = []
+      track.enumerateEvents(in: everything) { event, beat, remove in
+        if event is AVMIDIProgramChangeEvent {
+          remove.pointee = true
+        } else if let note = event as? AVMIDINoteEvent {
+          let onset = Onset(track: index, pitch: Int(note.key), tick: tick(beat.pointee))
+          notes.append((note, beat.pointee, named[onset]))
+        }
+      }
+      guard let own = notes.lazy.compactMap(\.instrument).first else {
+        if !notes.isEmpty { parts.append((track, 0)) }
+        continue
+      }
+      parts.append((track, own))
+      let others = Dictionary(grouping: notes.filter { ($0.instrument ?? own) != own }) { $0.instrument ?? own }
+      guard !others.isEmpty else { continue }
+      track.enumerateEvents(in: everything) { event, beat, remove in
+        guard let note = event as? AVMIDINoteEvent else { return }
+        let onset = Onset(track: index, pitch: Int(note.key), tick: tick(beat.pointee))
+        if let instrument = named[onset], instrument != own { remove.pointee = true }
+      }
+      for (instrument, moved) in others.sorted(by: { $0.key < $1.key }) {
+        let part = sequencer.createAndAppendTrack()
+        for (note, beat, _) in moved { part.addEvent(note, at: beat) }
+        parts.append((part, instrument))
+      }
+    }
+    return parts
+  }
+
+  /// The engine counts time in whole notes, the sequencer in quarter-note beats.
+  nonisolated private static let beatsPerWhole = 4.0
+  /// The engine's MIDI resolution (see `Engine.midi(abc:options:)`).
+  nonisolated private static let ticksPerBeat = 480.0
+
+  /// Loads a General MIDI program, or the drum kit, from ``soundBank``. Without a bank the sampler keeps its built-in
+  /// tone.
+  nonisolated private static func loadInstrument(_ instrument: Int, into sampler: AVAudioUnitSampler) {
     guard let bank = soundBank else { return }
-    let drums = channel == drumChannel
+    let drums = instrument == drumKit
     try? sampler.loadSoundBankInstrument(
-      at: bank, program: drums ? 0 : program,
+      at: bank, program: drums ? 0 : UInt8(clamping: instrument),
       bankMSB: UInt8(drums ? kAUSampler_DefaultPercussionBankMSB : kAUSampler_DefaultMelodicBankMSB),
       bankLSB: UInt8(kAUSampler_DefaultBankLSB))
   }
