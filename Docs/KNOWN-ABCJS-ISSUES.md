@@ -27,12 +27,8 @@ now abcjs's file, byte for byte.
 ### Program changes are written on channel 0
 - **What you see:** in a score with two instruments, both program changes are on MIDI channel 0. A General MIDI
   player gives the instrument to channel 0 and leaves the other voice's channel on its default (piano).
-- **What you hear in `ScorePlayer`:** the player gives each MIDI channel its own sampler and loads it with the
-  program the file puts on that channel. So the first voice (channel 0) plays the instrument of the *last* voice
-  that names one, and every other voice plays piano (program 0). In the repro, the flute part (program 73) plays as a
-  cello (program 42) and the cello part plays as a piano. A
-  percussion voice (`clef=perc`) or the count-in still sounds on the drum channel with the drum kit. On iPadOS
-  there is no system sound bank, so every channel plays the sampler's plain tone whatever its program.
+- **What you hear in `ScorePlayer`:** each voice on its own instrument. The player takes every note's instrument
+  from the engine, not from the file's program changes, so only an exported MIDI file is affected.
 - **Repro:**
   ```
   X:1
@@ -46,18 +42,24 @@ now abcjs's file, byte for byte.
   C D E F|
   ```
 - This is abcjs 6.7.3 behavior; MusicNotationUI renders abcjs output unchanged.
-- **Workaround:** none in the DSL. `ScorePlayer` plays the file as written. A score with one instrument (or one
-  voice) sounds as written: its program is on channel 0, its own channel.
+- **Workaround:** none in the DSL for the file. In a score with one instrument (or one voice) the file is right too:
+  its program is on channel 0, its own channel.
 - **Upstream:** no issue found that names the channel. [paulrosen/abcjs#919](https://github.com/paulrosen/abcjs/issues/919)
   ("Play Multiple Instruments Simultaneously") reports a symptom that may be related.
 
 ### A mid-tune program change takes effect at the start of the track
-- **What you see:** a `%%MIDI program` partway through a voice does not switch the instrument at that point.
-  The track's last program change is written at tick 0, so it applies to the whole voice.
-- **Repro:** `X:1\nL:1/4\nK:C\nc d e f|\n%%MIDI program 40\ng a b c'|`. The whole tune plays as program 40.
+- **What you see:** in the MIDI file, a `%%MIDI program` partway through a voice does not switch the instrument at
+  that point. The track's last program change is written at tick 0, so it applies to the whole voice. `ScorePlayer`
+  does switch there.
+- **Repro:** `X:1\nL:1/4\nK:C\nc d e f|\n%%MIDI program 40\ng a b c'|`. The whole file plays as program 40.
 - This is abcjs 6.7.3 behavior; MusicNotationUI renders abcjs output unchanged.
 - **Workaround:** give each instrument its own voice.
 - **Upstream:** none found.
+
+### The accompaniment has one instrument in the file
+- **What you see:** `Accompaniment(_:bass:chords:)` with two instruments writes its bass and chords on one track, with
+  the chords' program for both. `ScorePlayer` plays each on its own instrument.
+- This is abcjs 6.7.3 behavior; the MIDI file is abcjs's, unchanged.
 
 ### A drum-channel voice without the percussion clef is transposed
 - **What you see:** with `soundTranspose`, a voice moved to the drum channel by `%%MIDI channel 10` moves with

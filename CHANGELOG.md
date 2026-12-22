@@ -4,6 +4,17 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+### Fixed
+
+- `ScorePlayer` and `PlayButton` play every voice on the instrument it names. In a score with several instruments, the
+  first voice took the last one's instrument and the others played as piano; an accompaniment's bass and chords now
+  keep their own as well, and an instrument change partway through a voice happens where it is written. The exported
+  MIDI file is unchanged: it stays abcjs's.
+- Playing a score that holds only rests no longer stops the app.
+- Playback no longer goes over full volume, which could make notes crackle. Everything plays quieter than before.
+
 ## [0.7.1] - 2026-12-19
 
 ### Fixed
