@@ -17,20 +17,29 @@ import Testing
   static let resources = DocExamplesTests.catalog.appendingPathComponent("Resources")
   /// The pictures' width in points, near the width of DocC's text column.
   static let width: CGFloat = 640
+  /// The README's picture, beside its code.
+  static let readmeWidth: CGFloat = 420
 
   @MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["MNUI_DOC_PICTURES"] == "1"))
   func drawPictures() async throws {
     try FileManager.default.createDirectory(at: Self.resources, withIntermediateDirectories: true)
     for (name, score) in DocExamples.all {
-      let layout = try await ScoreLayout.make(abc: score.abc)
-      for (suffix, ink) in [("", Color.black), ("~dark", Color.white)] {
-        let view = ScoreTiles(drawing: layout.drawing, lazy: false).foregroundStyle(ink).frame(width: Self.width)
-        let renderer = ImageRenderer(content: view)
-        renderer.scale = 2
-        let image = try #require(renderer.nsImage?.cgImage(forProposedRect: nil, context: nil, hints: nil))
-        let png = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
-        try png.write(to: Self.resources.appendingPathComponent("doc-\(name)\(suffix)@2x.png"))
-      }
+      try await draw(score, width: Self.width) { Self.resources.appendingPathComponent("doc-\(name)\($0)@2x.png") }
+    }
+    let readme = DocExamplesTests.root.appendingPathComponent("Docs/Images")
+    try await draw(ReadMe.tune, width: Self.readmeWidth) { readme.appendingPathComponent("scale\($0).png") }
+  }
+
+  /// Draws `score` in dark ink, and in light ink for dark mode.
+  @MainActor private func draw(_ score: Score, width: CGFloat, to file: (_ suffix: String) -> URL) async throws {
+    let layout = try await ScoreLayout.make(abc: score.abc)
+    for (suffix, ink) in [("", Color.black), ("~dark", Color.white)] {
+      let view = ScoreTiles(drawing: layout.drawing, lazy: false).foregroundStyle(ink).frame(width: width)
+      let renderer = ImageRenderer(content: view)
+      renderer.scale = 2
+      let image = try #require(renderer.nsImage?.cgImage(forProposedRect: nil, context: nil, hints: nil))
+      let png = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+      try png.write(to: file(suffix))
     }
   }
 
