@@ -4,8 +4,8 @@
 // bundle, run under Node. Usage: node Scripts/make-goldens.cjs
 const fs = require('fs'), path = require('path')
 const root = path.join(__dirname, '..')
-const fixtures = path.join(root, 'Tests/MusicNotationEngineTests/Fixtures')
-eval(fs.readFileSync(path.join(root, 'Sources/MusicNotationEngine/Resources/abcts.min.js'), 'utf8'))
+const fixtures = path.join(root, 'Tests/AbctsEngineTests/Fixtures')
+eval(fs.readFileSync(path.join(root, 'Sources/AbctsEngine/Resources/abcts.min.js'), 'utf8'))
 {
   const mode = 'abcjs-strict'  // the only mode this package runs
   for (const f of fs.readdirSync(fixtures).filter((n) => n.endsWith('.abc')).sort()) {

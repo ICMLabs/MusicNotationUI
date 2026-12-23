@@ -140,6 +140,6 @@ The engine bundle is checked in. To rebuild it from abcts, run
 ## License
 
 Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled engine includes MIT and
-SIL OFL 1.1 components: [third-party licenses](Sources/MusicNotationEngine/Resources/THIRD-PARTY-LICENSES.txt).
+SIL OFL 1.1 components: [third-party licenses](Sources/AbctsEngine/Resources/THIRD-PARTY-LICENSES.txt).
 The instrument sounds are the [GeneralUser GS](https://www.schristiancollins.com/generaluser) SoundFont by
 S. Christian Collins: [its license](Sources/MusicNotationUI/Resources/GeneralUser-GS-LICENSE.txt).

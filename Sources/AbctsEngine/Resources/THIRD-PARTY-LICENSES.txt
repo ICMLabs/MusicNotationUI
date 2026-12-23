@@ -1,4 +1,4 @@
-Third-party software in Sources/MusicNotationEngine/Resources/abcts.min.js. Minification removes the
+Third-party software in Sources/AbctsEngine/Resources/abcts.min.js. Minification removes the
 source notices, so they are reproduced here in full.
 
 ================================================================================

@@ -2,7 +2,7 @@
 import AudioToolbox
 import Foundation
 import Testing
-@testable import MusicNotationEngine
+@testable import AbctsEngine
 
 /// The five test tunes (written for this repo) and the sounding notes abcts plays for each,
 /// repeats, endings, D.C. and the chord track included.

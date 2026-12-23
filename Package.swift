@@ -11,7 +11,7 @@ let package = Package(
   ],
   targets: [
     .target(
-      name: "MusicNotationEngine",
+      name: "AbctsEngine",
       resources: [.copy("Resources/abcts.min.js"), .copy("Resources/ENGINE-VERSION.txt"), .copy("Resources/THIRD-PARTY-LICENSES.txt")]
     ),
     // Pitch, interval and key: the theory types the DSL is written in.
@@ -19,17 +19,17 @@ let package = Package(
     // GeneralUser GS 2.0.3 (S. Christian Collins; its license is beside it): the instrument sounds ScorePlayer plays.
     .target(
       name: "MusicNotationUI",
-      dependencies: ["MusicNotationEngine", "MusicTheoryCore"],
+      dependencies: ["AbctsEngine", "MusicTheoryCore"],
       resources: [.copy("Resources/GeneralUser-GS.sf2"), .copy("Resources/GeneralUser-GS-LICENSE.txt")]
     ),
     .executableTarget(name: "MusicNotationDemo", dependencies: ["MusicNotationUI"]),
     .testTarget(
-      name: "MusicNotationEngineTests",
-      dependencies: ["MusicNotationEngine"],
+      name: "AbctsEngineTests",
+      dependencies: ["AbctsEngine"],
       resources: [.copy("Fixtures")]
     ),
     // Goldens are read through #filePath, so the recorder can write them back into the source tree.
-    .testTarget(name: "MusicNotationUITests", dependencies: ["MusicNotationUI", "MusicNotationEngine"], exclude: ["Goldens"]),
+    .testTarget(name: "MusicNotationUITests", dependencies: ["MusicNotationUI", "AbctsEngine"], exclude: ["Goldens"]),
     .testTarget(name: "MusicTheoryCoreTests", dependencies: ["MusicTheoryCore"]),
   ],
   swiftLanguageModes: [.v6]

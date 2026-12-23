@@ -1,7 +1,7 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 #if os(macOS)
 import Foundation
-import MusicNotationEngine
+import AbctsEngine
 import MusicNotationUI
 import SwiftUI
 
