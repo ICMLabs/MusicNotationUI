@@ -2,7 +2,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
-import MusicNotationEngine
+import AbctsEngine
 
 /// How a score is drawn. The open edition has one option, the transposition.
 public struct RenderOptions: Sendable {

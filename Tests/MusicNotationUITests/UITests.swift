@@ -2,7 +2,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import MusicNotationEngine
+@testable import AbctsEngine
 @testable import MusicNotationUI
 
 let twoSystems = """

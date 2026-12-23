@@ -6,7 +6,7 @@
 //   swift run MusicNotationDemo --png-dir DIR      writes a PNG of every page into DIR and exits
 #if os(macOS)
 import AppKit
-import MusicNotationEngine
+import AbctsEngine
 import MusicNotationUI
 import SwiftUI
 

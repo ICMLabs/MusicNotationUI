@@ -3,7 +3,7 @@
 // Programming music the SwiftUI way: control flow and data in every builder, your own components with a builder
 // body, optional components. And the 0.5.0 API: one font setting, rhythm patterns that take marks, Scale's
 // direction, numbered voices, graces before chords.
-import MusicNotationEngine
+import AbctsEngine
 @testable import MusicNotationUI
 import Testing
 

@@ -2,7 +2,7 @@
 import Foundation
 import ImageIO
 import SwiftUI
-import MusicNotationEngine
+import AbctsEngine
 @testable import MusicNotationUI
 import Testing
 

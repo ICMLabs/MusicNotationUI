@@ -1,5 +1,5 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
-import MusicNotationEngine
+import AbctsEngine
 import SwiftUI
 
 /// A laid-out tune ready to draw: abcts's rendering plus its SVG parsed into paths.

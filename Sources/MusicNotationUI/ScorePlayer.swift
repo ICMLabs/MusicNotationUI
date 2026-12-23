@@ -1,6 +1,6 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 import AVFoundation
-import MusicNotationEngine
+import AbctsEngine
 import Observation
 
 /// Plays a score through Apple's built-in sampler, a sound per MIDI channel.
