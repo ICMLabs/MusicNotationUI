@@ -6,8 +6,21 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Fonts by name: `.font("Georgia")` on a score, or `.font("Georgia", size: 20, for: .title)` for one kind of text, and
+  `FontSpec(family:)` without a size. Each text keeps its own size unless you give one. `FontSpec.installedFamilies` lists
+  the names, `ScoreFontPicker` is a picker of them, and `Score.diagnostics` warns (`missing-font`) of one that isn't installed.
+- Music signs for your app's own text: `Image(music: .trebleClef)`, `Label("Loud", music: .forte)` and
+  `Text("Count the \(music: .quarterNote)")`. There are 47, named by `MusicSign`. They take the size and color of the text around
+  them, and VoiceOver reads their names in English, German and French.
+
 ### Fixed
 
+- A score's text is drawn in the font you set. `ScoreView` and `toPDF()` drew every font as Times New Roman or Helvetica;
+  now lyrics and chord symbols are also spaced by the font's own widths. A score that sets no font, or one of abcjs's own,
+  is drawn exactly as before.
+- A font name of several words reaches the exported SVG as it is written: `Gill Sans`, not `Gill-Sans`.
 - `ScorePlayer` and `PlayButton` play every voice on the instrument it names. In a score with several instruments, the
   first voice took the last one's instrument and the others played as piano; an accompaniment's bass and chords now
   keep their own as well, and an instrument change partway through a voice happens where it is written. The exported

@@ -7,6 +7,7 @@ import { layout } from './src/renderer/layout.js'
 import { toSVG } from './src/renderer/svg.js'
 import { flattenAudio } from './src/audio/flatten.js'
 import { midiFile } from './src/audio/midi-file.js'
+import { setTextMeasurer } from './src/renderer/text-measure.js'
 import { STAFF_SPACE_PX, STEP_PX } from './src/renderer/abcjs-constants.js'
 
 /**
@@ -41,6 +42,8 @@ interface Options {
   silentVoices?: string[]
   /** One bar of clicks before the music. */
   countIn?: boolean
+  /** Measure text in its own font, as abcjs does in a browser, instead of with the tables of abcjs's own fonts. */
+  measuresText?: boolean
 }
 
 /** GM side stick, on the drum channel, which the sound transpose never moves. */
@@ -88,6 +91,13 @@ function firstOnsetMs(flat: any): number {
   return first === Infinity ? 0 : first
 }
 
+/** A text's size from the Swift side's `__measureText`; blank text has none, as in abcjs. */
+function measured(text: string, font: { size: number; family: string; weight?: string; style?: string }) {
+  if (/^\s*$/.test(text)) return { width: 0, height: 0 }
+  const [width, height] = (globalThis as any).__measureText(text, font.size, font.family, font.weight ?? '', font.style ?? '')
+  return { width, height }
+}
+
 function parsed(abc: string, o: Options) {
   const r = parse(abc, { mode: MODE, visualTranspose: o.transpose || 0 } as any)
   const score = r.scores[0]
@@ -99,6 +109,7 @@ function parsed(abc: string, o: Options) {
 ;(globalThis as any).MNE = {
   /** SVG plus everything the view needs from the same layout: system bands and the note map. */
   render(abc: string, o: Options) {
+    setTextMeasurer(o.measuresText ? measured : null)
     const { score, warnings } = parsed(abc, o)
     // abcjs's own SVG: the same layout and emitter options abcts's `renderAbc` passes for
     // `{staffwidth: 670}`, so the bytes are abcjs's (pixels, `abcjs` classes, its page frame).

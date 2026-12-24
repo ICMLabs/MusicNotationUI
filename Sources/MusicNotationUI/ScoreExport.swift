@@ -79,11 +79,7 @@ package enum ScoreExport {
   }
 
   private static func draw(_ run: ScoreDrawing.TextRun, in context: CGContext) {
-    var traits: CTFontSymbolicTraits = []
-    if run.bold { traits.insert(.traitBold) }
-    if run.italic { traits.insert(.traitItalic) }
-    let base = CTFontCreateWithName((run.serif ? "Times New Roman" : "Helvetica") as CFString, run.size, nil)
-    let font = CTFontCreateCopyWithSymbolicTraits(base, run.size, nil, traits, traits) ?? base
+    let font = TextFont.make(run.family, size: run.size, bold: run.bold, italic: run.italic)
     let text = NSAttributedString(string: run.string, attributes: [
       NSAttributedString.Key(kCTFontAttributeName as String): font,
       NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,

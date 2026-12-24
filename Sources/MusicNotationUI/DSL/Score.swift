@@ -34,7 +34,7 @@ public struct Score: Sendable {
     self.components = components
     let output = ABCWriter.write(components)
     abc = output.abc
-    found = output.diagnostics
+    found = output.diagnostics + Setting.missingFonts(in: components)
     voiceIDs = output.voiceIDs
     ranges = output.ranges
   }
@@ -86,6 +86,8 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     public static let rhythmPattern = Code(rawValue: "rhythm-pattern")
     /// A note is outside the range of the voice's instrument (``InstrumentSound/range``).
     public static let outOfRange = Code(rawValue: "out-of-range")
+    /// A font family that isn't installed, so the usual font is drawn (``FontSpec/installedFamilies``).
+    public static let missingFont = Code(rawValue: "missing-font")
   }
 
   /// How serious the finding is.

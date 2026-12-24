@@ -14,7 +14,8 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
     package var string: String
     /// The baseline origin.
     package var origin: CGPoint
-    package var serif: Bool
+    /// The font family, as the SVG names it.
+    package var family: String
     package var size: CGFloat
     package var bold: Bool
     package var italic: Bool
@@ -187,11 +188,10 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
     private func flushLine() {
       guard let t = text, let l = line, !l.buffer.isEmpty else { return }
       let a = t.attributes
-      let family = (a["font-family"] ?? "serif").lowercased()
       let anchor: CGFloat = a["text-anchor"] == "middle" ? 0.5 : a["text-anchor"] == "end" ? 1 : 0
       items.append(.text(TextRun(
         string: l.buffer, origin: CGPoint(x: l.x, y: l.y).applying(t.paint.transform),
-        serif: !(family.contains("sans") || family.contains("arial") || family.contains("helvetica")),
+        family: a["font-family"] ?? "serif",
         size: CGFloat(Double(a["font-size"] ?? "") ?? ScoreDrawing.defaultFontSize)
           * Swift.abs(t.paint.transform.a == 0 ? 1 : t.paint.transform.a),
         bold: a["font-weight"] == "bold", italic: a["font-style"] == "italic", anchor: anchor)))

@@ -32,8 +32,7 @@ public extension Setting {
     /// Whether the tempo is printed above the music (`%%printtempo`); it plays either way.
     case showsTempo(Bool = true)
     /// The font of one kind of text in the score: `Setting(.font(FontSpec(family: "Times", size: 24), for: .title))`.
-    /// ``Score/font(_:for:)`` sets the same thing for several kinds at once. abcts draws the size; the family,
-    /// weight and style are drawn in its own serif.
+    /// ``Score/font(_:for:)`` sets the same thing for several kinds at once.
     case font(FontSpec, for: ScoreText)
   }
 }
@@ -86,6 +85,20 @@ public extension Score {
     let added = (texts.isEmpty ? ScoreText.allCases : texts).filter { !own.contains($0) }
     return Score(components: added.map { Setting(.font(font, for: $0)) } + components)
   }
+
+  /// This score with the font family named `family` for the given kinds of text, or all of them:
+  /// `.font("Georgia")`, `.font("Georgia", size: 20, for: .title)`. Each text keeps its own size unless `size` gives one.
+  ///
+  /// Any installed family will do (``FontSpec/installedFamilies``), as will one the app brings: list its file in the app's
+  /// Info.plist. For one that isn't there the usual font is drawn, and ``diagnostics`` says so.
+  /// - Parameters:
+  ///   - family: The family's name, such as "Georgia"; nil, as ``ScoreFontPicker`` gives for the usual fonts, changes nothing.
+  ///   - size: The size, in points; 0 (the default) for each text's own.
+  ///   - texts: The kinds of text; all of them when none are given.
+  func font(_ family: String?, size: Double = 0, for texts: ScoreText...) -> Score {
+    guard let spec = family.map({ FontSpec(family: $0, size: size) }) else { return self }
+    return texts.isEmpty ? font(spec) : texts.reduce(self) { $0.font(spec, for: $1) }
+  }
 }
 
 /// Which bars show their number.
@@ -115,8 +128,10 @@ public enum FontStyle: String, Sendable, Hashable {
 
 /// A font for a ``Setting``.
 public struct FontSpec: Sendable, Hashable {
+  /// The font family's name, such as "Times New Roman": one of ``installedFamilies``. The usual font is drawn for one that
+  /// isn't, and ``Score/diagnostics`` says so.
   public var family: String
-  /// The size in points.
+  /// The size in points; 0 for the text's own.
   public var size: Double
   public var weight: FontWeight
   public var style: FontStyle
@@ -132,11 +147,17 @@ public struct FontSpec: Sendable, Hashable {
     self.isBoxed = isBoxed
   }
 
-  /// As ABC writes a font: family (one token), modifiers, size.
+  /// A typeface at each text's own size.
+  public init(family: String, weight: FontWeight = .normal, style: FontStyle = .normal, isBoxed: Bool = false) {
+    self.init(family: family, size: 0, weight: weight, style: style, isBoxed: isBoxed)
+  }
+
+  /// As ABC writes a font: family (in quotes when it has several words), modifiers, size.
   var abc: String {
-    let family = self.family.split(whereSeparator: \.isWhitespace).joined(separator: "-")
+    let name = self.family.replacingOccurrences(of: "\"", with: "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    let family = name.contains(" ") ? "\"\(name)\"" : name
     let words = [weight == .bold ? "bold" : nil, style == .italic ? "italic" : nil, isBoxed ? "box" : nil].compactMap(\.self)
-    return ([family.isEmpty ? "Times" : family] + words + [ABCWriter.number(size)]).joined(separator: " ")
+    return ([family.isEmpty ? "Times" : family] + words + (size > 0 ? [ABCWriter.number(size)] : [])).joined(separator: " ")
   }
 }
 

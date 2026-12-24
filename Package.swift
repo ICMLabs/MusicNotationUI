@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
   name: "MusicNotationUI",
+  defaultLocalization: "en",
   platforms: [.macOS(.v14), .iOS(.v17)],
   products: [
     .library(name: "MusicNotationUI", targets: ["MusicNotationUI"]),
@@ -20,7 +21,10 @@ let package = Package(
     .target(
       name: "MusicNotationUI",
       dependencies: ["AbctsEngine", "MusicTheoryCore"],
-      resources: [.copy("Resources/GeneralUser-GS.sf2"), .copy("Resources/GeneralUser-GS-LICENSE.txt")]
+      resources: [
+        .copy("Resources/GeneralUser-GS.sf2"), .copy("Resources/GeneralUser-GS-LICENSE.txt"),
+        .process("Resources/MusicSigns.xcassets"), .process("Resources/Localizable.xcstrings"),
+      ]
     ),
     .executableTarget(name: "MusicNotationDemo", dependencies: ["MusicNotationUI"]),
     .testTarget(

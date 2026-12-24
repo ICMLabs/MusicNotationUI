@@ -17,6 +17,7 @@ This package **shows and plays** music:
   package can't load another SoundFont.
 - Export to SVG, MIDI and PDF.
 - Writing helpers that turn into plain notes: scales, chord qualities, arpeggios, motifs and rhythm patterns.
+- Your choice of font for each kind of text, with a picker of the installed ones, and music signs in your app's own text.
 - MusicTheoryCore: pitches, intervals, keys, scales and chord symbols.
 
 ## What MusicNotationUI Pro adds

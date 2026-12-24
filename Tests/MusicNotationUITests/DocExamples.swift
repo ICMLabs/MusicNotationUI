@@ -174,6 +174,13 @@ enum DocExamples {
     return small
   }()
 
+  static let fontNames: Score = {
+    let friendly = Score { Title("Lullaby"); Voice { Measure { Note(.c).whole }; Lyrics("Hush") } }
+      .font("Gill Sans", size: 24, for: .title)
+      .font("Georgia")
+    return friendly
+  }()
+
   // MARK: - Repeats and navigation
 
   static let repeats = Score {
@@ -353,7 +360,7 @@ enum DocExamples {
   static let all: [(String, Score)] = [
     ("cheatSheet", cheatSheet), ("pitches", pitches), ("shorthand", shorthand), ("lengths", lengths), ("restsAndChords", restsAndChords),
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
-    ("overlay", overlay), ("layout", layout), ("fonts", fonts), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
+    ("overlay", overlay), ("layout", layout), ("fonts", fonts), ("fontNames", fontNames), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
     ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
     ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin), ("singer", singer),
@@ -365,6 +372,30 @@ enum DocExamples {
 }
 
 /// The playback example, as a view.
+struct DocFontExample: View {
+  let friendly = DocExamples.fontNames
+
+  @State private var family: String?
+
+  var body: some View {
+    VStack {
+      ScoreFontPicker("Font", selection: $family)
+      ScoreView(score: friendly.font(family))
+    }
+  }
+}
+
+struct DocSignExample: View {
+  var body: some View {
+    VStack {
+      Text("Count the \(music: .quarterNote), then rest: \(music: .quarterRest)")
+      Label("Loud", music: .forte)
+      Image(music: .trebleClef).font(.largeTitle).foregroundStyle(.blue)
+      ForEach(MusicSign.allCases) { sign in Label(sign.localizedName, music: sign) }
+    }
+  }
+}
+
 struct DocPlayerExample: View {
   let tune: Score
 
@@ -466,7 +497,7 @@ func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
   /// The articles whose examples this file holds.
   static let checked: Set = [
     "CheatSheet", "WritingNotes", "StavesAndLayout", "RepeatsAndNavigation", "MarksAndDynamics", "WritingHelpers",
-    "PlayingAndExporting", "Harmony", "MigratingTo0.4", "ProgrammingMusic",
+    "PlayingAndExporting", "Harmony", "MigratingTo0.4", "ProgrammingMusic", "MusicSignsInText",
   ]
 
   static func lines(_ text: String) -> [String] {

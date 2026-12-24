@@ -82,6 +82,29 @@ let small = Score { Voice { Measure { Note(.c).whole }; Lyrics("Hush") } }
   .font(FontSpec(family: "Times", size: 12), for: .lyrics, .verses)
 ```
 
+A font by name keeps each text's own size, unless you give one:
+
+```swift
+let friendly = Score { Title("Lullaby"); Voice { Measure { Note(.c).whole }; Lyrics("Hush") } }
+  .font("Gill Sans", size: 24, for: .title)
+  .font("Georgia")
+```
+
+The names are those of ``FontSpec/installedFamilies``: the system's fonts, and any your app brings and lists in its
+Info.plist. For a name that isn't there the usual font is drawn, and ``Score/diagnostics`` has a `missing-font` warning.
+To let someone choose, show a ``ScoreFontPicker``. A font already set in the score, as the title's here, stays:
+
+```swift
+@State private var family: String?
+
+var body: some View {
+  VStack {
+    ScoreFontPicker("Font", selection: $family)
+    ScoreView(score: friendly.font(family))
+  }
+}
+```
+
 ## Topics
 
 ### Voices and staves
@@ -101,6 +124,7 @@ let small = Score { Voice { Measure { Note(.c).whole }; Lyrics("Hush") } }
 - ``Setting``
 - ``BarNumbering``
 - ``FontSpec``
+- ``ScoreFontPicker``
 - ``ScoreText``
 - ``FontWeight``
 - ``FontStyle``

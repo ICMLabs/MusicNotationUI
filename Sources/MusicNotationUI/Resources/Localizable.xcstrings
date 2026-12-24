@@ -1,0 +1,822 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Accent" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Akzent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Accent"
+          }
+        }
+      }
+    },
+    "Alto clef" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Altschlüssel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clé d’ut"
+          }
+        }
+      }
+    },
+    "Bass clef" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bassschlüssel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clé de fa"
+          }
+        }
+      }
+    },
+    "Breath mark" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Atemzeichen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Respiration"
+          }
+        }
+      }
+    },
+    "Coda" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coda"
+          }
+        }
+      }
+    },
+    "Common time" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viervierteltakt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mesure à quatre temps"
+          }
+        }
+      }
+    },
+    "Cut time" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alla breve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mesure à deux temps, C barré"
+          }
+        }
+      }
+    },
+    "Dotted eighth note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Punktierte Achtelnote"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Croche pointée"
+          }
+        }
+      }
+    },
+    "Dotted half note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Punktierte halbe Note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Blanche pointée"
+          }
+        }
+      }
+    },
+    "Dotted quarter note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Punktierte Viertelnote"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noire pointée"
+          }
+        }
+      }
+    },
+    "Double flat" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doppel-B"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Double bémol"
+          }
+        }
+      }
+    },
+    "Double sharp" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doppelkreuz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Double dièse"
+          }
+        }
+      }
+    },
+    "Down bow" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abstrich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tiré"
+          }
+        }
+      }
+    },
+    "Eighth note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Achtelnote"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Croche"
+          }
+        }
+      }
+    },
+    "Eighth rest" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Achtelpause"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demi-soupir"
+          }
+        }
+      }
+    },
+    "Fermata" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fermate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Point d’orgue"
+          }
+        }
+      }
+    },
+    "Flat" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "B-Vorzeichen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bémol"
+          }
+        }
+      }
+    },
+    "Forte" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Forte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Forte"
+          }
+        }
+      }
+    },
+    "Fortissimo" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fortissimo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fortissimo"
+          }
+        }
+      }
+    },
+    "Fortississimo" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fortississimo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fortississimo"
+          }
+        }
+      }
+    },
+    "Half note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halbe Note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Blanche"
+          }
+        }
+      }
+    },
+    "Half rest" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halbe Pause"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demi-pause"
+          }
+        }
+      }
+    },
+    "Marcato" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marcato"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marcato"
+          }
+        }
+      }
+    },
+    "Mezzo forte" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mezzoforte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mezzo forte"
+          }
+        }
+      }
+    },
+    "Mezzo piano" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mezzopiano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mezzo piano"
+          }
+        }
+      }
+    },
+    "Mordent" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mordent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mordant"
+          }
+        }
+      }
+    },
+    "Natural" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Auflösungszeichen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bécarre"
+          }
+        }
+      }
+    },
+    "Pedal" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pedal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pédale"
+          }
+        }
+      }
+    },
+    "Percussion clef" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Schlagzeugschlüssel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clé de percussion"
+          }
+        }
+      }
+    },
+    "Pianissimo" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pianissimo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pianissimo"
+          }
+        }
+      }
+    },
+    "Pianississimo" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pianississimo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pianississimo"
+          }
+        }
+      }
+    },
+    "Piano (soft)" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Piano (leise)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Piano (doux)"
+          }
+        }
+      }
+    },
+    "Quarter note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viertelnote"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noire"
+          }
+        }
+      }
+    },
+    "Quarter rest" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viertelpause"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Soupir"
+          }
+        }
+      }
+    },
+    "Repeat end" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wiederholungsende"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fin de reprise"
+          }
+        }
+      }
+    },
+    "Repeat start" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wiederholungsbeginn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Début de reprise"
+          }
+        }
+      }
+    },
+    "Segno" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Segno"
+          }
+        }
+      }
+    },
+    "Sforzando" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sforzando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sforzando"
+          }
+        }
+      }
+    },
+    "Sharp" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kreuz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dièse"
+          }
+        }
+      }
+    },
+    "Sixteenth note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sechzehntelnote"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Double croche"
+          }
+        }
+      }
+    },
+    "Sixteenth rest" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sechzehntelpause"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quart de soupir"
+          }
+        }
+      }
+    },
+    "Standard Font" : {
+      "comment" : "ScoreFontPicker: the score's usual fonts, the first choice.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Standardschrift"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Police standard"
+          }
+        }
+      }
+    },
+    "Treble clef" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Violinschlüssel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clé de sol"
+          }
+        }
+      }
+    },
+    "Trill" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Triller"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trille"
+          }
+        }
+      }
+    },
+    "Turn" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doppelschlag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gruppetto"
+          }
+        }
+      }
+    },
+    "Up bow" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aufstrich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poussé"
+          }
+        }
+      }
+    },
+    "Whole note" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ganze Note"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ronde"
+          }
+        }
+      }
+    },
+    "Whole rest" : {
+      "comment" : "A music sign's name, read by VoiceOver",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ganze Pause"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pause"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

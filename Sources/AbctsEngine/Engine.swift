@@ -95,6 +95,11 @@ package final class Engine: Sendable {
     let log: @convention(block) (String) -> Void = { _ in }
     context.setObject(log, forKeyedSubscript: "__log" as NSString)
     context.evaluateScript("globalThis.console = {log: (...a) => __log(a.join(' ')), warn: (...a) => __log(a.join(' ')), error: (...a) => __log(a.join(' '))}")
+    let measure: @convention(block) (String, Double, String, String, String) -> [Double] = { text, size, family, weight, style in
+      let size = TextFont.size(text, TextFont.make(family, size: size, bold: weight == "bold", italic: style == "italic"))
+      return [size.width, size.height]
+    }
+    context.setObject(measure, forKeyedSubscript: "__measureText" as NSString)
     if let url = Bundle.module.url(forResource: "abcts.min", withExtension: "js"),
        let source = try? String(contentsOf: url, encoding: .utf8) {
       context.evaluateScript(source, withSourceURL: url)
@@ -116,7 +121,8 @@ package final class Engine: Sendable {
 
   /// SVG plus system bands, note map and parser warnings, all from one layout.
   package func render(abc: String, options: EngineOptions = EngineOptions()) throws -> Rendering {
-    try decode(Rendering.self, call("render", abc, options))
+    // abcjs's tables know its own fonts only; text in any other is measured, or wide lyrics run together.
+    try decode(Rendering.self, call("render", abc, options, measuresText: TextFont.isNamed(in: abc)))
   }
 
   package func svg(abc: String, options: EngineOptions = EngineOptions()) throws -> String {
@@ -148,11 +154,11 @@ package final class Engine: Sendable {
 
   // MARK: - Bridge
 
-  private func call(_ function: String, _ abc: String, _ options: EngineOptions) throws -> String {
+  private func call(_ function: String, _ abc: String, _ options: EngineOptions, measuresText: Bool = false) throws -> String {
     try lock.withLock {
       guard let mne = context.objectForKeyedSubscript("MNE"), !mne.isUndefined else { throw EngineError.bundleMissing }
       context.exception = nil
-      let result = mne.invokeMethod(function, withArguments: [abc, options.json])
+      let result = mne.invokeMethod(function, withArguments: [abc, options.json.merging(["measuresText": measuresText]) { $1 }])
       if let exception = context.exception {
         context.exception = nil
         throw EngineError.javaScript(exception.toString() ?? "unknown JavaScript error")

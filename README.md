@@ -75,6 +75,8 @@ More, each picture with its code:
 - **`ScoreView`** draws the score with SwiftUI, and lights the notes as they play (`.highlighting(player)`).
 - **`ScorePlayer`** plays it, with tempo, transposition, muting and looping, on real instruments and drums
   from a built-in General MIDI SoundFont, on the Mac and iPad alike.
+- **Fonts and signs.** Any installed font for each kind of text (`.font("Georgia")`), with a ready-made picker, and
+  music signs for your app's own text (`Image(music: .trebleClef)`).
 - **Export** to SVG (`toSVG()`), MIDI (`toMIDI()`) and vector PDF (`toPDF()`).
 - **Works in UIKit and AppKit apps too.** Host `ScoreView` in a `UIHostingController` or `NSHostingView`;
   the DSL, the player and export are plain Swift. See

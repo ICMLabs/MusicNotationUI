@@ -241,11 +241,8 @@ struct TileCanvas: View {
   }
 
   private func draw(_ run: ScoreDrawing.TextRun, in context: inout GraphicsContext) {
-    var font = Font.custom(run.serif ? "Times New Roman" : "Helvetica",
-                           fixedSize: run.size * Self.textScale(for: dynamicTypeSize))
-    if run.bold { font = font.bold() }
-    if run.italic { font = font.italic() }
-    var resolved = context.resolve(Text(run.string).font(font))
+    let font = TextFont.make(run.family, size: run.size * Self.textScale(for: dynamicTypeSize), bold: run.bold, italic: run.italic)
+    var resolved = context.resolve(Text(run.string).font(Font(font)))
     resolved.shading = .foreground
     // SVG places text by its baseline; SwiftUI draws from the top-left.
     let size = resolved.measure(in: CGSize(width: 100_000, height: 100_000))
