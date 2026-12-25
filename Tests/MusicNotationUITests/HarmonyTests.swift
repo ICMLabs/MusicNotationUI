@@ -91,6 +91,7 @@ import Testing
     #expect(warnings.first?.voice == "violin")
     #expect(warnings.first?.measure == 1)
     #expect(warnings.first?.message.contains("D3") == true)
+    #expect(InstrumentSound.allCases.map(\.rawValue) == Array(0...127), "every General MIDI program has a name")
     #expect(InstrumentSound.violin.range == Pitch.g3...Pitch.a7)
   }
 

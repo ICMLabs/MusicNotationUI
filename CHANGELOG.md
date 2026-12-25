@@ -18,6 +18,9 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ### Added
 
+- Every General MIDI instrument by name: `.instrument(.oboe)`, `.instrument(.frenchHorn)`. `InstrumentSound` had 20 of the
+  128, whose names stay as they were, and `InstrumentSound.allCases` now lists them for a picker. If you `switch` over
+  `InstrumentSound` case by case, add a `default`.
 - Fonts by name: `.font("Georgia")` on a score, or `.font("Georgia", size: 20, for: .title)` for one kind of text, and
   `FontSpec(family:)` without a size. Each text keeps its own size unless you give one. `FontSpec.installedFamilies` lists
   the names, `ScoreFontPicker` is a picker of them, and `Score.diagnostics` warns (`missing-font`) of one that isn't installed.
