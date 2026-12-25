@@ -6,6 +6,16 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Breaking
+
+- Shorter names for text. The old ones are gone, so rename them:
+
+| Before | Now |
+|---|---|
+| `TextAnnotation("rit.")` | `Words("rit.")` |
+| `.textDecoration("dolce")` | `.words("dolce")` |
+| `TextBlock("Verse 2", alignment: .center)` | `TextBlock("Verse 2", .center)` |
+
 ### Added
 
 - Fonts by name: `.font("Georgia")` on a score, or `.font("Georgia", size: 20, for: .title)` for one kind of text, and

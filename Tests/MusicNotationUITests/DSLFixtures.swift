@@ -180,8 +180,8 @@ enum DSLFixtures {
     Title("Chord symbols and text"); Key(.cMajor); TimeSignature(4, 4)
     Voice("1") {
       Measure { Note(.c).half.chordSymbol("C"); Note(.e).half.chordSymbol("Am") }
-      Measure { TextAnnotation("rit."); Note(.f).half.chordSymbol("F"); Rest(.half).chordSymbol("G7") }
-      Measure { Note(.c).whole.chordSymbol("C").textDecoration("dolce") }
+      Measure { Words("rit."); Note(.f).half.chordSymbol("F"); Rest(.half).chordSymbol("G7") }
+      Measure { Note(.c).whole.chordSymbol("C").words("dolce") }
     }
   }
 

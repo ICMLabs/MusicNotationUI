@@ -102,7 +102,7 @@ extension ABCWriter {
           if !tokens.isEmpty { tokens[tokens.count - 1].spaceAfter = true }
         case let barline as Barline:
           tokens.append(Token(text: " " + ABCWriter.barline(barline.value), spaceAfter: true))
-        case let text as TextAnnotation:
+        case let text as Words:
           pending += quoted("^" + text.value)
         case is Segno: pending += "!segno!"
         case is Coda: pending += "!coda!"

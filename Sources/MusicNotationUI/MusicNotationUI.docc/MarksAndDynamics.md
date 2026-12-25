@@ -10,7 +10,7 @@ Each mark is a modifier on a ``Note`` or a ``Chord``, and they chain: `Note(.c).
 Measure { Note(.c).staccato(); Note(.d).accent(); Note(.e).tenuto(); Note(.f).marcato() }
 Measure { Note(.g).trill(); Note(.a).mordent(); Note(.b).turn(); Note(.c, octave: 5).fermata() }
 Measure { Note(.c).p; Note(.e).mf; Note(.g).f; Note(.c, octave: 5).dynamic(.sfz) }
-Measure { Note(.g).chordSymbol("G7"); Note(.f).textDecoration("dolce"); Note(.e).half.breathMark() }
+Measure { Note(.g).chordSymbol("G7"); Note(.f).words("dolce"); Note(.e).half.breathMark() }
 ```
 
 ![Articulations, ornaments, dynamics and text.](doc-marks)
@@ -18,7 +18,7 @@ Measure { Note(.g).chordSymbol("G7"); Note(.f).textDecoration("dolce"); Note(.e)
 - Articulations: `.staccato()`, `.accent()`, `.tenuto()`, `.marcato()`, `.upBow()`, `.downBow()`.
 - Ornaments: `.trill()`, `.mordent()`, `.turn()`, `.roll()`, `.fermata()`, `.breathMark()`.
 - Dynamics: `.pppp` through `.ffff`, and `.sfz`, or `.dynamic(_:)` with a ``Dynamic``.
-- Text: `.chordSymbol(_:)` above the staff, `.textDecoration(_:)` above the note.
+- Text: `.chordSymbol(_:)` above the staff, `.words(_:)` above the note.
 
 Each articulation and ornament takes a `Bool`, so a mark can follow your data: `Note(.c).staccato(isShort)`.
 
@@ -45,7 +45,7 @@ Measure { Decrescendo { Note(.c, octave: 5).half; Note(.g).half } }
 - ``NoteMarkable``
 - ``NoteMark``
 - ``Dynamic``
-- ``TextAnnotation``
+- ``Words``
 
 ### Spans
 

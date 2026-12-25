@@ -57,7 +57,7 @@ See <doc:WritingNotes>.
 | `.trill()` `.mordent()` `.turn()` `.roll()` `.fermata()` | ornaments |
 | `.p` `.mf` `.ff` `.dynamic(.sfz)` | dynamics |
 | `Slur { … }`, `Crescendo { … }`, `Decrescendo { … }` | slurs and hairpins |
-| `.chordSymbol("G7")`, `.textDecoration("dolce")` | text over the note |
+| `.chordSymbol("G7")`, `.words("dolce")` | text over the note |
 
 See <doc:MarksAndDynamics>.
 

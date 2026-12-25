@@ -158,7 +158,7 @@ enum DocExamples {
   static let layout = Score {
     Title("Layout")
     Setting(.staffWidth(500)); Setting(.barNumbers(.everyLine)); Setting(.barsPerLine(2))
-    TextBlock("Play gently.", alignment: .center)
+    TextBlock("Play gently.", .center)
     Voice {
       Measure { Note(.c).whole }
       Measure { Note(.d).whole }
@@ -211,7 +211,7 @@ enum DocExamples {
       Measure { Note(.c).staccato(); Note(.d).accent(); Note(.e).tenuto(); Note(.f).marcato() }
       Measure { Note(.g).trill(); Note(.a).mordent(); Note(.b).turn(); Note(.c, octave: 5).fermata() }
       Measure { Note(.c).p; Note(.e).mf; Note(.g).f; Note(.c, octave: 5).dynamic(.sfz) }
-      Measure { Note(.g).chordSymbol("G7"); Note(.f).textDecoration("dolce"); Note(.e).half.breathMark() }
+      Measure { Note(.g).chordSymbol("G7"); Note(.f).words("dolce"); Note(.e).half.breathMark() }
     }
   }
 

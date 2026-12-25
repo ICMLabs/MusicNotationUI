@@ -5,7 +5,7 @@
 ///
 /// ```swift
 /// TextBlock("Play each line slowly first.")
-/// TextBlock("Verse 2\nThe second verse", alignment: .center)   // one text line per line
+/// TextBlock("Verse 2\nThe second verse", .center)   // one text line per line
 /// ```
 ///
 /// Each line is written as its own `%%text` (or `%%center`) line: abcts draws only the first line of a
@@ -28,7 +28,7 @@ public struct TextBlock: HeaderComponent, VoiceComponent {
   /// - Parameters:
   ///   - text: The text; each `\n` starts a new line.
   ///   - alignment: How the lines sit across the page; from the left margin by default.
-  public init(_ text: String, alignment: Alignment = .leading) {
+  public init(_ text: String, _ alignment: Alignment = .leading) {
     self.text = text
     self.alignment = alignment
   }

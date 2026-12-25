@@ -16,7 +16,7 @@ let marksScore = Score {
   Voice("1") {
     Measure { Note(.c).staccato().p; Note(.d).accent(); Note(.e).tenuto(); Note(.f).marcato() }
     Measure { Note(.g).trill().mf; Note(.a).mordent(); Note(.b).turn(); Note(.c, octave: 5).roll() }
-    Measure { Note(.d, octave: 5).upBow(); Note(.c, octave: 5).downBow(); Note(.b).breathMark(); Note(.a).textDecoration("dolce") }
+    Measure { Note(.d, octave: 5).upBow(); Note(.c, octave: 5).downBow(); Note(.b).breathMark(); Note(.a).words("dolce") }
     Measure { Slur { Note(.g); Note(.a); Note(.b) }; Note(.c, octave: 5).f }
     Measure { Crescendo { Note(.c); Note(.e); Note(.g); Note(.c, octave: 5) } }
     Measure { Decrescendo { Note(.c, octave: 5).half; Note(.g).half } }
