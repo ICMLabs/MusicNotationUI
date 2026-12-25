@@ -38,6 +38,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
   first voice took the last one's instrument and the others played as piano; an accompaniment's bass and chords now
   keep their own as well, and an instrument change partway through a voice happens where it is written. The exported
   MIDI file is unchanged: it stays abcjs's.
+- On the Mac, playing a long note no longer risks a crash or a burst of noise. Apple's sampler streams long samples from disk
+  and could read outside its own memory; they are now held in memory. iOS doesn't offer that setting, so it still streams.
 - Playing a score that holds only rests no longer stops the app.
 - Playback no longer goes over full volume, which could make notes crackle. Everything plays quieter than before.
 
