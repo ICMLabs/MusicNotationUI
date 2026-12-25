@@ -4,7 +4,7 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-25
 
 ### Breaking
 
