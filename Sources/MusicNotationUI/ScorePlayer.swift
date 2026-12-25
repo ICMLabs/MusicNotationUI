@@ -260,13 +260,27 @@ public final class ScorePlayer {
 
   /// Loads a General MIDI program, or the drum kit, from ``soundBank``. Without a bank the sampler keeps its built-in
   /// tone.
-  nonisolated private static func loadInstrument(_ instrument: Int, into sampler: AVAudioUnitSampler) {
+  nonisolated package static func loadInstrument(_ instrument: Int, into sampler: AVAudioUnitSampler) {
     guard let bank = soundBank else { return }
+    holdSamplesInMemory(sampler)
     let drums = instrument == drumKit
     try? sampler.loadSoundBankInstrument(
       at: bank, program: drums ? 0 : UInt8(clamping: instrument),
       bankMSB: UInt8(drums ? kAUSampler_DefaultPercussionBankMSB : kAUSampler_DefaultMelodicBankMSB),
       bankLSB: UInt8(kAUSampler_DefaultBankLSB))
+  }
+
+  /// Turns off the sampler's streaming from disk, before its instrument is loaded. Streaming, Apple's sampler reads 4 bytes
+  /// before its own buffer where a long sample goes from one piece to the next: junk in the sound, or a crash. Every sampler
+  /// in an app should do the same: beside one that streams, sound went wrong either way (measured on macOS 27).
+  /// shortcut: Mac only, since the property isn't in the iOS SDK; an iPhone or iPad still streams.
+  nonisolated private static func holdSamplesInMemory(_ sampler: AVAudioUnitSampler) {
+    #if os(macOS)
+      var streams: UInt32 = 0
+      AudioUnitSetProperty(
+        sampler.audioUnit, kMusicDeviceProperty_StreamFromDisk, kAudioUnitScope_Global, 0, &streams,
+        UInt32(MemoryLayout<UInt32>.size))
+    #endif
   }
 
   /// Every track loops over the same span: from the end of the count-in to the end of the longest track.

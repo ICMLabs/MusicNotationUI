@@ -48,6 +48,22 @@ import Testing
     #expect(parts.map(\.instrument) == [0, 40] && parts.map(\.keys) == [[72, 74, 76, 77], [79, 81, 83, 84]])
   }
 
+  #if os(macOS)
+    /// Streaming from disk is off once an instrument is loaded, and stays off when another is: with it on, Apple's sampler
+    /// can read outside its own memory.
+    @Test func aLoadedSamplerDoesNotStream() throws {
+      let sampler = AVAudioUnitSampler()
+      for instrument in [0, 48, ScorePlayer.drumKit] {
+        ScorePlayer.loadInstrument(instrument, into: sampler)
+        var streams: UInt32 = 9
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        let status = AudioUnitGetProperty(
+          sampler.audioUnit, kMusicDeviceProperty_StreamFromDisk, kAudioUnitScope_Global, 0, &streams, &size)
+        #expect(status == noErr && streams == 0)
+      }
+    }
+  #endif
+
   /// Splitting a track loses no note and adds none, and every note finds its instrument, in every example.
   @Test func everyNoteIsKept() throws {
     for (name, score) in DocExamples.all {
