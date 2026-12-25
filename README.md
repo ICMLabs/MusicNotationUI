@@ -100,13 +100,14 @@ the package builds for visionOS and tvOS, but they aren't tested or supported.
 In Xcode choose File ▸ Add Package Dependencies and enter the repository URL, or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/ICMLabs/MusicNotationUI.git", from: "0.7.1")
+.package(url: "https://github.com/ICMLabs/MusicNotationUI.git", from: "0.8.0")
 ```
 
 and depend on the `MusicNotationUI` product.
 
-Upgrading from 0.3? Version 0.4 renames and removes API: see
-[Migrating to 0.4](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.4.md) and the [CHANGELOG](CHANGELOG.md).
+Upgrading? Version 0.8 gives `TextAnnotation`, `.textDecoration(_:)` and `TextBlock`'s alignment shorter names: the
+[CHANGELOG](CHANGELOG.md) lists them. From 0.3, see also
+[Migrating to 0.4](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.4.md).
 
 ## Documentation and demo
 
