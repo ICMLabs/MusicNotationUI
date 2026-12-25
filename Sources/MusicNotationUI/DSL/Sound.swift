@@ -1,33 +1,298 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 //
 // How a score sounds: General MIDI instruments, beat accents and the accompaniment abcts plays from chord symbols.
-// Each is written as a `%%MIDI` line abcts reads. They change the MIDI file; the open player plays every part
-// with Apple's built-in sampler sound, so an instrument is heard only through the exported MIDI.
+// Each is written as a `%%MIDI` line abcts reads, for the player and the exported MIDI file.
 
-/// The sound a voice or accompaniment part plays: 20 common General MIDI programs as named cases, the raw value
-/// being the program number. Reach any other program with ``Voice/instrument(program:)``.
-public enum InstrumentSound: Int, Sendable, Hashable {
+/// The sound a voice or accompaniment part plays: the 128 General MIDI programs by name (`.instrument(.oboe)`), the raw
+/// value being the program number, counted from 0. For a number an app keeps, use ``Voice/instrument(program:)``.
+public enum InstrumentSound: Int, Sendable, Hashable, CaseIterable {
+  // Pianos
+  /// Acoustic Grand Piano.
   case acousticGrandPiano = 0
+  /// Bright Acoustic Piano.
+  case brightAcousticPiano = 1
+  /// Electric Grand Piano.
   case electricGrandPiano = 2
+  /// Honky-tonk Piano.
   case honkyTonkPiano = 3
+  /// Electric Piano 1.
   case electricPiano1 = 4
+  /// Electric Piano 2.
+  case electricPiano2 = 5
+  /// Harpsichord.
   case harpsichord = 6
+  /// Clavinet.
+  case clavinet = 7
+
+  // Tuned percussion
+  /// Celesta.
+  case celesta = 8
+  /// Glockenspiel.
+  case glockenspiel = 9
+  /// Music Box.
+  case musicBox = 10
+  /// Vibraphone.
+  case vibraphone = 11
+  /// Marimba.
+  case marimba = 12
+  /// Xylophone.
+  case xylophone = 13
+  /// Tubular Bells.
+  case tubularBells = 14
+  /// Dulcimer.
+  case dulcimer = 15
+
+  // Organs
+  /// Drawbar Organ.
+  case drawbarOrgan = 16
+  /// Percussive Organ.
+  case percussiveOrgan = 17
+  /// Rock Organ.
+  case rockOrgan = 18
+  /// Church Organ.
   case churchOrgan = 19
+  /// Reed Organ.
+  case reedOrgan = 20
+  /// Accordion.
+  case accordion = 21
+  /// Harmonica.
+  case harmonica = 22
+  /// Tango Accordion.
+  case tangoAccordion = 23
+
+  // Guitars
+  /// Acoustic Guitar (nylon).
   case acousticGuitarNylon = 24
+  /// Acoustic Guitar (steel).
   case acousticGuitarSteel = 25
+  /// Electric Guitar (jazz).
   case electricGuitarJazz = 26
+  /// Electric Guitar (clean).
   case electricGuitarClean = 27
+  /// Electric Guitar (muted).
+  case electricGuitarMuted = 28
+  /// Overdriven Guitar.
+  case overdrivenGuitar = 29
+  /// Distortion Guitar.
+  case distortionGuitar = 30
+  /// Guitar Harmonics.
+  case guitarHarmonics = 31
+
+  // Basses
+  /// Acoustic Bass.
   case acousticBass = 32
+  /// Electric Bass (finger).
   case electricBassFinger = 33
+  /// Electric Bass (pick).
+  case electricBassPick = 34
+  /// Fretless Bass.
+  case fretlessBass = 35
+  /// Slap Bass 1.
+  case slapBass1 = 36
+  /// Slap Bass 2.
+  case slapBass2 = 37
+  /// Synth Bass 1.
+  case synthBass1 = 38
+  /// Synth Bass 2.
+  case synthBass2 = 39
+
+  // Strings
+  /// Violin.
   case violin = 40
+  /// Viola.
+  case viola = 41
+  /// Cello.
   case cello = 42
+  /// Contrabass.
+  case contrabass = 43
+  /// Tremolo Strings.
+  case tremoloStrings = 44
+  /// Pizzicato Strings.
+  case pizzicatoStrings = 45
+  /// Orchestral Harp.
+  case harp = 46
+  /// Timpani.
+  case timpani = 47
+
+  // Ensembles
   /// String Ensemble 1.
   case strings = 48
+  /// String Ensemble 2.
+  case strings2 = 49
+  /// Synth Strings 1.
+  case synthStrings1 = 50
+  /// Synth Strings 2.
+  case synthStrings2 = 51
+  /// Choir Aahs.
   case choirAahs = 52
+  /// Voice Oohs.
+  case voiceOohs = 53
+  /// Synth Voice.
+  case synthVoice = 54
+  /// Orchestra Hit.
+  case orchestraHit = 55
+
+  // Brass
+  /// Trumpet.
   case trumpet = 56
+  /// Trombone.
+  case trombone = 57
+  /// Tuba.
+  case tuba = 58
+  /// Muted Trumpet.
+  case mutedTrumpet = 59
+  /// French Horn.
+  case frenchHorn = 60
+  /// Brass Section.
+  case brassSection = 61
+  /// Synth Brass 1.
+  case synthBrass1 = 62
+  /// Synth Brass 2.
+  case synthBrass2 = 63
+
+  // Reeds
+  /// Soprano Sax.
+  case sopranoSax = 64
+  /// Alto Sax.
   case altoSax = 65
+  /// Tenor Sax.
   case tenorSax = 66
+  /// Baritone Sax.
+  case baritoneSax = 67
+  /// Oboe.
+  case oboe = 68
+  /// English Horn.
+  case englishHorn = 69
+  /// Bassoon.
+  case bassoon = 70
+  /// Clarinet.
+  case clarinet = 71
+
+  // Pipes
+  /// Piccolo.
+  case piccolo = 72
+  /// Flute.
   case flute = 73
+  /// Recorder.
+  case recorder = 74
+  /// Pan Flute.
+  case panFlute = 75
+  /// Blown Bottle.
+  case blownBottle = 76
+  /// Shakuhachi.
+  case shakuhachi = 77
+  /// Whistle.
+  case whistle = 78
+  /// Ocarina.
+  case ocarina = 79
+
+  // Synth leads
+  /// Lead 1 (square).
+  case squareLead = 80
+  /// Lead 2 (sawtooth).
+  case sawtoothLead = 81
+  /// Lead 3 (calliope).
+  case calliopeLead = 82
+  /// Lead 4 (chiff).
+  case chiffLead = 83
+  /// Lead 5 (charang).
+  case charangLead = 84
+  /// Lead 6 (voice).
+  case voiceLead = 85
+  /// Lead 7 (fifths).
+  case fifthsLead = 86
+  /// Lead 8 (bass + lead).
+  case bassLead = 87
+
+  // Synth pads
+  /// Pad 1 (new age).
+  case newAgePad = 88
+  /// Pad 2 (warm).
+  case warmPad = 89
+  /// Pad 3 (polysynth).
+  case polysynthPad = 90
+  /// Pad 4 (choir).
+  case choirPad = 91
+  /// Pad 5 (bowed).
+  case bowedPad = 92
+  /// Pad 6 (metallic).
+  case metallicPad = 93
+  /// Pad 7 (halo).
+  case haloPad = 94
+  /// Pad 8 (sweep).
+  case sweepPad = 95
+
+  // Synth effects
+  /// FX 1 (rain).
+  case rainEffect = 96
+  /// FX 2 (soundtrack).
+  case soundtrackEffect = 97
+  /// FX 3 (crystal).
+  case crystalEffect = 98
+  /// FX 4 (atmosphere).
+  case atmosphereEffect = 99
+  /// FX 5 (brightness).
+  case brightnessEffect = 100
+  /// FX 6 (goblins).
+  case goblinsEffect = 101
+  /// FX 7 (echoes).
+  case echoesEffect = 102
+  /// FX 8 (sci-fi).
+  case sciFiEffect = 103
+
+  // Plucked and folk instruments
+  /// Sitar.
+  case sitar = 104
+  /// Banjo.
+  case banjo = 105
+  /// Shamisen.
+  case shamisen = 106
+  /// Koto.
+  case koto = 107
+  /// Kalimba.
+  case kalimba = 108
+  /// Bagpipe.
+  case bagpipe = 109
+  /// Fiddle.
+  case fiddle = 110
+  /// Shanai.
+  case shanai = 111
+
+  // Percussion with a pitch
+  /// Tinkle Bell.
+  case tinkleBell = 112
+  /// Agogo.
+  case agogo = 113
+  /// Steel Drums.
+  case steelDrums = 114
+  /// Woodblock.
+  case woodblock = 115
+  /// Taiko Drum.
+  case taiko = 116
+  /// Melodic Tom.
+  case melodicTom = 117
+  /// Synth Drum.
+  case synthDrum = 118
+  /// Reverse Cymbal.
+  case reverseCymbal = 119
+
+  // Sound effects
+  /// Guitar Fret Noise.
+  case guitarFretNoise = 120
+  /// Breath Noise.
+  case breathNoise = 121
+  /// Seashore.
+  case seashore = 122
+  /// Bird Tweet.
+  case birdTweet = 123
+  /// Telephone Ring.
+  case telephoneRing = 124
+  /// Helicopter.
+  case helicopter = 125
+  /// Applause.
+  case applause = 126
+  /// Gunshot.
+  case gunshot = 127
 }
 
 public extension InstrumentSound {
