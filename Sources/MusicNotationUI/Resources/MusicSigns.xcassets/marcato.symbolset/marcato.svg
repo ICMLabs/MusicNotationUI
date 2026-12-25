@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+ <g id="Notes"><text id="template-version" x="3036" y="1933" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;">Template v.3.0</text></g>
+ <g id="Guides">
+  <line id="Baseline-S" x1="263.000" y1="696.000" x2="3036.000" y2="696.000" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Capline-S" x1="263.000" y1="625.541" x2="3036.000" y2="625.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Baseline-M" x1="263.000" y1="1126.000" x2="3036.000" y2="1126.000" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Capline-M" x1="263.000" y1="1055.541" x2="3036.000" y2="1055.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Baseline-L" x1="263.000" y1="1556.000" x2="3036.000" y2="1556.000" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Capline-L" x1="263.000" y1="1485.541" x2="3036.000" y2="1485.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="left-margin-Regular-M" x1="1394.000" y1="1030.785" x2="1394.000" y2="1150.121" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="right-margin-Regular-M" x1="1431.275" y1="1030.785" x2="1431.275" y2="1150.121" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+ </g>
+ <g id="Symbols"><g id="Regular-M"><path d="M1413.601 1077.812C1413.280 1077.383 1412.959 1077.169 1412.530 1077.169C1411.781 1077.169 1411.459 1077.812 1411.459 1077.812L1400.107 1102.551C1400.000 1102.765 1400.000 1102.873 1400.000 1103.087C1400.000 1103.622 1400.214 1104.158 1400.750 1104.265C1400.857 1104.372 1401.178 1104.372 1401.285 1104.372C1401.714 1104.372 1402.249 1104.158 1402.463 1103.622C1402.463 1103.622 1408.247 1090.878 1408.461 1090.449C1408.568 1090.235 1408.675 1090.128 1408.889 1090.128C1409.103 1090.128 1409.317 1090.235 1409.532 1090.449C1409.639 1090.878 1415.636 1103.622 1415.636 1103.622C1415.958 1104.051 1416.386 1104.265 1416.814 1104.265L1424.097 1104.265C1424.847 1104.158 1425.275 1103.729 1425.275 1103.087C1425.275 1102.873 1425.275 1102.658 1425.168 1102.551Z"/></g></g>
+</svg>

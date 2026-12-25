@@ -19,7 +19,7 @@ struct LabPage: Identifiable {
   let scores: [Score]
   let content: @MainActor () -> AnyView
 
-  static let all: [LabPage] = [.notes, .staves, .repeats, .marks, .helpers, .playback, .export]
+  static let all: [LabPage] = [.notes, .staves, .repeats, .marks, .helpers, .fonts, .playback, .export]
 
   /// The sample's source text, its common indent removed.
   var source: String {

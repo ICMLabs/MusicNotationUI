@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">
+ <g id="Notes"><text id="template-version" x="3036" y="1933" style="stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;">Template v.3.0</text></g>
+ <g id="Guides">
+  <line id="Baseline-S" x1="263.000" y1="696.000" x2="3036.000" y2="696.000" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Capline-S" x1="263.000" y1="625.541" x2="3036.000" y2="625.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Baseline-M" x1="263.000" y1="1126.000" x2="3036.000" y2="1126.000" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Capline-M" x1="263.000" y1="1055.541" x2="3036.000" y2="1055.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Baseline-L" x1="263.000" y1="1556.000" x2="3036.000" y2="1556.000" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="Capline-L" x1="263.000" y1="1485.541" x2="3036.000" y2="1485.541" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="left-margin-Regular-M" x1="1394.000" y1="1030.785" x2="1394.000" y2="1150.121" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+  <line id="right-margin-Regular-M" x1="1439.524" y1="1030.785" x2="1439.524" y2="1150.121" style="fill:none;stroke:#27AAE1;stroke-width:0.5"/>
+ </g>
+ <g id="Symbols"><g id="Regular-M"><path d="M1417.587 1136.569L1420.884 1136.569L1420.884 1044.972L1417.587 1044.972ZM1400.000 1136.569L1411.450 1136.569L1411.450 1044.972L1400.000 1044.972ZM1428.945 1084.176C1431.509 1084.176 1433.524 1082.160 1433.524 1079.596C1433.524 1077.031 1431.509 1075.016 1428.945 1075.016C1426.471 1075.016 1424.365 1077.031 1424.365 1079.596C1424.365 1082.160 1426.471 1084.176 1428.945 1084.176ZM1428.945 1107.258C1431.509 1107.258 1433.524 1105.243 1433.524 1102.678C1433.524 1100.205 1431.509 1098.098 1428.945 1098.098C1426.471 1098.098 1424.365 1100.205 1424.365 1102.678C1424.365 1105.243 1426.471 1107.258 1428.945 1107.258Z"/></g></g>
+</svg>

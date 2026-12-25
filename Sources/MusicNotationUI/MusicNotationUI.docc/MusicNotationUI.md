@@ -53,6 +53,11 @@ abcjs 6.7.3 exactly.
 
 - <doc:PlayingAndExporting>
 
+### In your app's own text
+
+- <doc:MusicSignsInText>
+- ``MusicSign``
+
 ### Checking a score
 
 - ``DSLDiagnostic``
