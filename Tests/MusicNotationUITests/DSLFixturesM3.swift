@@ -46,7 +46,7 @@ extension DSLFixtures {
     TextBlock("Play each line slowly first.")
     Voice("1") {
       Measure { Note(.c); Note(.d); Note(.e); Note(.f) }
-      TextBlock("Second line\nlouder", alignment: .center)
+      TextBlock("Second line\nlouder", .center)
       Measure { Note(.g); Note(.a); Note(.b); Note(.c, octave: 5) }
       VerticalSpace(30)
       Measure { Note(.c, octave: 5).whole }

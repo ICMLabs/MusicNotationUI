@@ -61,7 +61,7 @@ new line. A ``Setting`` changes the layout of the whole score. ``TextBlock`` pri
 ```swift
 Title("Layout")
 Setting(.staffWidth(500)); Setting(.barNumbers(.everyLine)); Setting(.barsPerLine(2))
-TextBlock("Play gently.", alignment: .center)
+TextBlock("Play gently.", .center)
 Voice {
     Measure { Note(.c).whole }
     Measure { Note(.d).whole }
@@ -133,4 +133,4 @@ var body: some View {
 
 - ``TextBlock``
 - ``VerticalSpace``
-- ``TextAnnotation``
+- ``Words``

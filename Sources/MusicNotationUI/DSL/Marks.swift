@@ -52,8 +52,8 @@ public extension NoteMarkable {
   func turn(_ isActive: Bool = true) -> Self { decorated("turn", isActive) }
   /// A roll (Irish ornament).
   func roll(_ isActive: Bool = true) -> Self { decorated("roll", isActive) }
-  /// Text above the note.
-  func textDecoration(_ text: String) -> Self { marked(NoteMark(.text(text))) }
+  /// Words above the note: `.words("dolce")`.
+  func words(_ text: String) -> Self { marked(NoteMark(.text(text))) }
 
   /// A dynamic marking under the note.
   func dynamic(_ dynamic: Dynamic) -> Self { marked(NoteMark(.dynamic(dynamic))) }

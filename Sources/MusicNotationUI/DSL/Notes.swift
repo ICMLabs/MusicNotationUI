@@ -260,8 +260,8 @@ public struct Overlay: MeasureComponent {
   init(layers: [Layer]) { self.layers = layers }
 }
 
-/// Free text over the music at this point: "rit.", "dolce".
-public struct TextAnnotation: MeasureComponent {
+/// Words over the music at this point: `Words("rit.")`. On a note, `.words("dolce")`.
+public struct Words: MeasureComponent {
   public let value: String
   public init(_ value: String) { self.value = value }
 }
