@@ -1,10 +1,10 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 
-/// A letter with its accidental and no octave, which comes from the measure or voice around it: `.f.sharp`.
+/// A letter with its accidental and no octave, which comes from the measure or voice around it: `.fs`.
 ///
 /// ```swift
-/// Chord(.b.flat, .maj7)
-/// Measure(.d, .f.sharp, .a).half
+/// Chord(.bb, .maj7)
+/// Measure(.d, .fs, .a).half
 /// ```
 public struct NoteLetter: Sendable, Hashable {
   let step: Step
@@ -51,7 +51,7 @@ public extension Measure {
   init(_ first: Pitch, _ more: Pitch...) { self.init([first] + more, note: { Note($0) }) }
   /// A measure that is one run of letters, in the octave around it: `Measure(.c, .d, .e, .f).quarter`.
   init(_ first: Step, _ more: Step...) { self.init([first] + more, note: { Note($0) }) }
-  /// A measure that is one run of letters with their accidentals: `Measure(.d, .f.sharp, .a).half`.
+  /// A measure that is one run of letters with their accidentals: `Measure(.d, .fs, .a).half`.
   @_disfavoredOverload
   init(_ first: NoteLetter, _ more: NoteLetter...) { self.init([first] + more, note: \.note) }
 
@@ -77,7 +77,7 @@ public extension Note {
   func grace(_ first: Pitch, _ more: Pitch...) -> Grace { graced(([first] + more).map { Note($0) }) }
   /// The note with letters before it as grace notes, in the octave around it: `Note(.d).grace(.c, .e)`.
   func grace(_ first: Step, _ more: Step...) -> Grace { graced(([first] + more).map { Note($0) }) }
-  /// The same with accidentals: `Note(.d).grace(.c.sharp)`.
+  /// The same with accidentals: `Note(.d).grace(.cs)`.
   @_disfavoredOverload
   func grace(_ first: NoteLetter, _ more: NoteLetter...) -> Grace { graced(([first] + more).map(\.note)) }
   private func graced(_ notes: [Note]) -> Grace { Grace(main: self as any MeasureComponent, slashed: false, graceNotes: notes) }

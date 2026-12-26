@@ -90,7 +90,7 @@ public extension Chord {
     self.init(NoteLetter(root), quality, length, octave: octave)
   }
 
-  /// A chord of `quality` on a letter with its accidental: `Chord(.b.flat, .maj7)`.
+  /// A chord of `quality` on a letter with its accidental: `Chord(.bb, .maj7)`.
   @_disfavoredOverload
   init(_ root: NoteLetter, _ quality: ChordQuality, _ length: NoteLength? = nil, octave: Int? = nil) {
     let base = Pitch(step: root.step, accidental: root.accidental, octave: 0)
@@ -350,7 +350,7 @@ public struct Scale: MeasureComponent, Hashable {
   /// A scale from a tonic letter: `Scale(.d, .dorian)`.
   public init(_ tonic: Step, _ kind: ScaleKind, octave: Int? = nil) { self.init(NoteLetter(tonic), kind, octave: octave) }
 
-  /// A scale from a letter with its accidental: `Scale(.b.flat, .major)`.
+  /// A scale from a letter with its accidental: `Scale(.bb, .major)`.
   @_disfavoredOverload
   public init(_ tonic: NoteLetter, _ kind: ScaleKind, octave: Int? = nil) {
     self.kind = kind

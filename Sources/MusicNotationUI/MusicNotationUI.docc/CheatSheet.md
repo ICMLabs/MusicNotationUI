@@ -37,8 +37,8 @@ Putting something at the wrong level is a compile error that says where it belon
 |---|---|
 | `Note(.c)` | C in the voice's octave (4 unless the voice or measure says otherwise) |
 | `Note(.c, octave: 5)`, `Note(.c5)` | C one octave up |
-| `Note(.f, accidental: .sharp)`, `Note(.e4.flat)` | accidentals |
-| `Measure { .c4; .e4.half; .f4.sharp; .rest(.quarter); .chord(.c4, .e4, .g4) }` | the short form: a pitch name is the note |
+| `Note(.f, accidental: .sharp)`, `Note(.eb4)` | accidentals |
+| `Measure { .c4; .e4.half; .fs4; .rest(.quarter); .chord(.c4, .e4, .g4) }` | the short form: a pitch name is the note |
 | `.whole` `.half` `.quarter` `.eighth` `.sixteenth` | lengths; a note with none takes the one before it |
 | `.dottedHalf`, `.dotted`, `.length(.custom(3, 4))` | dotted and other lengths |
 | `Rest()`, `Rest(.half)`, `Rest(measures: 2)` | rests |

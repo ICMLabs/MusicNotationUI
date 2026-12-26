@@ -61,13 +61,13 @@ enum DocExamples {
   static let pitches = Score {
     Voice {
       Measure { Note(.c); Note(.d, octave: 5); Note(.b, octave: 3); Note(.f, accidental: .sharp) }
-      Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
+      Measure { Note(.c4); Note(.eb4); Note(.gs4); Note(.c5) }
     }
   }
 
   static let shorthand = Score {
     Voice {
-      Measure { .c4; .e4; .f4.sharp.half }
+      Measure { .c4; .e4; .fs4.half }
       Measure { .chord(.c4, .e4, .g4); .g4; .rest(.half) }
       Measure { Chord { .c4; .e4; .g4 } }
     }

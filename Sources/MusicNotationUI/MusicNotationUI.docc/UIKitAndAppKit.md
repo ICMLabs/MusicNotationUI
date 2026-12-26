@@ -26,7 +26,7 @@ final class TuneViewController: UIViewController {
   let player = ScorePlayer()
   let score = Score {
     Title("Reel"); Key(.dMajor); TimeSignature(4, 4)
-    Voice("1") { Measure { .d4; .f4.sharp; .a4; .d5 } }
+    Voice("1") { Measure { .d4; .fs4; .a4; .d5 } }
   }
 
   override func viewDidLoad() {

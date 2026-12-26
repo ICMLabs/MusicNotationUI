@@ -5,7 +5,7 @@
 /// ```swift
 /// Note(.c).quarter.staccato().mf
 /// Note(.f, accidental: .sharp, octave: 5).half
-/// Note(.d4.flat, .eighth)
+/// Note(.db4, .eighth)
 /// ```
 ///
 /// A note, chord or rest with no length takes the length of the one before it in the bar, so a length is written
@@ -38,14 +38,14 @@ public struct Note: MeasureComponent, ChordComponent {
     duration = length
   }
 
-  /// Creates a note from a pitch constant such as `.c4` or `.d3.flat`. The octave is always stated; the length is
+  /// Creates a note from a pitch constant such as `.c4` or `.db3`. The octave is always stated; the length is
   /// the one before it.
   /// - Parameter pitch: The pitch.
   public init(_ pitch: Pitch) {
     self.init(pitch.step, accidental: pitch.accidental, octave: pitch.octave + Self.middleCOctave)
   }
 
-  /// Creates a note from a pitch constant with a length: `Note(.f5.sharp, .quarter)`.
+  /// Creates a note from a pitch constant with a length: `Note(.fs5, .quarter)`.
   /// - Parameters:
   ///   - pitch: The pitch.
   ///   - length: The note's length.

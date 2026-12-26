@@ -23,10 +23,10 @@ All notable changes to MusicNotationUI are listed here. The format follows
 | Before | Now |
 |---|---|
 | `Chord(.dom7, root: .g3)` | `Chord(.g3, 7)` |
-| `Chord(.maj7, root: .b, accidental: .flat)` | `Chord(.b.flat, .maj7)` |
+| `Chord(.maj7, root: .b, accidental: .flat)` | `Chord(.bb, .maj7)` |
 | `Chord(.major, root: .c, length: .half)`, `Chord(length: .half) { … }` | `Chord(.c, .major, .half)`, `Chord(.half) { … }` |
 | `Scale(.dorian, tonic: .d)` | `Scale(.d, .dorian)` |
-| `Scale(.major, tonic: .b, accidental: .flat)` | `Scale(.b.flat, .major)` |
+| `Scale(.major, tonic: .b, accidental: .flat)` | `Scale(.bb, .major)` |
 
 ### Fixed
 
@@ -63,8 +63,10 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ### Added
 
+- Short names for sharps and flats: `.fs5` for `.f5.sharp`, `.bb4` for `.b4.flat`, and `.fs`, `.bb` with no octave. They work
+  wherever a pitch, a letter or a note's name does. `.sharp` and `.flat` stay.
 - Shorter forms beside the long ones: `Measure(.g4, .b4, .d5, .b4).quarter` for a bar that is one run of notes, and
-  `Note(.d5).grace(.c5)` for grace notes that are only pitches. Both take letters too, `Measure(.d, .f.sharp, .a).half`.
+  `Note(.d5).grace(.c5)` for grace notes that are only pitches. Both take letters too, `Measure(.d, .fs, .a).half`.
 - `.length(_:)`, `.quarter` and the rest on a `Measure` set the length of what states none in it.
 - A `tuplet-timing` warning in `Score.diagnostics` for a tuplet of mixed lengths, which abcjs plays out of time with the other
   voices. The MIDI stays abcjs's; `Docs/KNOWN-ABCJS-ISSUES.md` has a workaround.
