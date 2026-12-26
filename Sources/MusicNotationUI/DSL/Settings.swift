@@ -13,23 +13,23 @@ public struct Setting: HeaderComponent, Hashable {
 }
 
 public extension Setting {
-  /// The settings the open edition writes. Lengths are points at scale 1.
+  /// The settings this edition has. Lengths are points at scale 1.
   enum Kind: Sendable, Hashable {
-    /// Space above the music (`%%topmargin`).
+    /// Space above the music.
     case topMargin(Double)
-    /// Space below the music (`%%botmargin`).
+    /// Space below the music.
     case bottomMargin(Double)
-    /// Space left of the music (`%%leftmargin`).
+    /// Space left of the music.
     case leftMargin(Double)
-    /// The width of the staves (`%%staffwidth`).
+    /// The width of the staves.
     case staffWidth(Double)
-    /// The size of everything, 1 as is (`%%scale`).
+    /// The size of everything, 1 as is.
     case scaleEffect(Double)
-    /// Which bars get a number (`%%measurenb`).
+    /// Which bars get a number.
     case barNumbers(BarNumbering)
     /// Measures per line of music, instead of four.
     case barsPerLine(Int)
-    /// Whether the tempo is printed above the music (`%%printtempo`); it plays either way.
+    /// Whether the tempo is printed above the music; it plays either way.
     case showsTempo(Bool = true)
     /// The font of one kind of text in the score: `Setting(.font(FontSpec(family: "Times", size: 24), for: .title))`.
     /// ``Score/font(_:for:)`` sets the same thing for several kinds at once.

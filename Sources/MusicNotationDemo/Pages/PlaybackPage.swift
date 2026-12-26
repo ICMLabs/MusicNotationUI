@@ -7,7 +7,7 @@ extension LabPage {
   static let playback = LabPage(
     id: "playback", title: "Playback",
     summary: "Play with a moving highlight, transpose the sound, mute or solo a voice, loop, and count in. Each "
-      + "MIDI channel gets its own General MIDI sound from the system bank.",
+      + "voice plays on its own instrument, from the SoundFont built into the package.",
     file: #filePath, scores: [duet]) { AnyView(PlaybackSample()) }
 }
 

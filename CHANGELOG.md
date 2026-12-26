@@ -70,10 +70,13 @@ All notable changes to MusicNotationUI are listed here. The format follows
 - `.length(_:)`, `.quarter` and the rest on a `Measure` set the length of what states none in it.
 - A `tuplet-timing` warning in `Score.diagnostics` for a tuplet of mixed lengths, which abcjs plays out of time with the other
   voices. The MIDI stays abcjs's; `Docs/KNOWN-ABCJS-ISSUES.md` has a workaround.
+- A `dotted-barline` warning for `.barline(.dotted)`, which is drawn as a plain bar line.
 
 ### Documentation
 
 - `RenderOptions.visualTranspose` moves the drawing only, not the sound, and the `Tuplet` and `MusicGroup` examples are right.
+- Known abcjs issues lists only what the DSL can write, with Swift examples. The guides say that this package doesn't read ABC
+  text, and the README's pictures and the migration guides are up to date.
 - On iPhone and iPad your app owns the audio session: set `.playback` to play through the silent switch.
 
 ## [0.8.0] - 2026-12-25

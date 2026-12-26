@@ -168,6 +168,12 @@ extension ABCWriter {
     private mutating func writeMeasure(_ measure: Measure, _ diagnostics: inout [DSLDiagnostic]) -> Bar {
       var components = measure.components
       var bar = Bar()
+      if components.contains(where: { ($0 as? Barline)?.value == .dotted }) {
+        diagnostics.append(DSLDiagnostic(
+          severity: .warning, code: DSLDiagnostic.Code.dottedBarline,
+          message: "a dotted bar line is drawn as a plain one (Docs/KNOWN-ABCJS-ISSUES.md)",
+          voice: voice.id, measure: bars.count + 1))
+      }
       if let first = components.first as? Barline {
         bar.open = ABCWriter.barline(first.value)
         components.removeFirst()
@@ -223,7 +229,7 @@ extension ABCWriter {
     case .repeatEnd: ":|"
     case .repeatBoth: "::"
     case .doubleRepeatStart: "[|:"
-    case .dotted: "|"  // abcts reads `.|` as a staccato on the next note; drawn plain, see M2-REPORT
+    case .dotted: "|"  // abcts reads `.|` as a staccato on the next note; drawn plain, with a warning
     case .invisible: "[|]"
     }
   }

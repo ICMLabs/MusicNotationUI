@@ -90,6 +90,8 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     public static let missingFont = Code(rawValue: "missing-font")
     /// A tuplet that abcjs plays out of time (Docs/KNOWN-ABCJS-ISSUES.md).
     static let tupletTiming = Code(rawValue: "tuplet-timing")
+    /// A dotted bar line, which is drawn plain (Docs/KNOWN-ABCJS-ISSUES.md).
+    static let dottedBarline = Code(rawValue: "dotted-barline")
   }
 
   /// How serious the finding is.

@@ -85,7 +85,7 @@ More, each picture with its code:
 The engine is [abcts](https://github.com/ICMLabs/abcts) (MIT), a TypeScript port of
 [abcjs](https://github.com/paulrosen/abcjs), running in JavaScriptCore. abcjs is by Paul Rosen and
 Gregory Dyke, and is released under the MIT License; our thanks to them and to its contributors. The engine
-draws and plays what abcjs 6.7.3 draws and plays; [Known abcjs issues](Docs/KNOWN-ABCJS-ISSUES.md) lists the
+draws and exports what abcjs 6.7.3 does; [Known abcjs issues](Docs/KNOWN-ABCJS-ISSUES.md) lists the
 behavior you may run into.
 
 ## Requirements
@@ -107,8 +107,9 @@ and depend on the `MusicNotationUI` product.
 
 Upgrading? The next version puts the root first in `Chord(.g3, 7)` and `Scale(.d, .dorian)`; the old forms are gone.
 Version 0.8 gives `TextAnnotation`, `.textDecoration(_:)` and `TextBlock`'s alignment shorter names: the
-[CHANGELOG](CHANGELOG.md) lists them. From 0.3, see also
-[Migrating to 0.4](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.4.md).
+[CHANGELOG](CHANGELOG.md) lists them. From an older version, see also
+[Migrating to 0.4](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.4.md) and
+[Migrating to 0.5](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.5.md).
 
 ## Documentation and demo
 

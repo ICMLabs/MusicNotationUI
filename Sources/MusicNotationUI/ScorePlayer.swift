@@ -3,7 +3,7 @@ import AVFoundation
 import AbctsEngine
 import Observation
 
-/// Plays a score through Apple's built-in sampler, a sound per MIDI channel.
+/// Plays a score through Apple's built-in sampler, each voice on its own instrument.
 ///
 /// ```swift
 /// @State private var player = ScorePlayer()
@@ -11,10 +11,7 @@ import Observation
 /// Button("Play") { Task { try await player.play(score) } }
 /// ```
 ///
-/// The engine writes the score's MIDI; `AVAudioSequencer` plays it, each MIDI channel into its own
-/// `AVAudioUnitSampler` loaded with that channel's General MIDI program from the file. The sounds come from
-/// GeneralUser GS, the General MIDI SoundFont built into the package, with the drum kit on channel 10, on the Mac and
-/// on iPad alike.
+/// The sounds come from GeneralUser GS, the General MIDI SoundFont built into the package, on the Mac and on iPad alike.
 ///
 /// The app owns the audio session on iPhone and iPad: the player never sets its category. With the system's own, the silent
 /// switch mutes the music; set `.playback` on `AVAudioSession.sharedInstance()` to play through it. A phone call, or

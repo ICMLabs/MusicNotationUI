@@ -68,7 +68,7 @@ public enum StaffGroupBuilder {
   public static func buildLimitedAvailability(_ component: [[Voice]]) -> [[Voice]] { component }
 }
 
-/// Staves joined by a brace or a bracket at the start of every line: `%%score`.
+/// Staves joined by a brace or a bracket at the start of every line.
 ///
 /// ```swift
 /// StaffGroup(.bracket) {          // a choir
@@ -76,9 +76,6 @@ public enum StaffGroupBuilder {
 ///     Voice("A") { … }
 /// }
 /// ```
-///
-/// The open edition draws through abcts, whose strict-mode drawing places the brace and bracket left of the
-/// staves; see the M3 report for what shows.
 public struct StaffGroup: ScoreComponent {
   /// The sign that joins the staves.
   public enum Kind: Sendable, Hashable {
@@ -155,7 +152,7 @@ public struct StaffSystem: VoiceComponent {
 }
 
 /// Starts a new page after the preceding measure, in paged output; on screen and in the one-page PDF it starts a
-/// new line. Written as `%%newpage`.
+/// new line.
 public struct PageBreak: VoiceComponent {
   public init() {}
 }

@@ -710,11 +710,11 @@ extension RepeatedMeasure: VoiceLowering {
 
 // MARK: - Broken chords
 
-/// A rolled chord: struck from the bottom up, drawn with a wavy line before it (`!arpeggio!`).
+/// A rolled chord: struck from the bottom up, drawn with a wavy line before it.
 public struct ArpeggiatedChord: MeasureComponent {
   /// The chord.
   public let chord: Chord
-  /// Not used by the open edition: abcts rolls the chord at its own speed.
+  /// Not used in this edition: the chord's notes sound together.
   public var step: NoteLength? = nil
 }
 

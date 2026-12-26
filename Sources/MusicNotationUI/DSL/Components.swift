@@ -223,7 +223,7 @@ public struct SystemBreak: VoiceComponent {
   public init() {}
 }
 
-/// A verse of lyrics under the voice's notes, in ABC lyric syntax: `-` splits a word across notes, `*` skips a
+/// A verse of lyrics under the voice's notes: `-` splits a word across notes, `*` skips a
 /// note, `_` holds a syllable over the next note, `|` moves on to the next bar.
 ///
 /// ```swift

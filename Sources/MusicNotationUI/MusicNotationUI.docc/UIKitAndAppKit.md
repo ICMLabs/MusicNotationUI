@@ -4,7 +4,7 @@ Put a score in a UIKit or AppKit app: host the view, and use everything else as 
 
 ## Overview
 
-Only the views are SwiftUI: ``ScoreView``, which draws a score, and ``PlayButton``. Everything else is plain
+Only the views are SwiftUI: ``ScoreView``, which draws a score, ``PlayButton`` and ``ScoreFontPicker``. Everything else is plain
 Swift that any app can call from a view controller or a document class:
 
 - ``Score`` and the `Score { … }` DSL: building and changing music.

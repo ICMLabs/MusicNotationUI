@@ -4,7 +4,7 @@ import CoreText
 import Foundation
 import AbctsEngine
 
-/// How a score is drawn. The open edition has one option, the transposition.
+/// How a score is drawn. This edition has one option, the transposition.
 public struct RenderOptions: Sendable {
   /// Semitones to move the drawing by: `2` draws G major as A major. `nil` or 0 leaves it as written. The sound doesn't
   /// move; to hear it a tone higher too, play it with ``ScorePlayer/play(_:transpose:loop:countIn:)`` and `transpose: 2`.
@@ -21,7 +21,8 @@ public extension Score {
     (try? Engine.shared.svg(abc: abc, options: options.engine)).map(ScoreDrawing.xmlSafe) ?? ""
   }
 
-  /// The score as a Standard MIDI File (format 1, 480 ticks per quarter), as the player plays it.
+  /// The score as a Standard MIDI File (format 1, 480 ticks per quarter). ``ScorePlayer`` plays its notes, but gives each voice
+  /// its own instrument, which the file can't always say: see Docs/KNOWN-ABCJS-ISSUES.md.
   func toMIDI() throws -> Data {
     try Engine.shared.midi(abc: abc)
   }

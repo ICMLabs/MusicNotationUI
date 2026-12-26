@@ -18,7 +18,7 @@ let pianoScore = Score {
   GrandStaff {
     Voice("Right") {
       Measure { Note(.f); Note(.a); Note(.d, octave: 5) }
-      Measure { Note(.e, octave: 5).half; Note(.c5.sharp) }
+      Measure { Note(.e, octave: 5).half; Note(.c, octave: 5).quarter }
       Measure { Note(.d, octave: 5).dottedHalf }
     }
     Voice("Left") {

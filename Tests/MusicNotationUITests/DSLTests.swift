@@ -28,7 +28,8 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
   /// Every fixture draws without an engine warning and without a DSL diagnostic.
   @Test(arguments: names) func renders(_ name: String) throws {
     let score = Self.score(name)
-    #expect(score.diagnostics.isEmpty, "\(score.diagnostics)")
+    // The dotted bar line in "barlines" is drawn plain.
+    #expect(score.diagnostics.map(\.code.rawValue) == (name == "barlines" ? ["dotted-barline"] : []), "\(score.diagnostics)")
     let rendering = try Engine.shared.render(abc: score.abc)
     #expect(rendering.warnings.isEmpty, "\(rendering.warnings)")
     #expect(rendering.svg.hasPrefix("<svg") && rendering.svg.count > 2_000)
@@ -133,7 +134,7 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
   }
 
   /// abcjs, like abcts: a non-percussion voice on the drum channel moves with the sound transpose; only a
-  /// `clef=perc` staff is exempt (`abc_midi_sequencer.js:171-173`). Documented in Docs/KNOWN-ABCJS-ISSUES.md.
+  /// `clef=perc` staff is exempt (`abc_midi_sequencer.js:171-173`). The DSL can't write such a voice.
   @Test func drumChannelWithoutPercussionClefTransposes() throws {
     let abc = "X:1\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\nV:1\nc d e f|\nV:2\n%%MIDI channel 10\nC D E F|\n"
     let drums = try Self.notes(abc, EngineOptions(soundTranspose: 2)).filter { $0.channel == 9 }

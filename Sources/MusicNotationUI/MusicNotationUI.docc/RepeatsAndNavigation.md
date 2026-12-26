@@ -23,7 +23,7 @@ The endings can also come last inside the `Repeat`; they play the same. The last
 ending's bracket runs to the next double or final bar line, so where music follows, end it with `.barline(.double)`.
 
 `Ending(1, 2) { … }` is played on both the first and second times. `.barline(_:)` changes the bar line that ends a
-measure: `.double`, `.final`, `.dotted` and others.
+measure: `.double`, `.final` and others. This edition draws `.dotted` as a plain bar line, and ``Score/diagnostics`` says so.
 
 ## Jumps
 
@@ -39,11 +39,12 @@ Voice {
 }
 ```
 
-![A segno, a fine and a D.S..](doc-navigation)
+![A segno, a fine and a D.S. sign](doc-navigation)
 
 Playback follows repeats and endings, but not the jumps: they are drawn, and the music plays straight through
-once. Where a jump can be written as a repeat with endings, write it that way to hear it. The repository's
-`Docs/KNOWN-ABCJS-ISSUES.md` lists this and the other known differences.
+once. Where a jump can be written as a repeat with endings, write it that way to hear it. 
+[Known abcjs issues](https://github.com/ICMLabs/MusicNotationUI/blob/main/Docs/KNOWN-ABCJS-ISSUES.md) lists this and
+other behavior you may run into.
 
 ## Topics
 

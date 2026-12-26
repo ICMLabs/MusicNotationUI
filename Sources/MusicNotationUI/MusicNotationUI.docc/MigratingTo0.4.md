@@ -8,6 +8,10 @@ Version 0.4 renames and removes API so that there is one spelling for each idea,
 same thing in MusicNotationUI and MusicNotationUI Pro. The old spellings are gone, not deprecated: the compiler
 points at every line to change, and the tables below give the new spelling.
 
+Later versions changed some of these names again, and the examples here are written for the latest one. After this
+guide, read <doc:MigratingTo0.5> and the
+[changelog](https://github.com/ICMLabs/MusicNotationUI/blob/main/CHANGELOG.md).
+
 One change compiles unchanged but draws and plays different notes; the next section describes it. Read it even if
 your code builds.
 
@@ -112,8 +116,7 @@ Phrase { Measure { Note(.d).dottedHalf } }.transposed(by: -2).dynamic(.mp)
 | `Accompaniment(.arpeggio(.upDown))` | `Accompaniment(.arpeggio(.upAndDown))` |
 
 Why: one direction type for scales, broken chords and accompaniment, and an arpeggio is a run of notes that takes
-every run modifier (`.staccato()`, `.lyrics(_:)`, `.transposed(by:)`). The ``Scale`` modifiers `.ascending`,
-`.descending` and `.roundTrip` are unchanged.
+every run modifier (`.staccato()`, `.lyrics(_:)`, `.transposed(by:)`). Version 0.5 did the same for ``Scale``: `.direction(.up)`.
 
 After:
 
@@ -144,7 +147,7 @@ Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
 |---|---|
 | `UnitNoteLength(.eighth)` | `DefaultNoteLength(.eighth)` |
 | `GMInstrument` | ``InstrumentSound`` (same cases) |
-| `Words("…")` | `Verses("…")` |
+| `Words("…")` | `Verses("…")`. Since 0.8 `Words` is something else, text above the music, so look for it yourself |
 | `ClefKind.perc` | `ClefKind.percussion` |
 
 Why: names in plain musical English rather than file-format or MIDI jargon, and `Verses` no longer reads as a
@@ -159,8 +162,7 @@ synonym of ``Lyrics`` (lyrics sit under the notes; verses are printed after the 
 | `player.play(score, soloing: ["Flute"])` | `player.soloedVoices = ["Flute"]`, then `player.play(score)` |
 
 Why: the speed, mute and solo are settings of the player, set one way; ``ScorePlayer/play(_:transpose:loop:countIn:)``
-uses them. A change to ``ScorePlayer/rate`` applies at once; a change to the muted or soloed voices applies at the
-next `play`.
+uses them. A change to any of them applies at once, since 0.5 for the muted and soloed voices.
 
 ```swift
 player.rate = 0.8
@@ -172,7 +174,7 @@ try await player.play(tune, loop: true)
 
 | 0.3 | 0.4 |
 |---|---|
-| `diagnostic.code` is a `String` | ``DSLDiagnostic/Code``, compared with `.measureDuration` |
+| `diagnostic.code` is a `String` | ``DSLDiagnostic/Code``, compared with `.measureDuration` (since 0.5, `.measureLength`) |
 | `$0.code == DSLDiagnostic.Code.measureDuration` | unchanged, or `$0.code == .measureDuration` |
 | `$0.code == "measure-duration"` | `$0.code.rawValue == "measure-duration"` |
 | `DSLDiagnostic(severity:code: "x", …)` | `DSLDiagnostic(severity:code: .init(rawValue: "x"), …)` |

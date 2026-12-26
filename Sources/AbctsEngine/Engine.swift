@@ -9,7 +9,7 @@ package struct EngineOptions: Sendable, Hashable {
   package var transpose: Int
   /// Semitones for the sound alone (abcts `midiTranspose`); the drawing and the note timings do not move.
   /// As in abcjs, a `clef=perc` voice and the count-in clicks stay where they are; any other voice on the drum
-  /// channel moves (see Docs/KNOWN-ABCJS-ISSUES.md).
+  /// channel moves. The DSL has no way to write one.
   package var soundTranspose: Int
   /// Voices to play silently, by `V:` id (abcts `voicesOff`). A voice's overlays (`&`) go silent with it.
   package var silentVoices: [String]

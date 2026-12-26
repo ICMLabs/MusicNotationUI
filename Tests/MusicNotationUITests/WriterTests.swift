@@ -72,6 +72,17 @@ import Testing
     #expect(Self.bar { MusicGroup { Chord([.c4, .e4]) }.octave(by: 1) } == Self.bar { Chord([.c5, .e5]) })
   }
 
+  /// It is drawn as a plain bar line, wherever in the measure it is written; the score says so.
+  @Test func aDottedBarLineIsReported() {
+    func score(_ measure: Measure) -> Score { Score { Voice { Measure { Note(.c).whole }; measure; Measure { Note(.d).whole } } } }
+    let bar = Measure { Note(.e).whole }, plain = score(bar)
+    for dotted in [bar.barline(.dotted), Measure { Barline(.dotted); Note(.e).whole }] {
+      #expect(score(dotted).toSVG() == plain.toSVG())
+      #expect(score(dotted).diagnostics.map(\.code.rawValue) == ["dotted-barline"] && score(dotted).diagnostics.first?.measure == 2)
+    }
+    #expect(plain.diagnostics.isEmpty && score(bar.barline(.double)).diagnostics.isEmpty)
+  }
+
   /// abcjs's MIDI is kept; the score says so. Docs/KNOWN-ABCJS-ISSUES.md.
   @Test func aTupletAbcjsPlaysOutOfTimeIsReported() throws {
     func score(_ count: Int, _ inTimeOf: Int, @MeasureBuilder _ notes: () -> [any MeasureComponent]) -> Score {
