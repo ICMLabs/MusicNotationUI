@@ -3,6 +3,7 @@
 // Writes a DSL tree as one ABC 2.1 tune, the text abcts draws and plays. Written from the ABC 2.1 standard:
 // header fields (X T C O R M L Q K, V for voices), notes as letter + octave marks + length relative to L:,
 // decorations as !name!, chord symbols and annotations as quoted strings, w: lyrics after each music line.
+import Foundation
 
 /// A fraction of a whole note, kept in lowest terms.
 struct Fraction: Hashable, Comparable {
@@ -78,7 +79,8 @@ enum ABCWriter {
     let unit = header.unit ?? defaultLength
     let meter = header.meter ?? .fractional(4, 4)
     var written = voices.map { voice in
-      VoiceWriter(voice: voice, unit: Fraction(unit), meter: meter).run(&diagnostics)
+      VoiceWriter(voice: voice, unit: Fraction(unit), meter: meter, key: header.key ?? .cMajor,
+                  isPercussion: (voice.clef ?? header.clef) == .percussion).run(&diagnostics)
     }
     // abcts draws one lyric line under a staff (a second w: line is dropped), so a voice keeps its first lyric
     // source: the notes' own `.lyric(_:)` syllables, else its first `Lyrics` verse.
@@ -125,8 +127,7 @@ enum ABCWriter {
       }
       out += written.flatMap { line < $0.lines.count ? $0.lines[line].after : [] }
     }
-    out += written.flatMap(\.words).flatMap { $0.split(separator: "\n", omittingEmptySubsequences: false) }
-      .map { "W:" + $0 }
+    out += written.flatMap(\.words).map { "W:" + $0 }
     return Output(abc: out.joined(separator: "\n") + "\n", diagnostics: diagnostics, voiceIDs: voices.map(\.id),
                   ranges: ranges)
   }
@@ -175,9 +176,16 @@ enum ABCWriter {
     value == value.rounded() && abs(value) < 1e9 ? String(Int(value)) : String(value)
   }
 
-  /// Text for a one-line field or directive.
-  static func oneLine(_ text: String) -> String {
+  /// Text for a one-line directive.
+  static func oneLine(_ text: some StringProtocol) -> String {
     text.split(whereSeparator: \.isNewline).joined(separator: " ")
+  }
+
+  /// Text for a field or between quotes, the one way an app's own text gets into the tune: on one line, since a line
+  /// break would start a line of ABC, and with `%` written `\%`, since a bare one hides the rest of the line. Text that
+  /// already says `\%` stays as it is.
+  static func text(_ text: some StringProtocol) -> String {
+    oneLine(text).replacingOccurrences(of: "\\%", with: "%").replacingOccurrences(of: "%", with: "\\%")
   }
 
   /// The eighth-note slots in a bar of `meter`: what abcts's accompaniment patterns count in.
@@ -191,9 +199,9 @@ enum ABCWriter {
                   message: "\(type(of: component)) can't be placed here and was left out", voice: voice, measure: measure)
   }
 
-  /// Voice IDs are single tokens in ABC.
+  /// Voice IDs are single tokens in ABC; `%` starts a comment, and brackets mean something else on a `V:` or `%%score` line.
   static func voiceID(_ id: String) -> String {
-    let token = id.split(whereSeparator: \.isWhitespace).joined(separator: "_")
+    let token = String(id.split(whereSeparator: \.isWhitespace).joined(separator: "_").map { "%()[]{}|".contains($0) ? "_" : $0 })
     return token.isEmpty ? "1" : token
   }
 
@@ -343,10 +351,10 @@ extension ABCWriter {
 
     func lines(voices: [Voice], staves: StaffLayout) -> [String] {
       var out = ["X:\(number)"]
-      out += (titles + subtitles).map { "T:" + $0 }
-      if let composer { out.append("C:" + composer) }
-      if let origin { out.append("O:" + origin) }
-      if let rhythm { out.append("R:" + rhythm) }
+      out += (titles + subtitles).map { "T:" + ABCWriter.text($0) }
+      if let composer { out.append("C:" + ABCWriter.text(composer)) }
+      if let origin { out.append("O:" + ABCWriter.text(origin)) }
+      if let rhythm { out.append("R:" + ABCWriter.text(rhythm)) }
       out.append("M:" + ABCWriter.meter(meter ?? .fractional(4, 4)))
       out.append("L:\(ABCWriter.writtenUnit.num)/\(ABCWriter.writtenUnit.den)")
       if let tempo { out.append("Q:" + ABCWriter.tempo(tempo)) }
@@ -391,7 +399,7 @@ extension ABCWriter {
 
   static func key(_ key: KeySignature) -> String {
     switch key {
-    case .custom(let text): return text
+    case .custom(let text): return ABCWriter.text(text)
     case .modal(let step, let mode):
       let suffix: [Mode: String] = [.ionian: "", .dorian: "dor", .phrygian: "phr", .lydian: "lyd",
                                     .mixolydian: "mix", .aeolian: "m", .locrian: "loc"]

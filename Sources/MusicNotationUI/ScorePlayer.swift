@@ -59,6 +59,10 @@ public final class ScorePlayer {
   @ObservationIgnored private var sequencer: AVAudioSequencer?
   @ObservationIgnored private var notes: [NoteBox] = []
   @ObservationIgnored private var clock: Task<Void, Never>?
+  /// Goes up with every load and ``stop()``, so a load that waited can tell it is no longer wanted.
+  @ObservationIgnored private var generation = 0
+  /// Between a load's start and its end, while the score renders.
+  @ObservationIgnored private var isLoading = false
   /// Seconds of count-in before the music, at rate 1.
   @ObservationIgnored private var leadIn: Double = 0
   /// Seconds the music lasts once, at rate 1, when looping; `nil` plays once.
@@ -91,15 +95,21 @@ public final class ScorePlayer {
   ///   - loop: Start again at the end, until ``stop()``. The count-in plays once.
   ///   - countIn: One bar of side-stick clicks, a beat each, before the music.
   public func play(_ score: Score, transpose: Int = 0, loop: Bool = false, countIn: Bool = false) async throws {
-    let options = EngineOptions(soundTranspose: transpose, silentVoices: silent(score.voiceIDs), countIn: countIn)
-    try await load(abc: score.abc, options: options, loop: loop)
+    let options = EngineOptions(soundTranspose: transpose, countIn: countIn)
+    try await load(abc: score.abc, options: options, loop: loop, voiceIDs: score.voiceIDs)
     playing = (score.abc, score.voiceIDs, options, loop)
-    try play()
+    if isPaused {
+      isPlaying = true  // paused while it loaded: ready at the start, for resume()
+    } else {
+      try play()
+    }
   }
 
-  /// The voices of `ids` that play silently, by ``mutedVoices`` and ``soloedVoices``.
+  /// The voices of `ids` that play silently, by ``mutedVoices`` and ``soloedVoices``, as the tune names them: a voice
+  /// alone isn't named there, and the engine calls it 1.
   private func silent(_ ids: [String]) -> [String] {
     ids.filter { id in soloedVoices.isEmpty ? mutedVoices.contains(id) : !soloedVoices.contains(id) }
+      .map { ids.count == 1 ? "1" : ABCWriter.voiceID($0) }
   }
 
   /// Writes the sound again with the current mutes and solos and carries on from the same place.
@@ -119,8 +129,9 @@ public final class ScorePlayer {
     try? fresh.start()
   }
 
-  /// Pauses, keeping the place.
+  /// Pauses, keeping the place. A score still loading then waits at its start for ``resume()``.
   public func pause() {
+    if isLoading { isPaused = true }
     guard isPlaying, !isPaused, let sequencer else { return }
     sequencer.stop()
     clock?.cancel()
@@ -131,11 +142,13 @@ public final class ScorePlayer {
   public func resume() {
     guard isPaused else { return }
     isPaused = false
-    try? play()
+    if !isLoading { try? play() }
   }
 
-  /// Stops and goes back to the start.
+  /// Stops and goes back to the start. A score still loading doesn't start: its `play` throws `CancellationError`.
   public func stop() {
+    generation += 1
+    isLoading = false
     clock?.cancel()
     clock = nil
     sequencer?.stop()
@@ -149,10 +162,27 @@ public final class ScorePlayer {
 
   /// Loads a tune. The MIDI and the note map come from the same engine options as the view; the sound-only
   /// options (sound transpose, silent voices, count-in) change the MIDI and leave the note map alone.
-  package func load(abc: String, options: EngineOptions = EngineOptions(), loop: Bool = false) async throws {
+  /// `voiceIDs` are the voices ``mutedVoices`` and ``soloedVoices`` pick from. Throws `CancellationError` when the task
+  /// is cancelled, or ``stop()`` or another load comes first.
+  package func load(abc: String, options: EngineOptions = EngineOptions(), loop: Bool = false,
+                    voiceIDs: [String] = []) async throws {
     stop()
+    let mine = generation
+    isLoading = true
+    var loadedAll = false
+    defer {
+      if generation == mine {
+        isLoading = false
+        if !loadedAll { isPaused = false }
+      }
+    }
+    let layout = try await ScoreLayout.make(abc: abc, options: options.drawing)
+    guard generation == mine, !Task.isCancelled else { throw CancellationError() }
+    // From here on nothing waits, so a mute set while the drawing was made counts.
+    var options = options
+    options.silentVoices += silent(voiceIDs)
+    notes = layout.rendering.notes
     let midi = try Engine.shared.midi(abc: abc, options: options)
-    notes = try await ScoreLayout.make(abc: abc, options: options.drawing).rendering.notes
     loaded = LayoutCache.Key(abc: abc, options: options.drawing)
     leadIn = options.countIn ? Self.seconds(milliseconds: try Engine.shared.leadInMs(abc: abc, options: options)) : 0
     let events = try Engine.shared.events(abc: abc, options: options)
@@ -161,6 +191,7 @@ public final class ScorePlayer {
     loopLength = loop ? max(length - leadIn, 0) : nil
     duration = length / max(rate, 0.01)
     self.sequencer = sequencer
+    loadedAll = true
   }
 
   /// A sequencer for `midi`, each part routed to a sampler with its instrument, at the player's rate.
@@ -303,6 +334,7 @@ public final class ScorePlayer {
     sequencer.prepareToPlay()
     try sequencer.start()
     isPlaying = true
+    clock?.cancel()
     let end = Self.milliseconds(sequencer.tracks.map(\.lengthInSeconds).max() ?? 0)
     clock = Task { [weak self] in
       while !Task.isCancelled, let self, let sequencer = self.sequencer {

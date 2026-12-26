@@ -29,7 +29,9 @@ public extension Score {
   /// The score as a one-page vector PDF the size of the drawing, ink in black. `nil` if the engine fails.
   func toPDF(options: RenderOptions = RenderOptions()) -> Data? {
     let svg = toSVG(options: options)
-    return svg.isEmpty ? nil : ScoreExport.pdf(ScoreDrawing(svg: svg))
+    guard !svg.isEmpty else { return nil }
+    let drawing = ScoreDrawing(svg: svg)
+    return drawing.isComplete ? ScoreExport.pdf(drawing) : nil
   }
 }
 
@@ -44,7 +46,9 @@ package enum ScoreExport {
   }
 
   package static func pdf(abc: String, options: EngineOptions = EngineOptions()) throws -> Data {
-    pdf(ScoreDrawing(svg: try Engine.shared.svg(abc: abc, options: options)))
+    let drawing = ScoreDrawing(svg: try Engine.shared.svg(abc: abc, options: options))
+    guard drawing.isComplete else { throw EngineError.badOutput }
+    return pdf(drawing)
   }
 
   /// One page the size of the drawing: the paths filled and the text set with Core Text.

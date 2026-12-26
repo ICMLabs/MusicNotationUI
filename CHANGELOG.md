@@ -4,6 +4,27 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+### Fixed
+
+- Transposed music, scales, chords by quality and Roman-numeral progressions play the notes they should when a letter comes
+  twice in a bar: `Scale(.chromatic, tonic: .c4)` played C♯ twice instead of C♯ and D. A natural is now written wherever an
+  accidental before it in the bar, or the key signature, would change the note. An accidental you write yourself still
+  lasts to the end of its bar.
+- `transposed(by:)` moves every note from what it sounds in its key and bar. In D major `Note(.f)` is F♯, so up a tone it is
+  G♯; it was G. If you put music written for C under another key and transposed it to fit, write its naturals
+  (`.f4.natural`), or leave the key out.
+- A double quote in a title no longer gives a blank score, an empty PDF and an SVG that isn't XML; nor does a control
+  character in any text. This is the one place `toSVG()` differs from abcjs, see `Docs/KNOWN-ABCJS-ISSUES.md`.
+- `toPDF()` returns `nil`, and `ScoreView` says the tune could not be drawn, when a drawing can't be read to its end.
+- `%` in a title, words, a chord symbol, lyrics or a voice's name no longer removes the text or music after it, and a line
+  break in them no longer adds notes or ends the header: it is written as a space.
+- Stop, or leaving the page, during a score's loading keeps it from starting; pause holds it at its start until
+  `resume()`; and a second `play` replaces the first. The `play` that was called off throws `CancellationError`.
+- `mutedVoices` and `soloedVoices` work for a voice whose name has a space, for a score with one voice, and when they are
+  set while the score loads.
+
 ## [0.8.0] - 2026-12-25
 
 ### Breaking

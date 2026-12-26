@@ -100,6 +100,17 @@ now abcjs's file, byte for byte.
 
 ## Drawing
 
+### A double quote in the title: the one place the SVG differs from abcjs's
+- **What you see:** nothing wrong. abcjs writes the title's `"` as it is inside the SVG's `aria-label="…"`, and keeps control
+  characters, so its SVG isn't valid XML and draws nothing. `toSVG()` writes `&quot;` there and leaves the control
+  characters out. It also writes `&#160;` for abcjs's `&nbsp;`. Every other byte is abcjs's.
+
+### A percent sign is drawn full width
+- **What you see:** `Title("100% Swing")` is drawn with a wide `％`.
+- In ABC a `%` hides the rest of its line, so the DSL writes `\%`, which abcjs turns into the full-width sign. A
+  `TextBlock` keeps the plain one.
+- This is abcjs 6.7.3 behavior; MusicNotationUI renders abcjs output unchanged.
+
 ### A dotted bar line `.|` is drawn as a staccato dot; `!staccato!` is not drawn
 - **What you see:** `.|` draws a staccato dot and no bar line. The decoration spelling `!staccato!` draws nothing:
   the repro's SVG has one `scripts.staccato` and one bar line.

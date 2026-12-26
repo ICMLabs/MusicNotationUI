@@ -40,6 +40,10 @@ extension ABCWriter {
     let voice: Voice
     let unit: Fraction
     var meter: Meter
+    /// The key in force.
+    private var key: KeySignature
+    /// A percussion staff has no key signature.
+    private let isPercussion: Bool
     private var bars: [Bar] = []
     private var verses: [String] = []
     private var words: [String] = []
@@ -48,10 +52,12 @@ extension ABCWriter {
     private var before: [String] = []
     private var perLine: Int?
 
-    init(voice: Voice, unit: Fraction, meter: Meter) {
+    init(voice: Voice, unit: Fraction, meter: Meter, key: KeySignature, isPercussion: Bool) {
       self.voice = voice
       self.unit = unit
       self.meter = meter
+      self.key = isPercussion ? .cMajor : key
+      self.isPercussion = isPercussion
     }
 
     consuming func run(_ diagnostics: inout [DSLDiagnostic]) -> WrittenVoice {
@@ -102,6 +108,7 @@ extension ABCWriter {
         case is SystemBreak:
           if !bars.isEmpty { bars[bars.count - 1].breakAfter = true }
         case let key as Key:
+          if !isPercussion { self.key = key.value }
           pendingFields += "[K:\(ABCWriter.key(key.value))]"
         case let time as TimeSignature:
           meter = time.value
@@ -111,9 +118,9 @@ extension ABCWriter {
         case let clef as Clef:
           pendingFields += "[K:clef=\(ABCWriter.clef(clef.value))]"
         case let lyrics as Lyrics:
-          verses.append(lyrics.text)
+          verses.append(ABCWriter.text(lyrics.text))
         case let text as Verses:
-          words.append(text.text)
+          words += text.text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map { ABCWriter.text($0) }
         case let accompaniment as Accompaniment:
           pendingDirectives += accompaniment.lines(eighths: ABCWriter.eighths(meter), inBody: true)
         case let text as TextBlock:
@@ -163,7 +170,8 @@ extension ABCWriter {
         components.removeLast()
       }
       var writer = MeasureWriter(unit: unit, octave: measure.octave ?? voice.octave ?? ABCWriter.defaultOctave,
-                                 meter: meter, voice: voice.id, measure: bars.count + 1)
+                                 meter: meter, voice: voice.id, measure: bars.count + 1,
+                                 accidentals: BarAccidentals(key: key))
       writer.write(components)
       bar.body = writer.text
       bar.close = writer.pending + bar.close

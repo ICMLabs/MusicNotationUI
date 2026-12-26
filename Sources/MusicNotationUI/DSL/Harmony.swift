@@ -110,6 +110,7 @@ public struct Progression: Sendable {
   private static func note(_ pitch: Pitch, in key: KeySignature) -> Note {
     let wanted = pitch.accidental?.semitoneOffset ?? 0
     let accidental: Accidental? = wanted == key.alteration(of: pitch.step) ? nil : (pitch.accidental ?? .natural)
-    return Note(pitch.step, accidental: accidental, octave: pitch.octave + Note.middleCOctave)
+    let note = Note(pitch.step, accidental: accidental, octave: pitch.octave + Note.middleCOctave)
+    return accidental == nil ? note.keyAccidental() : note
   }
 }

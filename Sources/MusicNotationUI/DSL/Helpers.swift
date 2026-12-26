@@ -29,7 +29,23 @@ extension Note {
   /// augmented fourth. Spelled from the MIDI number where that would need more than a double accidental.
   public func transposed(by semitones: Int) -> Note {
     guard semitones != 0 else { return self }
-    return moved(to: Note.transpose(pitch(), by: semitones))
+    let from = pitch(), target = Note.transpose(from, by: semitones)
+    var copy = moved(to: target)
+    // A worked-out note is moved for good; one written by hand once its bar and key are known (BarAccidentals).
+    if reading != .exact {
+      var origin = origin ?? Origin(step: step, accidental: accidental)
+      origin.octaves += target.octave - from.octave
+      origin.semitones.append(semitones)
+      copy.origin = origin
+    }
+    return copy
+  }
+
+  /// The note as worked out by a helper: with no accidental it is a natural, whatever came before it in the bar.
+  func exact() -> Note {
+    var copy = self
+    copy.reading = .exact
+    return copy
   }
 
   /// Letter steps for each semitone count within the octave: the interval a transposition is spelled as.
@@ -65,7 +81,7 @@ public extension Chord {
 
   /// A chord of `quality` on `root`: `Chord(.dom7, root: .g3)`.
   init(_ quality: ChordQuality, root: Pitch, length: NoteLength? = nil) {
-    self.init(notes: quality.pitches(root: root).map { Note($0) }, length: length)
+    self.init(notes: quality.pitches(root: root).map { Note($0).exact() }, length: length)
   }
 
   /// A chord of `quality` on a root letter: `Chord(.minor, root: .a, octave: 3)`. Without an octave, the root
@@ -74,7 +90,7 @@ public extension Chord {
        length: NoteLength? = nil) {
     let base = Pitch(step: root, accidental: accidental, octave: 0)
     let notes = quality.pitches(root: base).map { pitch -> any ChordComponent in
-      let note = Note(pitch.step, accidental: pitch.accidental, octave: octave.map { $0 + pitch.octave })
+      let note = Note(pitch.step, accidental: pitch.accidental, octave: octave.map { $0 + pitch.octave }).exact()
       return octave == nil ? note.octave(by: pitch.octave) : note
     }
     self.init(notes: notes, length: length)
@@ -102,7 +118,7 @@ public extension Measure {
 }
 
 public extension Voice {
-  /// The voice with every note `semitones` up (or down). The key signature is not changed.
+  /// The voice with every note `semitones` up (or down) from what it sounds in its key. The key signature is not changed.
   func transposed(by semitones: Int) -> Voice {
     var copy = self
     copy.components = NoteMapping.mapVoice(components) { $0.transposed(by: semitones) }
@@ -342,7 +358,7 @@ public struct Scale: MeasureComponent, Hashable {
       pitch = Note.transpose(base, by: semitones)
     }
     if semitoneShift != 0 { pitch = Note.transpose(pitch, by: semitoneShift) }
-    let note = Note(pitch.step, accidental: pitch.accidental, octave: octave.map { $0 + pitch.octave })
+    let note = Note(pitch.step, accidental: pitch.accidental, octave: octave.map { $0 + pitch.octave }).exact()
     return octave == nil ? note.octave(by: pitch.octave) : note
   }
 
@@ -754,10 +770,12 @@ public extension Notes {
 }
 
 extension Note {
-  /// The note with no written accidental, so the key signature gives it.
+  /// The note with no written accidental, so the key signature gives it, whatever came before it in the bar.
   func keyAccidental() -> Note {
     var copy = self
     copy.accidental = nil
+    copy.origin = nil
+    copy.reading = .inKey
     return copy
   }
 }

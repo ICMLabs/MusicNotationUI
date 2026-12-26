@@ -18,6 +18,10 @@ public struct Note: MeasureComponent, ChordComponent {
   var scientificOctave: Int?
   /// Octaves added by ``octave(by:)``, after the octave is resolved.
   var octaveShift = 0
+  /// What no accidental means: as written by hand, unless a helper worked the note out.
+  var reading = Reading.written
+  /// The note it was transposed from, if any.
+  var origin: Origin?
   var duration: NoteLength?
   var marks: [NoteMark] = []
 

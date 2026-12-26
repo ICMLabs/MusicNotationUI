@@ -13,8 +13,9 @@ package struct ScoreLayout: Sendable {
     let key = LayoutCache.Key(abc: abc, options: options)
     if let hit = await LayoutCache.shared.value(for: key) { return hit }
     let rendering = try Engine.shared.render(abc: abc, options: options)
-    let layout = ScoreLayout(rendering: rendering,
-                             drawing: ScoreDrawing(svg: rendering.svg, systemTops: rendering.systems.map { CGFloat($0.top) }))
+    let drawing = ScoreDrawing(svg: rendering.svg, systemTops: rendering.systems.map { CGFloat($0.top) })
+    guard drawing.isComplete else { throw EngineError.badOutput }
+    let layout = ScoreLayout(rendering: rendering, drawing: drawing)
     await LayoutCache.shared.store(layout, for: key)
     return layout
   }
@@ -126,7 +127,7 @@ public struct ScoreView: View {
   nonisolated static func accessibilityLabel(abc: String) -> String {
     let title = abc.split(whereSeparator: \.isNewline)
       .first { $0.hasPrefix("T:") }
-      .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces) }
+      .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\%", with: "%") }
     return title.map { "Sheet music: \($0)" } ?? "Sheet music"
   }
 }
