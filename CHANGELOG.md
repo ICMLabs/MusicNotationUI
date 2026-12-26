@@ -6,6 +6,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-26
+
 ### Breaking
 
 - A kind of chord has one short name, as a chart writes it. A number is a kind by itself: `5`, `6`, `7`, `9`, `11`, `13`
