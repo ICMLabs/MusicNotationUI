@@ -136,7 +136,7 @@ public struct Chord: MeasureComponent, ExpressibleByArrayLiteral {
   var marks: [NoteMark] = []
 
   /// Creates a chord from notes. The chord's length is the chord's, not its notes'.
-  public init(length: NoteLength? = nil, @ChordBuilder _ builder: () -> [any ChordComponent]) {
+  public init(_ length: NoteLength? = nil, @ChordBuilder _ builder: () -> [any ChordComponent]) {
     self.init(notes: builder(), length: length)
   }
 
@@ -201,7 +201,7 @@ public struct Tuplet: MeasureComponent {
 ///
 /// ```swift
 /// Grace(main: Note(.d)) { Note(.e).sixteenth }
-/// Grace(main: Chord(.major, root: .c4), slashed: true) { Note(.b3) }
+/// Grace(main: Chord(.c4, .major), slashed: true) { Note(.b3) }
 /// ```
 public struct Grace: MeasureComponent {
   /// The grace notes.

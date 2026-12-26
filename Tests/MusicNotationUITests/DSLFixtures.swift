@@ -58,7 +58,7 @@ enum DSLFixtures {
     Title("Chords"); Key(.fMajor); TimeSignature(4, 4)
     Voice("1") {
       Measure { Chord { Note(.f); Note(.a); Note(.c, octave: 5) }.half; Chord([.e4, .g4, .b4.flat, .c5]).half }
-      Measure { Chord(length: .quarter) { Note(.d); Note(.f) }; Chord([.c4, .e4]); Chord([.f4, .a4, .c5]).half }
+      Measure { Chord(.quarter) { Note(.d); Note(.f) }; Chord([.c4, .e4]); Chord([.f4, .a4, .c5]).half }
     }
   }
 

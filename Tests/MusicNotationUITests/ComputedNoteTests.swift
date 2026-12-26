@@ -67,18 +67,18 @@ private func heard(_ key: KeySignature = .cMajor, @MeasureBuilder _ notes: () ->
     for key in [KeySignature.cMajor, .gMajor, .eFlatMajor] {
       for tonic in [Pitch.c4, .f4, .a3, .b3, .d4.flat, .f4.sharp, .a4.flat] {
         for direction in [Direction.up, .upAndDown] {
-          let scale = Scale(kind, tonic: tonic).direction(direction)
+          let scale = Scale(tonic, kind).direction(direction)
           #expect(try heard(key) { scale.sixteenth } == scale.pitches.map(\.midiNoteNumber), "\(tonic) in \(key)")
           #expect(try heard(key) { scale.sixteenth.transposed(by: 3) } == scale.pitches.map { $0.midiNoteNumber + 3 })
         }
       }
     }
-    #expect(try heard { Scale(.chromatic, tonic: .c4).first(8).eighth } == [60, 61, 62, 63, 64, 65, 66, 67])
+    #expect(try heard { Scale(.c4, .chromatic).first(8).eighth } == [60, 61, 62, 63, 64, 65, 66, 67])
   }
 
   @Test func chordsByNameAndProgressionsSoundTheirOwnPitches() throws {
-    #expect(try heard { Chord(.major, root: .d4).half; Chord(.minor, root: .d4).half } == [62, 66, 69, 62, 65, 69])
-    #expect(try heard { Chord(.major, root: .d, octave: 4).half; Chord(.minor, root: .d, octave: 4).half } == [62, 66, 69, 62, 65, 69])
+    #expect(try heard { Chord(.d4, .major).half; Chord(.d4, .minor).half } == [62, 66, 69, 62, 65, 69])
+    #expect(try heard { Chord(.d, .major, octave: 4).half; Chord(.d, .minor, octave: 4).half } == [62, 66, 69, 62, 65, 69])
     let progression = try #require(Progression(romanNumerals: "V/V IV", in: .cMajor))
     #expect(try heard { for chord in progression.chords { chord.half } } == [62, 66, 69, 65, 69, 72])
     let motif = Notes(.d4).transposed(steps: 2, in: .cMajor)
@@ -89,7 +89,7 @@ private func heard(_ key: KeySignature = .cMajor, @MeasureBuilder _ notes: () ->
   @Test func aHandWrittenAccidentalStillCarries() throws {
     let score = Score { Voice { Measure { Note(.f4.sharp); Note(.f4); Note(.f4.natural); Note(.f4) } } }
     #expect(score.abc.contains("^F2 F2 =F2 F2"))
-    #expect(try heard { Scale(.major, tonic: .d4).first(3); Note(.f4) } == [62, 64, 66, 66])
+    #expect(try heard { Scale(.d4, .major).first(3); Note(.f4) } == [62, 64, 66, 66])
   }
 }
 

@@ -24,7 +24,7 @@ public extension Notes {
 
 public extension Chord {
   /// First inversion: the lowest note moved up an octave, so the next one (the third, in a close triad) is in the
-  /// bass. `Chord(.major, root: .c4).inversion1` is E4 G4 C5.
+  /// bass. `Chord(.c4, .major).inversion1` is E4 G4 C5.
   var inversion1: Chord { inverted(1) }
   /// Second inversion: the two lowest notes moved up an octave.
   var inversion2: Chord { inverted(2) }
@@ -35,7 +35,7 @@ public extension Chord {
   /// symbol on the chord gets the bass after a slash, so `"C"` becomes `"C/E"`.
   ///
   /// ```swift
-  /// Chord(.major, root: .c4).chordSymbol("C").over(.e3).whole   // C/E: E3 under C4 E4 G4
+  /// Chord(.c4, .major).chordSymbol("C").over(.e3).whole   // C/E: E3 under C4 E4 G4
   /// ```
   func over(_ bass: Pitch) -> Chord {
     var low = bass

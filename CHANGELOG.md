@@ -6,6 +6,19 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Breaking
+
+- A chord or a scale names its root first, as a chord symbol is read, and a chord's length needs no label. The old forms are
+  gone, so rewrite them:
+
+| Before | Now |
+|---|---|
+| `Chord(.dom7, root: .g3)` | `Chord(.g3, .dom7)` |
+| `Chord(.maj7, root: .b, accidental: .flat)` | `Chord(.b.flat, .maj7)` |
+| `Chord(.major, root: .c, length: .half)`, `Chord(length: .half) { … }` | `Chord(.c, .major, .half)`, `Chord(.half) { … }` |
+| `Scale(.dorian, tonic: .d)` | `Scale(.d, .dorian)` |
+| `Scale(.major, tonic: .b, accidental: .flat)` | `Scale(.b.flat, .major)` |
+
 ### Fixed
 
 - Transposed music, scales, chords by quality and Roman-numeral progressions play the notes they should when a letter comes
@@ -41,6 +54,9 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ### Added
 
+- Shorter forms beside the long ones: `Measure(.g4, .b4, .d5, .b4).quarter` for a bar that is one run of notes, and
+  `Note(.d5).grace(.c5)` for grace notes that are only pitches. Both take letters too, `Measure(.d, .f.sharp, .a).half`.
+- `.length(_:)`, `.quarter` and the rest on a `Measure` set the length of what states none in it.
 - A `tuplet-timing` warning in `Score.diagnostics` for a tuplet of mixed lengths, which abcjs plays out of time with the other
   voices. The MIDI stays abcjs's; `Docs/KNOWN-ABCJS-ISSUES.md` has a workaround.
 

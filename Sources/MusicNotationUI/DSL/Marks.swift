@@ -100,7 +100,7 @@ extension Chord: NoteMarkable {
   }
 }
 
-/// A note, chord or rest whose length can be set with `.quarter`, `.dotted` and the like.
+/// A note, chord, rest, run of notes or measure whose length can be set with `.quarter`, `.dotted` and the like.
 public protocol LengthSettable: Sendable {
   /// This element with the given length.
   func length(_ length: NoteLength) -> Self

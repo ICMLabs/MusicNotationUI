@@ -21,13 +21,13 @@ import Testing
   }
 
   @Test func inversionsMoveTheLowestNotesUp() {
-    #expect(Chord(.major, root: .c4).inversion1.pitches == [.e4, .g4, .c5])
-    #expect(Chord(.major, root: .c4).inversion2.pitches == [.g4, .c5, .e5])
-    #expect(Chord(.dom7, root: .g3).inversion3.pitches == [.f4, .g4, .b4, .d5])
+    #expect(Chord(.c4, .major).inversion1.pitches == [.e4, .g4, .c5])
+    #expect(Chord(.c4, .major).inversion2.pitches == [.g4, .c5, .e5])
+    #expect(Chord(.g3, .dom7).inversion3.pitches == [.f4, .g4, .b4, .d5])
   }
 
   @Test func slashBassGoesUnderTheChordAndIntoTheSymbol() {
-    let chord = Chord(.major, root: .c4).chordSymbol("C").over(.e5)
+    let chord = Chord(.c4, .major).chordSymbol("C").over(.e5)
     #expect(chord.pitches == [.e3, .c4, .e4, .g4])
     let abc = Score { Voice("1") { Measure { chord.whole } } }.abc
     #expect(abc.contains("\"C/E\""))

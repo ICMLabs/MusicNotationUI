@@ -105,7 +105,8 @@ In Xcode choose File ▸ Add Package Dependencies and enter the repository URL, 
 
 and depend on the `MusicNotationUI` product.
 
-Upgrading? Version 0.8 gives `TextAnnotation`, `.textDecoration(_:)` and `TextBlock`'s alignment shorter names: the
+Upgrading? The next version puts the root first in `Chord(.g3, .dom7)` and `Scale(.d, .dorian)`; the old forms are gone.
+Version 0.8 gives `TextAnnotation`, `.textDecoration(_:)` and `TextBlock`'s alignment shorter names: the
 [CHANGELOG](CHANGELOG.md) lists them. From 0.3, see also
 [Migrating to 0.4](Sources/MusicNotationUI/MusicNotationUI.docc/MigratingTo0.4.md).
 

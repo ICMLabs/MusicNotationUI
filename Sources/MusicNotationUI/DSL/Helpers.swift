@@ -79,16 +79,21 @@ public extension Chord {
   /// The chord's pitches, an unstated octave taken as 4.
   var pitches: [Pitch] { noteList.map { $0.pitch() } }
 
-  /// A chord of `quality` on `root`: `Chord(.dom7, root: .g3)`.
-  init(_ quality: ChordQuality, root: Pitch, length: NoteLength? = nil) {
+  /// A chord of `quality` on `root`, as a chord symbol is read: `Chord(.g3, .dom7)`, `Chord(.c4, .major, .half)`.
+  init(_ root: Pitch, _ quality: ChordQuality, _ length: NoteLength? = nil) {
     self.init(notes: quality.pitches(root: root).map { Note($0).exact() }, length: length)
   }
 
-  /// A chord of `quality` on a root letter: `Chord(.minor, root: .a, octave: 3)`. Without an octave, the root
+  /// A chord of `quality` on a root letter: `Chord(.a, .minor, octave: 3)`. Without an octave, the root
   /// takes the measure's or voice's, and the other notes stack above it.
-  init(_ quality: ChordQuality, root: Step, accidental: Accidental? = nil, octave: Int? = nil,
-       length: NoteLength? = nil) {
-    let base = Pitch(step: root, accidental: accidental, octave: 0)
+  init(_ root: Step, _ quality: ChordQuality, _ length: NoteLength? = nil, octave: Int? = nil) {
+    self.init(NoteLetter(root), quality, length, octave: octave)
+  }
+
+  /// A chord of `quality` on a letter with its accidental: `Chord(.b.flat, .maj7)`.
+  @_disfavoredOverload
+  init(_ root: NoteLetter, _ quality: ChordQuality, _ length: NoteLength? = nil, octave: Int? = nil) {
+    let base = Pitch(step: root.step, accidental: root.accidental, octave: 0)
     let notes = quality.pitches(root: base).map { pitch -> any ChordComponent in
       let note = Note(pitch.step, accidental: pitch.accidental, octave: octave.map { $0 + pitch.octave }).exact()
       return octave == nil ? note.octave(by: pitch.octave) : note
@@ -312,8 +317,8 @@ public enum ChordSize: Int, Sendable, Hashable, CaseIterable {
 /// A scale written out as notes, one per degree, when placed in a ``Measure``.
 ///
 /// ```swift
-/// Measure { Scale(.major, tonic: .c).eighth }                 // C D E F G A B C
-/// Measure { Scale(.minorPentatonic, tonic: .a, octave: 4).quarter.direction(.down).first(4) }
+/// Measure { Scale(.c, .major).eighth }                 // C D E F G A B C
+/// Measure { Scale(.a, .minorPentatonic, octave: 4).quarter.direction(.down).first(4) }
 /// ```
 public struct Scale: MeasureComponent, Hashable {
   /// The scale's pattern.
@@ -337,16 +342,20 @@ public struct Scale: MeasureComponent, Hashable {
   var semitoneShift = 0
   var marks: [NoteMark] = []
 
-  /// A scale from a tonic pitch: `Scale(.major, tonic: .d4)`.
-  public init(_ kind: ScaleKind, tonic: Pitch) {
-    self.init(kind, tonic: tonic.step, accidental: tonic.accidental, octave: tonic.octave + Note.middleCOctave)
+  /// A scale from a tonic pitch: `Scale(.d4, .major)`.
+  public init(_ tonic: Pitch, _ kind: ScaleKind) {
+    self.init(NoteLetter(tonic.step, tonic.accidental), kind, octave: tonic.octave + Note.middleCOctave)
   }
 
-  /// A scale from a tonic letter: `Scale(.dorian, tonic: .d)`.
-  public init(_ kind: ScaleKind, tonic: Step, accidental: Accidental? = nil, octave: Int? = nil) {
+  /// A scale from a tonic letter: `Scale(.d, .dorian)`.
+  public init(_ tonic: Step, _ kind: ScaleKind, octave: Int? = nil) { self.init(NoteLetter(tonic), kind, octave: octave) }
+
+  /// A scale from a letter with its accidental: `Scale(.b.flat, .major)`.
+  @_disfavoredOverload
+  public init(_ tonic: NoteLetter, _ kind: ScaleKind, octave: Int? = nil) {
     self.kind = kind
-    self.tonic = tonic
-    self.accidental = accidental
+    self.tonic = tonic.step
+    accidental = tonic.accidental
     self.octave = octave
   }
 
@@ -370,7 +379,7 @@ public struct Scale: MeasureComponent, Hashable {
   public var pitches: [Pitch] { notes.map { $0.pitch() } }
 
   /// The chord built on `degree` from the scale's own notes, every other note stacked up: a diatonic chord.
-  /// `Scale(.major, tonic: .c).chord(on: .fifth, size: .seventh)` is G B D F. It takes the scale's octave and
+  /// `Scale(.c, .major).chord(on: .fifth, size: .seventh)` is G B D F. It takes the scale's octave and
   /// length; a degree past the scale's size wraps.
   public func chord(on degree: ScaleDegree, size: ChordSize = .triad) -> Chord {
     let count = kind.intervals.count
@@ -718,7 +727,7 @@ public extension Chord {
   func arpeggiate(step: NoteLength? = nil) -> ArpeggiatedChord { ArpeggiatedChord(chord: self, step: step) }
 
   /// The chord written out as single notes, one after another, in `direction`: an arpeggio.
-  /// `Chord(.major, root: .c4).arpeggio(.up, .eighth)` is C4 E4 G4 in eighths.
+  /// `Chord(.c4, .major).arpeggio(.up, .eighth)` is C4 E4 G4 in eighths.
   /// - Parameters:
   ///   - direction: ``Direction/up`` from the lowest note, ``Direction/down`` from the highest, or
   ///     ``Direction/upAndDown`` up and back with the top note once.

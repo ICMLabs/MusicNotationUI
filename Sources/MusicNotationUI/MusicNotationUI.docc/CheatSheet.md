@@ -44,7 +44,7 @@ Putting something at the wrong level is a compile error that says where it belon
 | `Rest()`, `Rest(.half)`, `Rest(measures: 2)` | rests |
 | `Chord([.c4, .e4, .g4])`, `Chord { … }` | chords |
 | `Tuplet(3, inTimeOf: 2) { … }` | tuplets |
-| `Grace(main: …) { … }` | grace notes |
+| `Note(.d5).grace(.c5)`, `Grace(main: …) { … }` | grace notes |
 | `.tied()` | a tie to the next note |
 
 See <doc:WritingNotes>.
@@ -78,8 +78,9 @@ See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 | Write | For |
 |---|---|
 | `Notes(.c, .d, .e).eighth` | a run of notes |
-| `Scale(.major, tonic: .d4)` | a scale |
-| `Chord(.dom7, root: .g3)` | a chord by quality |
+| `Measure(.g4, .b4, .d5, .b4).quarter` | a bar that is one run of notes |
+| `Scale(.d4, .major)` | a scale |
+| `Chord(.g3, .dom7)` | a chord by quality |
 | `.inversion1`, `.over(.e3)` | an inversion, a slash chord |
 | `.c4 + .majorThird` | a pitch an interval away |
 | `PitchSet(.c4, .e4, .g4)` | a set of pitches to combine and move |

@@ -6,15 +6,15 @@ plain notes, so the result looks and plays as if you had written every note your
 ## Scales, chords and arpeggios
 
 ```swift
-Measure { Scale(.major, tonic: .d4).eighth }
-Measure { Scale(.minorPentatonic, tonic: .a3).eighth.first(6); Rest(.quarter) }
-Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggio(.up, .eighth); Rest(.eighth) }
+Measure { Scale(.d4, .major).eighth }
+Measure { Scale(.a3, .minorPentatonic).eighth.first(6); Rest(.quarter) }
+Measure { Chord(.g3, .dom7).half.arpeggiate(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
 ```
 
 - ``Scale`` takes a ``ScaleKind`` (major and minor forms, the modes, pentatonics, blues, whole-tone and others) and
   a tonic. `.direction(_:)`, `.octaves(_:)`, `.first(_:)` and `.from(_:)` shape it, and
   `chord(on:size:)` builds a chord on a degree.
-- `Chord(_:root:)` builds a chord from a quality: `.major`, `.minor`, `.dom7`, `.maj7`, `.min7`, `.dim7`, `.sus4`
+- `Chord(_:_:)` builds a chord from a quality: `.major`, `.minor`, `.dom7`, `.maj7`, `.min7`, `.dim7`, `.sus4`
   and more.
 - `.arpeggiate()` rolls a chord with a wavy line. `.arpeggio(_:_:)` writes it out as single notes, in a
   ``Direction`` (`.up`, `.down` or `.upAndDown`), and returns a ``Notes`` run, so `.staccato()`, `.lyrics(_:)` and

@@ -116,6 +116,7 @@ Tempo(116, beat: .dottedQuarter)
 - ``Chord``
 - ``NoteLength``
 - ``LengthSettable``
+- ``NoteLetter``
 
 ### Groups
 
