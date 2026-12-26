@@ -5,12 +5,12 @@ Pitches, lengths, rests, chords, tuplets, grace notes, ties and lyrics, and the 
 ## Pitches
 
 A ``Note`` takes a letter, with an optional accidental and octave. Octaves are scientific: middle C is in octave 4,
-which is where a note goes when nothing says otherwise. A pitch constant such as `.c4` or `.e4.flat` says the same
+which is where a note goes when nothing says otherwise. A pitch constant such as `.c4` or `.eb4` says the same
 thing in one word.
 
 ```swift
 Measure { Note(.c); Note(.d, octave: 5); Note(.b, octave: 3); Note(.f, accidental: .sharp) }
-Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
+Measure { Note(.c4); Note(.eb4); Note(.gs4); Note(.c5) }
 ```
 
 ![Notes at several pitches.](doc-pitches)
@@ -19,7 +19,7 @@ Inside a measure or a chord, the pitch name alone is the note, as SwiftUI's `.bu
 the type. Lengths and accidentals chain on, and `.rest(_:)` and `.chord(_:)` work the same way:
 
 ```swift
-Measure { .c4; .e4; .f4.sharp.half }
+Measure { .c4; .e4; .fs4.half }
 Measure { .chord(.c4, .e4, .g4); .g4; .rest(.half) }
 Measure { Chord { .c4; .e4; .g4 } }
 ```
@@ -87,7 +87,7 @@ Lyrics("Hap-py birth-day to you")
 
 ![A melody with lyrics.](doc-lyrics)
 
-To put a syllable on one note, use `.lyric("la")`.
+To put a syllable on one note, use `.lyric("la")`. Spaces in it stay under that note, and `.lyric("")` leaves the note without.
 
 ## Header fields
 
@@ -116,6 +116,7 @@ Tempo(116, beat: .dottedQuarter)
 - ``Chord``
 - ``NoteLength``
 - ``LengthSettable``
+- ``NoteLetter``
 
 ### Groups
 

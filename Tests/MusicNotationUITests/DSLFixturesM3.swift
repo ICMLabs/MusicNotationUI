@@ -123,11 +123,11 @@ extension DSLFixtures {
   static let scales = Score {
     Title("Scales"); TimeSignature(4, 4)
     Voice("1") {
-      Measure { Scale(.major, tonic: .d4).eighth }
-      Measure { Scale(.harmonicMinor, tonic: .a, octave: 4).eighth.direction(.down) }
-      Measure { Scale(.majorPentatonic, tonic: .g4).eighth.octaves(2).first(8) }
-      Measure { Scale(.dorian, tonic: .d, octave: 4).quarter.from(.third).first(4) }
-      Measure { Scale(.major, tonic: .c4).chord(on: .fifth, size: .seventh).whole }
+      Measure { Scale(.d4, .major).eighth }
+      Measure { Scale(.a, .harmonicMinor, octave: 4).eighth.direction(.down) }
+      Measure { Scale(.g4, .majorPentatonic).eighth.octaves(2).first(8) }
+      Measure { Scale(.d, .dorian, octave: 4).quarter.from(.third).first(4) }
+      Measure { Scale(.c4, .major).chord(on: .fifth, size: .seventh).whole }
     }
   }
 

@@ -10,6 +10,9 @@ new spelling. Nothing that compiles unchanged draws or plays differently, with o
 ``ScorePlayer/mutedVoices`` and ``ScorePlayer/soloedVoices`` now apply at once while playing, instead of at the next
 `play`.
 
+Later versions changed some names again: see the
+[changelog](https://github.com/ICMLabs/MusicNotationUI/blob/main/CHANGELOG.md).
+
 ## New
 
 - Your own components: a type that adopts ``ComposedComponent`` stands for its `body`, written with the builder of
@@ -19,7 +22,7 @@ new spelling. Nothing that compiles unchanged draws or plays differently, with o
 - `Voice { … }` makes a voice without a name; the score numbers it.
 - `Score.font(_:for:)` sets the font of several kinds of text at once.
 - ``Grace`` takes a ``Chord`` as its main note, and `slashed: true` draws an acciaccatura:
-  `Grace(main: Chord(.major, root: .c4), slashed: true) { Note(.b3) }`.
+  `Grace(main: Chord(.c4, .major), slashed: true) { Note(.b3) }`.
 - A ``RhythmicNotes`` (what `pattern.notes(…)` makes) takes the note modifiers: `.staccato()`, `.f`, `.tied()`.
 - ``Origin`` takes any string, or a `LocalizedStringResource` looked up in your app's string catalog.
 

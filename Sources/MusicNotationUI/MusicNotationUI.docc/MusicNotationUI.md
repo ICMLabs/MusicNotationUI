@@ -25,8 +25,10 @@ struct TuneView: View {
 }
 ```
 
-The drawing and the sound come from abcts, a TypeScript port of abcjs, running in JavaScriptCore. They match
-abcjs 6.7.3 exactly.
+The drawing and the sound come from abcts, a TypeScript port of abcjs, running in JavaScriptCore. A score is drawn as
+abcjs 6.7.3 draws it, and its MIDI file is abcjs's. ``ScorePlayer`` plays those notes on the instruments built into the package.
+[Known abcjs issues](https://github.com/ICMLabs/MusicNotationUI/blob/main/Docs/KNOWN-ABCJS-ISSUES.md) lists the behavior
+you may run into, and the one place the drawing differs.
 
 ## Topics
 
@@ -38,6 +40,7 @@ abcjs 6.7.3 exactly.
 - ``Score``
 - ``ScoreView``
 - ``ScorePlayer``
+- ``PlayButton``
 
 ### Writing music
 

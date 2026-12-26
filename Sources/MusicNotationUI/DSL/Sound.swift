@@ -307,7 +307,7 @@ public extension InstrumentSound {
 }
 
 public extension Voice {
-  /// The voice played on a General MIDI instrument (`%%MIDI program`).
+  /// The voice played on a General MIDI instrument.
   func instrument(_ instrument: InstrumentSound) -> Voice { self.instrument(program: instrument.rawValue) }
 
   /// The voice played on General MIDI program `program` (0–127, 0 = Acoustic Grand Piano).
@@ -331,8 +331,8 @@ public extension Voice {
   }
 }
 
-/// How loud the notes are by where they fall in the bar: the first beat, the other strong beats, the rest
-/// (`%%MIDI beat`). Put it straight in the score.
+/// How loud the notes are by where they fall in the bar: the first beat, the other strong beats, the rest.
+/// Put it straight in the score.
 ///
 /// ```swift
 /// BeatAccents(downbeat: 110, strong: 90, other: 70)
@@ -361,7 +361,7 @@ public struct BeatAccents: HeaderComponent {
 
   private init(off: Void) { values = nil }
 
-  /// No accents: every note at the strong-beat velocity (`%%MIDI nobeataccents`).
+  /// No accents: every note at the strong-beat velocity.
   public static let off = BeatAccents(off: ())
 
   var line: String {
@@ -370,7 +370,7 @@ public struct BeatAccents: HeaderComponent {
   }
 }
 
-/// The bass-and-chord part abcts plays from the chord symbols in the music (ABC's "gchord").
+/// The bass-and-chord part played from the chord symbols in the music.
 ///
 /// ```swift
 /// Key(.gMajor); TimeSignature(3, 4); Accompaniment(.waltz, bass: .acousticBass, chords: .acousticGuitarNylon)
@@ -379,12 +379,12 @@ public struct BeatAccents: HeaderComponent {
 /// ```
 ///
 /// Placed straight in the score it sets the whole tune; in a ``Voice`` it changes the accompaniment from the next
-/// measure on. It plays; it draws nothing. abcts plays every slot as an eighth note, so a slot longer than an
+/// measure on. It plays; it draws nothing. Every slot plays as an eighth note, so a slot longer than an
 /// eighth sounds as an eighth followed by silence.
 public struct Accompaniment: HeaderComponent, VoiceComponent {
   /// A comping pattern by name.
   public enum Style: Sendable, Hashable {
-    /// The meter's own pattern: abcts's built-in boom-chick for that meter.
+    /// The meter's own pattern: the usual boom-chick for that meter.
     case boomChick
     /// Oom-pah-pah: the bass on the first third of the bar, the chord on the second and third.
     case waltz
@@ -468,8 +468,8 @@ public struct Accompaniment: HeaderComponent, VoiceComponent {
 
   /// A copy with the bass and chord velocities (0–127, clamped); `nil` keeps the one in force.
   /// - Parameters:
-  ///   - bass: The bass note's velocity (`%%MIDI bassvol`).
-  ///   - chords: The chord's velocity (`%%MIDI chordvol`).
+  ///   - bass: The bass note's velocity.
+  ///   - chords: The chord's velocity.
   public func velocity(bass: Int? = nil, chords: Int? = nil) -> Accompaniment {
     var copy = self
     if let bass { copy.bassVelocity = MIDIData.clamped(bass) }

@@ -28,7 +28,8 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
   /// Every fixture draws without an engine warning and without a DSL diagnostic.
   @Test(arguments: names) func renders(_ name: String) throws {
     let score = Self.score(name)
-    #expect(score.diagnostics.isEmpty, "\(score.diagnostics)")
+    // The dotted bar line in "barlines" is drawn plain.
+    #expect(score.diagnostics.map(\.code.rawValue) == (name == "barlines" ? ["dotted-barline"] : []), "\(score.diagnostics)")
     let rendering = try Engine.shared.render(abc: score.abc)
     #expect(rendering.warnings.isEmpty, "\(rendering.warnings)")
     #expect(rendering.svg.hasPrefix("<svg") && rendering.svg.count > 2_000)
@@ -133,7 +134,7 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
   }
 
   /// abcjs, like abcts: a non-percussion voice on the drum channel moves with the sound transpose; only a
-  /// `clef=perc` staff is exempt (`abc_midi_sequencer.js:171-173`). Documented in Docs/KNOWN-ABCJS-ISSUES.md.
+  /// `clef=perc` staff is exempt (`abc_midi_sequencer.js:171-173`). The DSL can't write such a voice.
   @Test func drumChannelWithoutPercussionClefTransposes() throws {
     let abc = "X:1\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\nV:1\nc d e f|\nV:2\n%%MIDI channel 10\nC D E F|\n"
     let drums = try Self.notes(abc, EngineOptions(soundTranspose: 2)).filter { $0.channel == 9 }
@@ -185,9 +186,12 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
   }
 
   @Test func helpersLowerToNotes() {
-    #expect(Scale(.major, tonic: .c4).pitches.map(\.midiNoteNumber) == [60, 62, 64, 65, 67, 69, 71, 72])
-    #expect(Scale(.blues, tonic: .a3).pitches.map(\.midiNoteNumber) == [57, 60, 62, 63, 64, 67, 69])
-    #expect(Chord(.dom7, root: .g3).pitches.map(\.midiNoteNumber) == [55, 59, 62, 65])
+    #expect(Scale(.c4, .major).pitches.map(\.midiNoteNumber) == [60, 62, 64, 65, 67, 69, 71, 72])
+    #expect(Scale(.a3, .blues).pitches.map(\.midiNoteNumber) == [57, 60, 62, 63, 64, 67, 69])
+    #expect(Chord(.g3, 7).pitches.map(\.midiNoteNumber) == [55, 59, 62, 65])
+    for (kind, midi) in [(5, [48, 55]), (6, [48, 52, 55, 57]), (9, [48, 52, 55, 58, 62]), (11, [48, 55, 58, 62, 65]), (13, [48, 52, 55, 58, 62, 69]), (69, [48, 52, 55, 57, 62])] as [(ChordQuality, [Int])] {
+      #expect(Chord(.c3, kind).pitches.map(\.midiNoteNumber) == midi)
+    }
     #expect(Note(.c, octave: 4).transposed(by: 6).pitch() == Pitch(step: .f, accidental: .sharp, octave: 0))
     let bad = RhythmPattern("q x 3(e e")
     #expect(bad.problems.count == 2)

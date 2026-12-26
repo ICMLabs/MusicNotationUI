@@ -73,6 +73,7 @@ public enum BarlineModel: String, Sendable, Codable, Hashable {
   case repeatEnd
   case repeatBoth
   case doubleRepeatStart
+  /// Drawn as a plain bar line in this edition, with a `dotted-barline` warning in ``Score/diagnostics``.
   case dotted
   case invisible
 }

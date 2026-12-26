@@ -99,25 +99,25 @@ package struct RomanFigure: Sendable {
     if let inversion = seventhFigures.firstIndex(of: figure) {
       let quality: ChordQuality? = switch mark {
       case "°", "o": .dim7
-      case "ø": .halfDim7
+      case "ø": .m7flat5
       case "+": upper ? augmentedSeventh : nil
-      case "maj", "M": upper ? .maj7 : .minMaj7
-      default: upper ? .dom7 : .min7
+      case "maj", "M": upper ? .maj7 : .mMaj7
+      default: upper ? 7 : .m7
       }
       return quality.map { ($0, inversion) }
     }
     if let inversion = triadFigures.firstIndex(of: figure) {
       let quality: ChordQuality? = switch mark {
       case "°", "o": .dim
-      case "ø": figure.isEmpty ? .halfDim7 : nil
+      case "ø": figure.isEmpty ? .m7flat5 : nil
       case "+": upper ? .aug : nil
-      case "": upper ? .major : .minor
+      case "": upper ? .major : .m
       default: nil
       }
       return quality.map { ($0, inversion) }
     }
     guard mark.isEmpty, figure == "add6" else { return nil }
-    return (upper ? .six : .minor6, 0)
+    return (upper ? 6 : .m6, 0)
   }
 }
 

@@ -92,7 +92,7 @@ public struct RhythmPattern: Sendable, Hashable, ExpressibleByStringLiteral {
   /// - Returns: The notes, rests and tuplets the pattern makes, to put in a ``Measure``.
   public func notes(_ pitches: Pitch...) -> RhythmicNotes { notes(pitches) }
 
-  /// The pattern's notes, its hits taking `pitches` in turn: `clave.notes(Scale(.major, tonic: .g).pitches)`.
+  /// The pattern's notes, its hits taking `pitches` in turn: `clave.notes(Scale(.g, .major).pitches)`.
   /// - Parameter pitches: The pitches for the hits, in order.
   /// - Returns: The notes, rests and tuplets the pattern makes, to put in a ``Measure``.
   public func notes(_ pitches: some Sequence<Pitch>) -> RhythmicNotes { filled(with: pitches.map { Note($0) }) }

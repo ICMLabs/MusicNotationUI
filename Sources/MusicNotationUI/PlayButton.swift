@@ -59,6 +59,8 @@ public struct PlayButton: View {
   @State private var started: String?
   /// Between the press and the music starting, while the score renders.
   @State private var starting = false
+  /// The last press, to call off while it is starting.
+  @State private var press: Task<Void, Never>?
 
   /// The symbol a play button shows when nothing names one.
   public static let defaultSystemImage = "play.fill"
@@ -123,12 +125,12 @@ public struct PlayButton: View {
     let busy = starting || Self.isBusy(player, playing: score.abc, started: started)
     Button {
       if busy {
-        starting = false
-        return player.stop()
+        return stop(player)
       }
       starting = true
-      Task { [player, score, play] in
+      press = Task { [player, score, play] in
         await Self.start(player, score, play.map { play in { try await play(player) } })
+        guard !Task.isCancelled else { return }  // stopped since, and maybe pressed again
         started = player.loaded?.abc
         starting = false
       }
@@ -145,9 +147,16 @@ public struct PlayButton: View {
       }
     }
     .onChange(of: score.abc) { old, _ in
-      if player.isPlaying, player.loaded?.abc == old { player.stop() }
+      if starting || (player.isPlaying && player.loaded?.abc == old) { stop(player) }
     }
-    .onDisappear { if self.player == nil, scoped == nil { own.stop() } }
+    .onDisappear { if self.player == nil, scoped == nil { stop(own) } }
+  }
+
+  /// Stops the music, or the press that is still starting it.
+  private func stop(_ player: ScorePlayer) {
+    press?.cancel()
+    starting = false
+    player.stop()
   }
 
   /// Plays `score` (or runs `play`), keeping why it failed in the player's ``ScorePlayer/lastError``.

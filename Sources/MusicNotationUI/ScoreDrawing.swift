@@ -39,6 +39,8 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
   package private(set) var viewBox: CGRect = .zero
   package private(set) var tiles: [Tile] = []
   package private(set) var ignored: [String: Int] = [:]
+  /// Whether the SVG was read to its end; if not, part or all of the drawing is missing.
+  package private(set) var isComplete = true
 
   package var itemCount: Int { tiles.reduce(0) { $0 + $1.items.count } }
 
@@ -53,14 +55,31 @@ package struct ScoreDrawing: @unchecked Sendable {  // CGPath is immutable once 
     let complete = parser.parse()
     viewBox = reader.viewBox
     ignored = reader.ignored
+    isComplete = complete
     if !complete { ignored["xml-error", default: 0] += 1 }  // the rest of the drawing is missing
     tiles = Self.tile(reader.items, viewBox: viewBox, systemTops: systemTops)
   }
 
-  /// abcjs writes an empty lyric syllable (`*`) as the HTML entity `&nbsp;`, which XML doesn't define and
-  /// `XMLParser` stops at. The numeric form is the same character.
+  /// The three ways abcjs's SVG isn't XML, put right; `XMLParser` stops at each. It writes an empty lyric syllable
+  /// (`*`) as the HTML entity `&nbsp;`, which XML doesn't define (the numeric form is the same character), it writes the
+  /// title's double quotes as they are inside `aria-label="…"`, and it keeps control characters, which XML forbids.
   package static func xmlSafe(_ svg: String) -> String {
-    svg.replacingOccurrences(of: "&nbsp;", with: "&#160;")
+    var svg = svg.replacingOccurrences(of: "&nbsp;", with: "&#160;")
+    svg.unicodeScalars.removeAll { scalar in
+      switch scalar.value {
+      case 0x9, 0xA, 0xD: false
+      case 0..<0x20, 0xFFFE, 0xFFFF: true
+      default: false
+      }
+    }
+    // The label ends at the last `" width="` of the root tag, and a title's own `<` is escaped, so the tag ends at the next.
+    if let label = svg.range(of: "aria-label=\""),
+       let tag = svg[label.upperBound...].firstIndex(of: "<"),
+       let end = svg.range(of: "\" width=\"", options: .backwards, range: label.upperBound..<tag) {
+      let value = label.upperBound..<end.lowerBound
+      svg.replaceSubrange(value, with: svg[value].replacingOccurrences(of: "\"", with: "&quot;"))
+    }
+    return svg
   }
 
   /// Bands run from one system's top to the next; each item goes to the band holding its middle.
