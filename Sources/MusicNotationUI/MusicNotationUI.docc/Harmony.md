@@ -57,7 +57,7 @@ under a chord and adds it to the chord symbol after a slash:
 
 ```swift
 Measure { Chord(.c4, .major).quarter; Chord(.c4, .major).inversion1; Chord(.c4, .major).inversion2; Rest() }
-Measure { Chord(.c4, .major).chordSymbol("C").over(.e3).half; Chord(.g3, .dom7).chordSymbol("G7").over(.b2).half }
+Measure { Chord(.c4, .major).chordSymbol("C").over(.e3).half; Chord(.g3, 7).chordSymbol("G7").over(.b2).half }
 ```
 
 ## Progressions

@@ -77,8 +77,8 @@ private func heard(_ key: KeySignature = .cMajor, @MeasureBuilder _ notes: () ->
   }
 
   @Test func chordsByNameAndProgressionsSoundTheirOwnPitches() throws {
-    #expect(try heard { Chord(.d4, .major).half; Chord(.d4, .minor).half } == [62, 66, 69, 62, 65, 69])
-    #expect(try heard { Chord(.d, .major, octave: 4).half; Chord(.d, .minor, octave: 4).half } == [62, 66, 69, 62, 65, 69])
+    #expect(try heard { Chord(.d4, .major).half; Chord(.d4, .m).half } == [62, 66, 69, 62, 65, 69])
+    #expect(try heard { Chord(.d, .major, octave: 4).half; Chord(.d, .m, octave: 4).half } == [62, 66, 69, 62, 65, 69])
     let progression = try #require(Progression(romanNumerals: "V/V IV", in: .cMajor))
     #expect(try heard { for chord in progression.chords { chord.half } } == [62, 66, 69, 65, 69, 72])
     let motif = Notes(.d4).transposed(steps: 2, in: .cMajor)

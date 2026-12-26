@@ -232,7 +232,7 @@ enum DocExamples {
     Voice {
       Measure { Scale(.d4, .major).eighth }
       Measure { Scale(.a3, .minorPentatonic).eighth.first(6); Rest(.quarter) }
-      Measure { Chord(.g3, .dom7).half.arpeggiate(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
+      Measure { Chord(.g3, 7).half.arpeggiate(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
       Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
       Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
     }
@@ -290,7 +290,7 @@ enum DocExamples {
     TimeSignature(4, 4)
     Voice {
       Measure { Chord(.c4, .major).quarter; Chord(.c4, .major).inversion1; Chord(.c4, .major).inversion2; Rest() }
-      Measure { Chord(.c4, .major).chordSymbol("C").over(.e3).half; Chord(.g3, .dom7).chordSymbol("G7").over(.b2).half }
+      Measure { Chord(.c4, .major).chordSymbol("C").over(.e3).half; Chord(.g3, 7).chordSymbol("G7").over(.b2).half }
     }
   }
 
@@ -337,7 +337,7 @@ enum DocExamples {
 
   static let migratedArpeggios = Score {
     Voice {
-      Measure { Chord(.c4, .major).arpeggio(.upAndDown, .eighth).staccato(); Chord(.a3, .minor).arpeggio(.up, .eighth) }
+      Measure { Chord(.c4, .major).arpeggio(.upAndDown, .eighth).staccato(); Chord(.a3, .m).arpeggio(.up, .eighth) }
     }
   }
 

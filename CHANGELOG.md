@@ -8,12 +8,21 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ### Breaking
 
+- A kind of chord has one short name, as a chart writes it. A number is a kind by itself: `5`, `6`, `7`, `9`, `11`, `13`
+  and `69`.
+
+| Before | Now |
+|---|---|
+| `.dom7`, `.dom9`, `.six`, `.power` | `7`, `9`, `6`, `5` |
+| `.minor`, `.min7`, `.min9`, `.minor6`, `.minMaj7` (chords) | `.m`, `.m7`, `.m9`, `.m6`, `.mMaj7` |
+| `.halfDim7`, `.dimHalf`, `.sus` | `.m7flat5`, `.sus4` |
+
 - A chord or a scale names its root first, as a chord symbol is read, and a chord's length needs no label. The old forms are
   gone, so rewrite them:
 
 | Before | Now |
 |---|---|
-| `Chord(.dom7, root: .g3)` | `Chord(.g3, .dom7)` |
+| `Chord(.dom7, root: .g3)` | `Chord(.g3, 7)` |
 | `Chord(.maj7, root: .b, accidental: .flat)` | `Chord(.b.flat, .maj7)` |
 | `Chord(.major, root: .c, length: .half)`, `Chord(length: .half) { … }` | `Chord(.c, .major, .half)`, `Chord(.half) { … }` |
 | `Scale(.dorian, tonic: .d)` | `Scale(.d, .dorian)` |

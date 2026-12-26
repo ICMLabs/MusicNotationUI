@@ -118,7 +118,7 @@ every run modifier (`.staccato()`, `.lyrics(_:)`, `.transposed(by:)`). The ``Sca
 After:
 
 ```swift
-Measure { Chord(.c4, .major).arpeggio(.upAndDown, .eighth).staccato(); Chord(.a3, .minor).arpeggio(.up, .eighth) }
+Measure { Chord(.c4, .major).arpeggio(.upAndDown, .eighth).staccato(); Chord(.a3, .m).arpeggio(.up, .eighth) }
 ```
 
 ## Harmony and rhythm

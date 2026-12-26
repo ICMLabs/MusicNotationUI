@@ -79,12 +79,12 @@ public extension Chord {
   /// The chord's pitches, an unstated octave taken as 4.
   var pitches: [Pitch] { noteList.map { $0.pitch() } }
 
-  /// A chord of `quality` on `root`, as a chord symbol is read: `Chord(.g3, .dom7)`, `Chord(.c4, .major, .half)`.
+  /// A chord of `quality` on `root`, as a chord symbol is read: `Chord(.g3, 7)`, `Chord(.c4, .major, .half)`.
   init(_ root: Pitch, _ quality: ChordQuality, _ length: NoteLength? = nil) {
     self.init(notes: quality.pitches(root: root).map { Note($0).exact() }, length: length)
   }
 
-  /// A chord of `quality` on a root letter: `Chord(.a, .minor, octave: 3)`. Without an octave, the root
+  /// A chord of `quality` on a root letter: `Chord(.a, .m, octave: 3)`. Without an octave, the root
   /// takes the measure's or voice's, and the other notes stack above it.
   init(_ root: Step, _ quality: ChordQuality, _ length: NoteLength? = nil, octave: Int? = nil) {
     self.init(NoteLetter(root), quality, length, octave: octave)

@@ -22,7 +22,7 @@ import Testing
   @Test func theRootComesFirst() {
     #expect(Chord(.b.flat, .maj7, octave: 3).pitches == Chord(.b3.flat, .maj7).pitches)
     #expect(Chord(.c4, .major).pitches == [.c4, .e4, .g4])
-    #expect(abc { Measure { Chord(.g, .dom7, .whole) } } == abc { Measure { Chord(.g, .dom7).whole } })
+    #expect(abc { Measure { Chord(.g, 7, .whole) } } == abc { Measure { Chord(.g, 7).whole } })
     #expect(Scale(.b.flat, .major, octave: 4).pitches == Scale(.b4.flat, .major).pitches)
   }
 

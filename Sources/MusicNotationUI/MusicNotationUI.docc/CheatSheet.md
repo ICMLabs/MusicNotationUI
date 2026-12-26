@@ -80,7 +80,7 @@ See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 | `Notes(.c, .d, .e).eighth` | a run of notes |
 | `Measure(.g4, .b4, .d5, .b4).quarter` | a bar that is one run of notes |
 | `Scale(.d4, .major)` | a scale |
-| `Chord(.g3, .dom7)` | a chord by quality |
+| `Chord(.g3, 7)` | a chord by quality |
 | `.inversion1`, `.over(.e3)` | an inversion, a slash chord |
 | `.c4 + .majorThird` | a pitch an interval away |
 | `PitchSet(.c4, .e4, .g4)` | a set of pitches to combine and move |

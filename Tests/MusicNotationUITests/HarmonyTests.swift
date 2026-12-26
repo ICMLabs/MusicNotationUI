@@ -23,7 +23,7 @@ import Testing
   @Test func inversionsMoveTheLowestNotesUp() {
     #expect(Chord(.c4, .major).inversion1.pitches == [.e4, .g4, .c5])
     #expect(Chord(.c4, .major).inversion2.pitches == [.g4, .c5, .e5])
-    #expect(Chord(.g3, .dom7).inversion3.pitches == [.f4, .g4, .b4, .d5])
+    #expect(Chord(.g3, 7).inversion3.pitches == [.f4, .g4, .b4, .d5])
   }
 
   @Test func slashBassGoesUnderTheChordAndIntoTheSymbol() {

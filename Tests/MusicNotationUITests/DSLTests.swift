@@ -187,7 +187,10 @@ private let goldens = URL(fileURLWithPath: #filePath).deletingLastPathComponent(
   @Test func helpersLowerToNotes() {
     #expect(Scale(.c4, .major).pitches.map(\.midiNoteNumber) == [60, 62, 64, 65, 67, 69, 71, 72])
     #expect(Scale(.a3, .blues).pitches.map(\.midiNoteNumber) == [57, 60, 62, 63, 64, 67, 69])
-    #expect(Chord(.g3, .dom7).pitches.map(\.midiNoteNumber) == [55, 59, 62, 65])
+    #expect(Chord(.g3, 7).pitches.map(\.midiNoteNumber) == [55, 59, 62, 65])
+    for (kind, midi) in [(5, [48, 55]), (6, [48, 52, 55, 57]), (9, [48, 52, 55, 58, 62]), (11, [48, 55, 58, 62, 65]), (13, [48, 52, 55, 58, 62, 69]), (69, [48, 52, 55, 57, 62])] as [(ChordQuality, [Int])] {
+      #expect(Chord(.c3, kind).pitches.map(\.midiNoteNumber) == midi)
+    }
     #expect(Note(.c, octave: 4).transposed(by: 6).pitch() == Pitch(step: .f, accidental: .sharp, octave: 0))
     let bad = RhythmPattern("q x 3(e e")
     #expect(bad.problems.count == 2)

@@ -18,7 +18,7 @@ let helpersScore = Score {
   Voice("1") {
     Measure { Scale(.d4, .major).eighth }
     Measure { Scale(.a3, .blues).eighth.first(6); Rest(.quarter) }
-    Measure { Chord(.g3, .dom7).half.arpeggiate(); Chord([.c4, .e4, .g4, .c5]).arpeggio(.up, .eighth) }
+    Measure { Chord(.g3, 7).half.arpeggiate(); Chord([.c4, .e4, .g4, .c5]).arpeggio(.up, .eighth) }
     Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
     Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
     Measure { RhythmPattern("q. q. q").notes(.c4, .e4, .g4) }
