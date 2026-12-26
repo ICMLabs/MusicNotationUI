@@ -73,7 +73,8 @@ public extension NoteMarkable {
   func tied(_ isActive: Bool = true) -> Self { isActive ? marked(NoteMark(.tie)) : self }
   /// A chord symbol above the note: `"G"`, `"Am7"`.
   func chordSymbol(_ text: String) -> Self { marked(NoteMark(.chordSymbol(text))) }
-  /// A lyric syllable under the note. Notes without one in the voice get none.
+  /// A lyric syllable under the note, spaces included; an empty one leaves the note without. Notes without one in the
+  /// voice get none.
   func lyric(_ text: String) -> Self { marked(NoteMark(.lyric(text))) }
 
   private func decorated(_ name: String, _ isActive: Bool) -> Self {
@@ -99,7 +100,7 @@ extension Chord: NoteMarkable {
   }
 }
 
-/// A note, chord or rest whose length can be set with `.quarter`, `.dotted` and the like.
+/// A note, chord, rest, run of notes or measure whose length can be set with `.quarter`, `.dotted` and the like.
 public protocol LengthSettable: Sendable {
   /// This element with the given length.
   func length(_ length: NoteLength) -> Self

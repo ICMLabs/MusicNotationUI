@@ -4,6 +4,81 @@ All notable changes to MusicNotationUI are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, a minor version may break the API.
 
+## [Unreleased]
+
+### Breaking
+
+- A kind of chord has one short name, as a chart writes it. A number is a kind by itself: `5`, `6`, `7`, `9`, `11`, `13`
+  and `69`.
+
+| Before | Now |
+|---|---|
+| `.dom7`, `.dom9`, `.six`, `.power` | `7`, `9`, `6`, `5` |
+| `.minor`, `.min7`, `.min9`, `.minor6`, `.minMaj7` (chords) | `.m`, `.m7`, `.m9`, `.m6`, `.mMaj7` |
+| `.halfDim7`, `.dimHalf`, `.sus` | `.m7flat5`, `.sus4` |
+
+- A chord or a scale names its root first, as a chord symbol is read, and a chord's length needs no label. The old forms are
+  gone, so rewrite them:
+
+| Before | Now |
+|---|---|
+| `Chord(.dom7, root: .g3)` | `Chord(.g3, 7)` |
+| `Chord(.maj7, root: .b, accidental: .flat)` | `Chord(.bb, .maj7)` |
+| `Chord(.major, root: .c, length: .half)`, `Chord(length: .half) { … }` | `Chord(.c, .major, .half)`, `Chord(.half) { … }` |
+| `Scale(.dorian, tonic: .d)` | `Scale(.d, .dorian)` |
+| `Scale(.major, tonic: .b, accidental: .flat)` | `Scale(.bb, .major)` |
+
+### Fixed
+
+- Transposed music, scales, chords by quality and Roman-numeral progressions play the notes they should when a letter comes
+  twice in a bar: `Scale(.chromatic, tonic: .c4)` played C♯ twice instead of C♯ and D. A natural is now written wherever an
+  accidental before it in the bar, or the key signature, would change the note. An accidental you write yourself still
+  lasts to the end of its bar.
+- `transposed(by:)` moves every note from what it sounds in its key and bar. In D major `Note(.f)` is F♯, so up a tone it is
+  G♯; it was G. If you put music written for C under another key and transposed it to fit, write its naturals
+  (`.f4.natural`), or leave the key out.
+- A double quote in a title no longer gives a blank score, an empty PDF and an SVG that isn't XML; nor does a control
+  character in any text. This is the one place `toSVG()` differs from abcjs, see `Docs/KNOWN-ABCJS-ISSUES.md`.
+- `toPDF()` returns `nil`, and `ScoreView` says the tune could not be drawn, when a drawing can't be read to its end.
+- `%` in a title, words, a chord symbol, lyrics or a voice's name no longer removes the text or music after it, and a line
+  break in them no longer adds notes or ends the header: it is written as a space.
+- Stop, or leaving the page, during a score's loading keeps it from starting; pause holds it at its start until
+  `resume()`; and a second `play` replaces the first. The `play` that was called off throws `CancellationError`.
+- `mutedVoices` and `soloedVoices` work for a voice whose name has a space, for a score with one voice, and when they are
+  set while the score loads.
+- `Fine()`, `Segno()`, `Coda()`, `DaCapo()`, `DalSegno()` and `Words(_:)` at the end of a repeated bar, or of an ending, are drawn.
+  They were left out.
+- Endings written inside a `Repeat` play once each: `Repeat { C; Ending(1) { D }; Ending(2) { E } }; F` plays C D C E F. It
+  played C again before F. The last ending no longer has a repeat sign.
+- `MusicGroup` and `Phrase`: `.length(_:)` reaches chords and rests, and `.staccato()`, `.accent()`, `.tenuto()` and `.marcato()` reach
+  chords. They were skipped, so a chord or rest without a length took another one and moved what came after it.
+  `augmented(by:)` and `diminished(by:)` on a list of components change chords and rests too.
+- `.lyric("Hello there")` stays under one note, and `.lyric("")` leaves its note without a syllable. Both moved the syllables after them.
+- `ScoreView` always ends up with its latest score: a long one still being drawn no longer replaces the one after it, and
+  a tune that can't be drawn no longer leaves the one before it on screen.
+- `ScoreView` lights the notes of a score drawn with a `visualTranspose`.
+- The page stays responsive while a long score's sound is written, at the start and when voices are muted or soloed.
+- A phone call on iPhone and iPad, and a change of output that stops the sound, pause the player. When `resume()` can't
+  start the sound, the player stays paused and `lastError` says why; `lastError` also tells of a failed mute or solo.
+
+### Added
+
+- Short names for sharps and flats: `.fs5` for `.f5.sharp`, `.bb4` for `.b4.flat`, and `.fs`, `.bb` with no octave. They work
+  wherever a pitch, a letter or a note's name does. `.sharp` and `.flat` stay.
+- Shorter forms beside the long ones: `Measure(.g4, .b4, .d5, .b4).quarter` for a bar that is one run of notes, and
+  `Note(.d5).grace(.c5)` for grace notes that are only pitches. Both take letters too, `Measure(.d, .fs, .a).half`.
+- `.length(_:)`, `.quarter` and the rest on a `Measure` set the length of what states none in it.
+- A `tuplet-timing` warning in `Score.diagnostics` for a tuplet of mixed lengths, which abcjs plays out of time with the other
+  voices. The MIDI stays abcjs's; `Docs/KNOWN-ABCJS-ISSUES.md` has a workaround.
+- A `dotted-barline` warning for `.barline(.dotted)`, which is drawn as a plain bar line.
+
+### Documentation
+
+- `RenderOptions.visualTranspose` moves the drawing only, not the sound, and the `Tuplet` and `MusicGroup` examples are right.
+- Known abcjs issues lists only what the DSL can write, with Swift examples. The guides say that this package doesn't read ABC
+  text, and the README's pictures and the migration guides are up to date.
+- On iPhone and iPad your app owns the audio session: set `.playback` to play through the silent switch.
+
 ## [0.8.0] - 2026-12-25
 
 ### Breaking

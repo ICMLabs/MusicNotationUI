@@ -3,6 +3,7 @@
 // Every Swift block in the documentation's articles is copied from this file, and `DocExamplesTests` checks that it
 // still is. So each example compiles, and each score below renders without a diagnostic.
 
+import AVFoundation
 import Foundation
 import MusicNotationUI
 import SwiftUI
@@ -60,13 +61,13 @@ enum DocExamples {
   static let pitches = Score {
     Voice {
       Measure { Note(.c); Note(.d, octave: 5); Note(.b, octave: 3); Note(.f, accidental: .sharp) }
-      Measure { Note(.c4); Note(.e4.flat); Note(.g4.sharp); Note(.c5) }
+      Measure { Note(.c4); Note(.eb4); Note(.gs4); Note(.c5) }
     }
   }
 
   static let shorthand = Score {
     Voice {
-      Measure { .c4; .e4; .f4.sharp.half }
+      Measure { .c4; .e4; .fs4.half }
       Measure { .chord(.c4, .e4, .g4); .g4; .rest(.half) }
       Measure { Chord { .c4; .e4; .g4 } }
     }
@@ -229,9 +230,9 @@ enum DocExamples {
   static let helpers = Score {
     TimeSignature(4, 4)
     Voice {
-      Measure { Scale(.major, tonic: .d4).eighth }
-      Measure { Scale(.minorPentatonic, tonic: .a3).eighth.first(6); Rest(.quarter) }
-      Measure { Chord(.dom7, root: .g3).half.arpeggiate(); Chord(.major, root: .c4).arpeggio(.up, .eighth); Rest(.eighth) }
+      Measure { Scale(.d4, .major).eighth }
+      Measure { Scale(.a3, .minorPentatonic).eighth.first(6); Rest(.quarter) }
+      Measure { Chord(.g3, 7).half.arpeggiate(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
       Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
       Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
     }
@@ -288,8 +289,8 @@ enum DocExamples {
   static let inversions = Score {
     TimeSignature(4, 4)
     Voice {
-      Measure { Chord(.major, root: .c4).quarter; Chord(.major, root: .c4).inversion1; Chord(.major, root: .c4).inversion2; Rest() }
-      Measure { Chord(.major, root: .c4).chordSymbol("C").over(.e3).half; Chord(.dom7, root: .g3).chordSymbol("G7").over(.b2).half }
+      Measure { Chord(.c4, .major).quarter; Chord(.c4, .major).inversion1; Chord(.c4, .major).inversion2; Rest() }
+      Measure { Chord(.c4, .major).chordSymbol("C").over(.e3).half; Chord(.g3, 7).chordSymbol("G7").over(.b2).half }
     }
   }
 
@@ -336,7 +337,7 @@ enum DocExamples {
 
   static let migratedArpeggios = Score {
     Voice {
-      Measure { Chord(.major, root: .c4).arpeggio(.upAndDown, .eighth).staccato(); Chord(.minor, root: .a3).arpeggio(.up, .eighth) }
+      Measure { Chord(.c4, .major).arpeggio(.upAndDown, .eighth).staccato(); Chord(.a3, .m).arpeggio(.up, .eighth) }
     }
   }
 
@@ -437,6 +438,13 @@ func docMigratedRhythm() -> Score {
     }
   }
 }
+
+#if os(iOS)
+  /// The audio session example.
+  func docSessionExample() throws {
+    try AVAudioSession.sharedInstance().setCategory(.playback)
+  }
+#endif
 
 /// The export example.
 func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {

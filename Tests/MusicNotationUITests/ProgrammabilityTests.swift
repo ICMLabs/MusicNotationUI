@@ -113,14 +113,14 @@ private enum Part: CaseIterable { case melody, bass }
   }
 
   @Test func scaleDirectionIsOneModifier() {
-    #expect(Scale(.major, tonic: .c, octave: 4).direction(.down).direction == .down)
+    #expect(Scale(.c, .major, octave: 4).direction(.down).direction == .down)
   }
 
   @Test func graceNotesBeforeAChordAndSlashed() throws {
     let score = Score {
       Voice {
         Measure {
-          Grace(main: Chord(.major, root: .c4)) { Note(.b3) }
+          Grace(main: Chord(.c4, .major)) { Note(.b3) }
           Grace(main: Note(.d4), slashed: true) { Note(.e4) }
           Note(.c4).half
         }

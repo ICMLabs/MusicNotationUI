@@ -30,13 +30,17 @@ extension ABCWriter {
     private(set) var isMultiMeasureRest = false
     /// The pitches the measure sounds, in the order written: notes, chord tones, grace notes and overlay layers.
     private(set) var sounded: [Pitch] = []
+    private var accidentals: BarAccidentals
+    /// The written length of every note, chord and rest so far.
+    private var lengths: [Fraction] = []
 
-    init(unit: Fraction, octave: Int, meter: Meter, voice: String, measure: Int) {
+    init(unit: Fraction, octave: Int, meter: Meter, voice: String, measure: Int, accidentals: BarAccidentals) {
       self.unit = unit
       self.octave = octave
       self.meter = meter
       self.voice = voice
       self.measure = measure
+      self.accidentals = accidentals
       current = unit
     }
 
@@ -69,6 +73,10 @@ extension ABCWriter {
         case let tuplet as Tuplet:
           writeTuplet(tuplet, scale: scale)
         case let grace as Grace:
+          // Before the main note, as they are written: an accidental on one carries to it.
+          let notes = grace.graceNotes.compactMap { $0 as? Note }.map { note in
+            pitch(note) + (note.duration.map { length(Fraction($0)) } ?? "")
+          }
           var token: Token
           let marks: [NoteMark]
           if let chord = grace.main as? Chord {
@@ -81,11 +89,7 @@ extension ABCWriter {
             diagnostics.append(ABCWriter.unsupported(grace.main, voice: voice, measure: measure))
             break
           }
-          let notes = grace.graceNotes.compactMap { $0 as? Note }.map { note in
-            pitch(note) + (note.duration.map { length(Fraction($0)) } ?? "")
-          }
           token.pre = "{" + (grace.slashed ? "/" : "") + notes.joined() + "}" + token.pre
-          sounded += grace.graceNotes.compactMap { ($0 as? Note)?.pitch(defaultOctave: octave) }
           append(token)
           syllables.append(lyric(marks))
         case let slur as Slur:
@@ -102,6 +106,7 @@ extension ABCWriter {
           if !tokens.isEmpty { tokens[tokens.count - 1].spaceAfter = true }
         case let barline as Barline:
           tokens.append(Token(text: " " + ABCWriter.barline(barline.value), spaceAfter: true))
+          accidentals = BarAccidentals(key: accidentals.key)
         case let text as Words:
           pending += quoted("^" + text.value)
         case is Segno: pending += "!segno!"
@@ -140,6 +145,7 @@ extension ABCWriter {
 
     /// Moves the clock by a written length; true when that lands on a beat, where the beam ends.
     private mutating func advance(_ duration: Fraction, scale: Fraction) -> Bool {
+      lengths.append(duration)
       position = position + duration * scale
       return (position / beat).den == 1
     }
@@ -154,7 +160,6 @@ extension ABCWriter {
     private mutating func noteToken(_ note: Note, chained: Bool, scale: Fraction) -> Token {
       let duration = resolve(note.duration, chained: chained)
       var token = Token(text: pitch(note) + length(duration), isNote: true)
-      sounded.append(note.pitch(defaultOctave: octave))
       decorate(&token, note.marks)
       token.spaceAfter = advance(duration, scale: scale)
       return token
@@ -166,8 +171,7 @@ extension ABCWriter {
       if notes.count != chord.notes.count {
         diagnostics.append(ABCWriter.unsupported(chord.notes.first { !($0 is Note) }!, voice: voice, measure: measure))
       }
-      var token = Token(text: "[" + notes.map(pitch).joined() + "]" + length(duration), isNote: true)
-      sounded += notes.map { $0.pitch(defaultOctave: octave) }
+      var token = Token(text: "[" + notes.map { pitch($0) }.joined() + "]" + length(duration), isNote: true)
       decorate(&token, chord.marks)
       token.spaceAfter = advance(duration, scale: scale)
       return token
@@ -189,22 +193,35 @@ extension ABCWriter {
     }
 
     private mutating func writeTuplet(_ tuplet: Tuplet, scale: Fraction) {
-      let start = tokens.count
+      let start = tokens.count, firstLength = lengths.count
       let inner = scale * Fraction(tuplet.inTimeOf, max(tuplet.count, 1))
       write(tuplet.components, scale: inner, chained: false)
       let timed = tokens[start...].filter { $0.isNote || $0.text.hasPrefix("z") }.count
       guard tokens.count > start else { return }
       for i in start..<tokens.count - 1 { tokens[i].spaceAfter = false }
       tokens[start].pre = "(\(tuplet.count):\(tuplet.inTimeOf):\(timed)" + tokens[start].pre
+      // abcjs ends such a tuplet after `count` times its first length, whatever its notes add up to.
+      let inside = lengths[firstLength...]
+      if inside.count == tuplet.count, let first = inside.first,
+         inside.reduce(.zero, +) != first * Fraction(tuplet.count, 1) {
+        diagnostics.append(DSLDiagnostic(
+          severity: .warning, code: DSLDiagnostic.Code.tupletTiming,
+          message: "the tuplet's lengths make it play too long or too short, so what follows it is out of time "
+            + "(Docs/KNOWN-ABCJS-ISSUES.md)",
+          voice: voice, measure: measure))
+      }
     }
 
     private mutating func writeOverlay(_ overlay: Overlay) {
-      let layers = overlay.layers.map { layer in
-        var writer = MeasureWriter(unit: unit, octave: octave, meter: meter, voice: voice, measure: measure)
+      // The first layer goes on from the notes before the overlay; every other one is a voice of its own.
+      let layers = overlay.layers.enumerated().map { i, layer in
+        var writer = MeasureWriter(unit: unit, octave: octave, meter: meter, voice: voice, measure: measure,
+                                   accidentals: i == 0 ? accidentals : BarAccidentals(key: accidentals.key))
         writer.write(layer.components)
         return writer
       }
-      guard let first = layers.first else { return }
+      guard let first = layers.first, let last = layers.last else { return }
+      accidentals = last.accidentals  // notes after it belong to the last layer
       position = position + first.position
       syllables += first.syllables
       diagnostics += layers.flatMap(\.diagnostics)
@@ -241,18 +258,27 @@ extension ABCWriter {
       token.pre += symbols + texts + decorations + staccato
     }
 
+    /// The note's own syllable, kept to one note: a space inside is `~` in ABC, and `*` skips the note.
     private func lyric(_ marks: [NoteMark]) -> String? {
-      for mark in marks { if case .lyric(let text) = mark.kind { return text } }
+      for mark in marks {
+        if case .lyric(let text) = mark.kind {
+          let words = ABCWriter.text(text).split(whereSeparator: \.isWhitespace)
+          return words.isEmpty ? "*" : words.joined(separator: "~")
+        }
+      }
       return nil
     }
 
     private func quoted(_ text: String) -> String {
-      "\"" + text.replacingOccurrences(of: "\"", with: "'") + "\""
+      "\"" + ABCWriter.text(text).replacingOccurrences(of: "\"", with: "'") + "\""
     }
 
-    /// Accidental, letter and octave marks: `^f'`, `_B,`.
-    func pitch(_ note: Note) -> String {
-      let accidental = switch note.accidental {
+    /// Accidental, letter and octave marks: `^f'`, `_B,`. Call it for each note, in the order they are written.
+    private mutating func pitch(_ note: Note) -> String {
+      let (written, sounding) = accidentals.spell(note, defaultOctave: octave)
+      // A plain note's own pitch: the range check reads it without its key.
+      sounded.append(note.origin == nil ? note.pitch(defaultOctave: octave) : sounding)
+      let accidental = switch written.accidental {
       case nil: ""
       case .sharp: "^"
       case .flat: "_"
@@ -262,8 +288,8 @@ extension ABCWriter {
       case .quarterSharp: "^/"
       case .quarterFlat: "_/"
       }
-      let octave = (note.scientificOctave ?? self.octave) + note.octaveShift - Note.middleCOctave
-      let letter = octave >= 1 ? note.step.rawValue : String(note.step.letter)
+      let octave = written.octave
+      let letter = octave >= 1 ? written.step.rawValue : String(written.step.letter)
       let marks = octave >= 1 ? String(repeating: "'", count: octave - 1) : String(repeating: ",", count: -octave)
       return accidental + letter + marks
     }

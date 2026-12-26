@@ -4,10 +4,10 @@ import CoreText
 import Foundation
 import AbctsEngine
 
-/// How a score is drawn. The open edition has one option, the transposition.
+/// How a score is drawn. This edition has one option, the transposition.
 public struct RenderOptions: Sendable {
-  /// Semitones to move the music by, drawing and sound together: `2` draws G major as A major and plays it a
-  /// tone higher. `nil` or 0 leaves it as written.
+  /// Semitones to move the drawing by: `2` draws G major as A major. `nil` or 0 leaves it as written. The sound doesn't
+  /// move; to hear it a tone higher too, play it with ``ScorePlayer/play(_:transpose:loop:countIn:)`` and `transpose: 2`.
   public var visualTranspose: Int?
 
   public init() {}
@@ -21,7 +21,8 @@ public extension Score {
     (try? Engine.shared.svg(abc: abc, options: options.engine)).map(ScoreDrawing.xmlSafe) ?? ""
   }
 
-  /// The score as a Standard MIDI File (format 1, 480 ticks per quarter), as the player plays it.
+  /// The score as a Standard MIDI File (format 1, 480 ticks per quarter). ``ScorePlayer`` plays its notes, but gives each voice
+  /// its own instrument, which the file can't always say: see Docs/KNOWN-ABCJS-ISSUES.md.
   func toMIDI() throws -> Data {
     try Engine.shared.midi(abc: abc)
   }
@@ -29,7 +30,9 @@ public extension Score {
   /// The score as a one-page vector PDF the size of the drawing, ink in black. `nil` if the engine fails.
   func toPDF(options: RenderOptions = RenderOptions()) -> Data? {
     let svg = toSVG(options: options)
-    return svg.isEmpty ? nil : ScoreExport.pdf(ScoreDrawing(svg: svg))
+    guard !svg.isEmpty else { return nil }
+    let drawing = ScoreDrawing(svg: svg)
+    return drawing.isComplete ? ScoreExport.pdf(drawing) : nil
   }
 }
 
@@ -44,7 +47,9 @@ package enum ScoreExport {
   }
 
   package static func pdf(abc: String, options: EngineOptions = EngineOptions()) throws -> Data {
-    pdf(ScoreDrawing(svg: try Engine.shared.svg(abc: abc, options: options)))
+    let drawing = ScoreDrawing(svg: try Engine.shared.svg(abc: abc, options: options))
+    guard drawing.isComplete else { throw EngineError.badOutput }
+    return pdf(drawing)
   }
 
   /// One page the size of the drawing: the paths filled and the text set with Core Text.

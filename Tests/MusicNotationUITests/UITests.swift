@@ -140,10 +140,22 @@ CDEF GABc|cBAG FEDC|CEGc cGEC|C8|]
     try await player.load(abc: twoSystems)
     let note = try #require(try await ScoreLayout.make(abc: twoSystems).rendering.notes.first)
     let mine = LayoutCache.Key(abc: twoSystems, options: EngineOptions())
-    #expect(ScoreView.lit([note], playing: player.loaded, shown: mine) == [note])
-    let other = LayoutCache.Key(abc: twoSystems + "\n", options: EngineOptions())
-    #expect(ScoreView.lit([note], playing: player.loaded, shown: other).isEmpty)
-    let transposed = LayoutCache.Key(abc: twoSystems, options: EngineOptions(transpose: 2))
-    #expect(ScoreView.lit([note], playing: player.loaded, shown: transposed).isEmpty)
+    func lit(_ shown: LayoutCache.Key) -> [NoteBox] {
+      ScoreView.lit([note], playing: player.loaded, shown: shown, drawn: [note])
+    }
+    #expect(lit(mine) == [note])
+    #expect(lit(LayoutCache.Key(abc: twoSystems + "\n", options: EngineOptions())).isEmpty)
+  }
+
+  /// A transposed drawing has other boxes: every sounding note finds its own there, in every fixture.
+  @Test(arguments: DSLFixtureTests.names) func lightsATransposedDrawing(_ name: String) throws {
+    let abc = DSLFixtureTests.score(name).abc, options = EngineOptions(transpose: 2)
+    let plain = try Engine.shared.render(abc: abc).notes, moved = try Engine.shared.render(abc: abc, options: options).notes
+    #expect(plain.count == moved.count)
+    let playing = LayoutCache.Key(abc: abc, options: EngineOptions()), shown = LayoutCache.Key(abc: abc, options: options)
+    for (a, b) in zip(plain, moved) {
+      #expect(ScoreView.lit([a], playing: playing, shown: shown, drawn: moved) == [b])
+      #expect(a.ms == b.ms)
+    }
   }
 }

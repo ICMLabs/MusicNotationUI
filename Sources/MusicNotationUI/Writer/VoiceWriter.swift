@@ -6,6 +6,8 @@ extension ABCWriter {
     /// Volta number and inline fields, written before the notes.
     var leading = ""
     var body = ""
+    /// Words and navigation marks after the last note, drawn at the bar line that ends the measure.
+    var endMarks = ""
     /// The bar line that ends the measure.
     var close = "|"
     /// A bar line the measure asked to start with; it replaces the previous measure's plain one.
@@ -40,6 +42,10 @@ extension ABCWriter {
     let voice: Voice
     let unit: Fraction
     var meter: Meter
+    /// The key in force.
+    private var key: KeySignature
+    /// A percussion staff has no key signature.
+    private let isPercussion: Bool
     private var bars: [Bar] = []
     private var verses: [String] = []
     private var words: [String] = []
@@ -48,10 +54,12 @@ extension ABCWriter {
     private var before: [String] = []
     private var perLine: Int?
 
-    init(voice: Voice, unit: Fraction, meter: Meter) {
+    init(voice: Voice, unit: Fraction, meter: Meter, key: KeySignature, isPercussion: Bool) {
       self.voice = voice
       self.unit = unit
       self.meter = meter
+      self.key = isPercussion ? .cMajor : key
+      self.isPercussion = isPercussion
     }
 
     consuming func run(_ diagnostics: inout [DSLDiagnostic]) -> WrittenVoice {
@@ -92,7 +100,12 @@ extension ABCWriter {
           walk(section.components, &diagnostics)
           guard bars.count > start else { break }
           bars[start].openRepeat = true
-          if !endingNext { closeRepeat(bars.count - 1) }
+          // Endings written inside: only one that is played again gets the end sign, and the music goes on after the last.
+          let endings = section.components.compactMap { $0 as? Ending }
+          let last = section.components.last is Ending ? endings.last : nil
+          if last.map({ endings.count == 1 || $0.numbers.count > 1 || endingNext }) ?? !endingNext {
+            closeRepeat(bars.count - 1)
+          }
         case let ending as Ending:
           let start = bars.count
           walk(ending.components, &diagnostics)
@@ -102,6 +115,7 @@ extension ABCWriter {
         case is SystemBreak:
           if !bars.isEmpty { bars[bars.count - 1].breakAfter = true }
         case let key as Key:
+          if !isPercussion { self.key = key.value }
           pendingFields += "[K:\(ABCWriter.key(key.value))]"
         case let time as TimeSignature:
           meter = time.value
@@ -111,9 +125,9 @@ extension ABCWriter {
         case let clef as Clef:
           pendingFields += "[K:clef=\(ABCWriter.clef(clef.value))]"
         case let lyrics as Lyrics:
-          verses.append(lyrics.text)
+          verses.append(ABCWriter.text(lyrics.text))
         case let text as Verses:
-          words.append(text.text)
+          words += text.text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map { ABCWriter.text($0) }
         case let accompaniment as Accompaniment:
           pendingDirectives += accompaniment.lines(eighths: ABCWriter.eighths(meter), inBody: true)
         case let text as TextBlock:
@@ -154,6 +168,12 @@ extension ABCWriter {
     private mutating func writeMeasure(_ measure: Measure, _ diagnostics: inout [DSLDiagnostic]) -> Bar {
       var components = measure.components
       var bar = Bar()
+      if components.contains(where: { ($0 as? Barline)?.value == .dotted }) {
+        diagnostics.append(DSLDiagnostic(
+          severity: .warning, code: DSLDiagnostic.Code.dottedBarline,
+          message: "a dotted bar line is drawn as a plain one (Docs/KNOWN-ABCJS-ISSUES.md)",
+          voice: voice.id, measure: bars.count + 1))
+      }
       if let first = components.first as? Barline {
         bar.open = ABCWriter.barline(first.value)
         components.removeFirst()
@@ -163,10 +183,11 @@ extension ABCWriter {
         components.removeLast()
       }
       var writer = MeasureWriter(unit: unit, octave: measure.octave ?? voice.octave ?? ABCWriter.defaultOctave,
-                                 meter: meter, voice: voice.id, measure: bars.count + 1)
+                                 meter: meter, voice: voice.id, measure: bars.count + 1,
+                                 accidentals: BarAccidentals(key: key))
       writer.write(components)
       bar.body = writer.text
-      bar.close = writer.pending + bar.close
+      bar.endMarks = writer.pending
       bar.syllables = writer.syllables
       bar.pitches = writer.sounded
       bar.duration = writer.position
@@ -208,7 +229,7 @@ extension ABCWriter {
     case .repeatEnd: ":|"
     case .repeatBoth: "::"
     case .doubleRepeatStart: "[|:"
-    case .dotted: "|"  // abcts reads `.|` as a staccato on the next note; drawn plain, see M2-REPORT
+    case .dotted: "|"  // abcts reads `.|` as a staccato on the next note; drawn plain, with a warning
     case .invisible: "[|]"
     }
   }

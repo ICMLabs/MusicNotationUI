@@ -13,8 +13,9 @@ package struct ScoreLayout: Sendable {
     let key = LayoutCache.Key(abc: abc, options: options)
     if let hit = await LayoutCache.shared.value(for: key) { return hit }
     let rendering = try Engine.shared.render(abc: abc, options: options)
-    let layout = ScoreLayout(rendering: rendering,
-                             drawing: ScoreDrawing(svg: rendering.svg, systemTops: rendering.systems.map { CGFloat($0.top) }))
+    let drawing = ScoreDrawing(svg: rendering.svg, systemTops: rendering.systems.map { CGFloat($0.top) })
+    guard drawing.isComplete else { throw EngineError.badOutput }
+    let layout = ScoreLayout(rendering: rendering, drawing: drawing)
     await LayoutCache.shared.store(layout, for: key)
     return layout
   }
@@ -88,17 +89,15 @@ public struct ScoreView: View {
       }
     }
     .task(id: LayoutCache.Key(abc: abc, options: options)) {
-      do {
-        layout = try await ScoreLayout.make(abc: abc, options: options)
-        failed = false
-      } catch {
-        failed = true
-      }
+      let made = try? await ScoreLayout.make(abc: abc, options: options)
+      guard !Task.isCancelled else { return }  // another tune has taken this one's place
+      layout = made
+      failed = made == nil
     }
   }
 
   /// Lights the notes `player` is sounding while it plays this view's score, and nothing while it plays another
-  /// one, so one player can serve a page of several scores.
+  /// one, so one player can serve a page of several scores. A view drawn with a `visualTranspose` lights its notes too.
   ///
   /// ```swift
   /// @State private var player = ScorePlayer()
@@ -114,19 +113,26 @@ public struct ScoreView: View {
 
   private var litNotes: [NoteBox] {
     guard let player = player ?? scopedPlayer else { return highlighted }
-    return Self.lit(player.activeNotes, playing: player.loaded, shown: LayoutCache.Key(abc: abc, options: options.drawing))
+    return Self.lit(player.activeNotes, playing: player.loaded, shown: LayoutCache.Key(abc: abc, options: options.drawing),
+                    drawn: layout?.rendering.notes ?? [])
   }
 
-  /// The player's sounding notes when it plays the tune this view draws, drawn the same way; otherwise none.
-  nonisolated static func lit(_ active: [NoteBox], playing: LayoutCache.Key?, shown: LayoutCache.Key) -> [NoteBox] {
-    playing == shown ? active : []
+  /// The player's sounding notes when it plays the tune this view draws; otherwise none. Drawn transposed, the notes have
+  /// other boxes, so they are found among those `drawn` by their place in the tune's text, which doesn't move.
+  nonisolated static func lit(_ active: [NoteBox], playing: LayoutCache.Key?, shown: LayoutCache.Key,
+                              drawn: [NoteBox]) -> [NoteBox] {
+    guard let playing, playing.abc == shown.abc else { return [] }
+    if playing == shown { return active }
+    return drawn.filter { note in
+      active.contains { $0.startChar == note.startChar && $0.staff == note.staff && $0.voice == note.voice }
+    }
   }
 
   /// "Sheet music: <first title>", as abcjs labels its SVG.
   nonisolated static func accessibilityLabel(abc: String) -> String {
     let title = abc.split(whereSeparator: \.isNewline)
       .first { $0.hasPrefix("T:") }
-      .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces) }
+      .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\%", with: "%") }
     return title.map { "Sheet music: \($0)" } ?? "Sheet music"
   }
 }

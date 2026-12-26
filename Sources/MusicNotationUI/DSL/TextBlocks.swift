@@ -7,9 +7,6 @@
 /// TextBlock("Play each line slowly first.")
 /// TextBlock("Verse 2\nThe second verse", .center)   // one text line per line
 /// ```
-///
-/// Each line is written as its own `%%text` (or `%%center`) line: abcts draws only the first line of a
-/// `%%begintext` block.
 public struct TextBlock: HeaderComponent, VoiceComponent {
   /// How the lines sit across the page.
   public enum Alignment: Sendable, Hashable {
@@ -42,7 +39,7 @@ public struct TextBlock: HeaderComponent, VoiceComponent {
   }
 }
 
-/// Extra space between systems, in points (at scale 1): `%%vskip`. It ends the line of music there.
+/// Extra space between systems, in points (at scale 1). It ends the line of music there.
 ///
 /// ```swift
 /// Measure { … }
@@ -50,8 +47,7 @@ public struct TextBlock: HeaderComponent, VoiceComponent {
 /// Measure { … }
 /// ```
 ///
-/// abcts draws the space only between systems, so the open edition takes it in a ``Voice``, not in the score's
-/// header.
+/// The space goes between two lines of music, so it is written in a ``Voice``, not in the score's header.
 public struct VerticalSpace: VoiceComponent {
   /// The space, in points.
   public let points: Double

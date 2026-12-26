@@ -51,6 +51,19 @@ is observable: `isPlaying` and `progress` update as it plays.
 The instruments and drums come from GeneralUser GS, the General MIDI SoundFont built into the package, on macOS and
 iPadOS alike.
 
+On iPhone and iPad the audio session is your app's: the player never sets it. With the system's own category the silent
+switch mutes the music. To play through it, set the category once, at launch:
+
+```swift
+try AVAudioSession.sharedInstance().setCategory(.playback)
+```
+
+A phone call, or a change of output that stops the sound (such as unplugged headphones), pauses the player:
+``ScorePlayer/isPaused`` turns true and ``ScorePlayer/resume()`` carries on from the same place. If the sound can't start again,
+the player stays paused and ``ScorePlayer/lastError`` says why.
+
+A `visualTranspose` in ``RenderOptions`` moves the drawing only. Give `play` the same number as `transpose` to hear it too.
+
 ## Exporting
 
 ```swift

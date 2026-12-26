@@ -51,7 +51,7 @@ import Testing
   #if os(macOS)
     /// Streaming from disk is off once an instrument is loaded, and stays off when another is: with it on, Apple's sampler
     /// can read outside its own memory.
-    @Test func aLoadedSamplerDoesNotStream() throws {
+    @Test @MainActor func aLoadedSamplerDoesNotStream() throws {
       let sampler = AVAudioUnitSampler()
       for instrument in [0, 48, ScorePlayer.drumKit] {
         ScorePlayer.loadInstrument(instrument, into: sampler)

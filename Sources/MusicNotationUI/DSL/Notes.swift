@@ -5,7 +5,7 @@
 /// ```swift
 /// Note(.c).quarter.staccato().mf
 /// Note(.f, accidental: .sharp, octave: 5).half
-/// Note(.d4.flat, .eighth)
+/// Note(.db4, .eighth)
 /// ```
 ///
 /// A note, chord or rest with no length takes the length of the one before it in the bar, so a length is written
@@ -18,6 +18,10 @@ public struct Note: MeasureComponent, ChordComponent {
   var scientificOctave: Int?
   /// Octaves added by ``octave(by:)``, after the octave is resolved.
   var octaveShift = 0
+  /// What no accidental means: as written by hand, unless a helper worked the note out.
+  var reading = Reading.written
+  /// The note it was transposed from, if any.
+  var origin: Origin?
   var duration: NoteLength?
   var marks: [NoteMark] = []
 
@@ -34,14 +38,14 @@ public struct Note: MeasureComponent, ChordComponent {
     duration = length
   }
 
-  /// Creates a note from a pitch constant such as `.c4` or `.d3.flat`. The octave is always stated; the length is
+  /// Creates a note from a pitch constant such as `.c4` or `.db3`. The octave is always stated; the length is
   /// the one before it.
   /// - Parameter pitch: The pitch.
   public init(_ pitch: Pitch) {
     self.init(pitch.step, accidental: pitch.accidental, octave: pitch.octave + Self.middleCOctave)
   }
 
-  /// Creates a note from a pitch constant with a length: `Note(.f5.sharp, .quarter)`.
+  /// Creates a note from a pitch constant with a length: `Note(.fs5, .quarter)`.
   /// - Parameters:
   ///   - pitch: The pitch.
   ///   - length: The note's length.
@@ -132,7 +136,7 @@ public struct Chord: MeasureComponent, ExpressibleByArrayLiteral {
   var marks: [NoteMark] = []
 
   /// Creates a chord from notes. The chord's length is the chord's, not its notes'.
-  public init(length: NoteLength? = nil, @ChordBuilder _ builder: () -> [any ChordComponent]) {
+  public init(_ length: NoteLength? = nil, @ChordBuilder _ builder: () -> [any ChordComponent]) {
     self.init(notes: builder(), length: length)
   }
 
@@ -176,8 +180,10 @@ public struct Barline: MeasureComponent {
 /// A tuplet: `count` notes in the time of `inTimeOf`.
 ///
 /// ```swift
-/// Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d); Note(.e) }
+/// Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d).eighth; Note(.e).eighth }
 /// ```
+///
+/// Write every length: a note without one takes the score's ``DefaultNoteLength``, not the length before it.
 public struct Tuplet: MeasureComponent {
   public let count: Int
   public let inTimeOf: Int
@@ -195,7 +201,7 @@ public struct Tuplet: MeasureComponent {
 ///
 /// ```swift
 /// Grace(main: Note(.d)) { Note(.e).sixteenth }
-/// Grace(main: Chord(.major, root: .c4), slashed: true) { Note(.b3) }
+/// Grace(main: Chord(.c4, .major), slashed: true) { Note(.b3) }
 /// ```
 public struct Grace: MeasureComponent {
   /// The grace notes.

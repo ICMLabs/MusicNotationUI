@@ -11,7 +11,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Select Xcode 26.3, the newest with Swift 6.2 (the package's minimum)
         run: |
           XCODE=$(ls -d /Applications/Xcode_26.3*.app 2>/dev/null | sort -V | tail -1)
@@ -20,6 +20,9 @@ jobs:
           swift --version
       - name: Build and test
         run: |
+          set -o pipefail
           swift build --build-tests
           swift test 2>&1 | tee test.log
           ! grep -qE "recorded an issue|failed after" test.log
+      - name: Build for iOS
+        run: xcodebuild build -scheme MusicNotationUI -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO

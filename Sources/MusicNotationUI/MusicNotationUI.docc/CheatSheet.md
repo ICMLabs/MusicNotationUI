@@ -1,6 +1,6 @@
 # Cheat sheet
 
-The whole DSL on one page, with a link to the article for each part.
+The DSL on one page, with a link to the article for each part.
 
 ## A complete score
 
@@ -37,15 +37,16 @@ Putting something at the wrong level is a compile error that says where it belon
 |---|---|
 | `Note(.c)` | C in the voice's octave (4 unless the voice or measure says otherwise) |
 | `Note(.c, octave: 5)`, `Note(.c5)` | C one octave up |
-| `Note(.f, accidental: .sharp)`, `Note(.e4.flat)` | accidentals |
-| `Measure { .c4; .e4.half; .f4.sharp; .rest(.quarter); .chord(.c4, .e4, .g4) }` | the short form: a pitch name is the note |
+| `Note(.f, accidental: .sharp)`, `Note(.eb4)` | accidentals |
+| `Measure { .c4; .e4.half; .fs4; .rest(.quarter); .chord(.c4, .e4, .g4) }` | the short form: a pitch name is the note |
 | `.whole` `.half` `.quarter` `.eighth` `.sixteenth` | lengths; a note with none takes the one before it |
 | `.dottedHalf`, `.dotted`, `.length(.custom(3, 4))` | dotted and other lengths |
 | `Rest()`, `Rest(.half)`, `Rest(measures: 2)` | rests |
 | `Chord([.c4, .e4, .g4])`, `Chord { … }` | chords |
 | `Tuplet(3, inTimeOf: 2) { … }` | tuplets |
-| `Grace(main: …) { … }` | grace notes |
+| `Note(.d5).grace(.c5)`, `Grace(main: …) { … }` | grace notes |
 | `.tied()` | a tie to the next note |
+| `Lyrics("Hap-py birth-day")`, `.lyric("la")` | words under a voice's notes, or under one note |
 
 See <doc:WritingNotes>.
 
@@ -70,6 +71,8 @@ See <doc:MarksAndDynamics>.
 | `GrandStaff { … }`, `StaffGroup(.bracket) { … }`, `Staff { … }` | several staves |
 | `.clef(.bass)`, `.instrument(.violin)` | a voice's clef and sound |
 | `SystemBreak()`, `Setting(.barsPerLine(2))`, `Setting(.staffWidth(500))` | line breaks and layout |
+| `.font("Georgia")`, `.font("Georgia", for: .title)` | the font of all the score's text, or of one kind |
+| `TextBlock("Play gently.")`, `Verses("…")` | text above or between lines, and verses after the music |
 
 See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 
@@ -78,8 +81,9 @@ See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 | Write | For |
 |---|---|
 | `Notes(.c, .d, .e).eighth` | a run of notes |
-| `Scale(.major, tonic: .d4)` | a scale |
-| `Chord(.dom7, root: .g3)` | a chord by quality |
+| `Measure(.g4, .b4, .d5, .b4).quarter` | a bar that is one run of notes |
+| `Scale(.d4, .major)` | a scale |
+| `Chord(.g3, 7)` | a chord by quality |
 | `.inversion1`, `.over(.e3)` | an inversion, a slash chord |
 | `.c4 + .majorThird` | a pitch an interval away |
 | `PitchSet(.c4, .e4, .g4)` | a set of pitches to combine and move |
@@ -101,6 +105,8 @@ See <doc:WritingHelpers>.
 | `ScoreView(score: tune)` | draw it |
 | `ScoreView(score: tune).highlighting(player)` | light the notes as they play |
 | `try await player.play(tune, transpose: 2, loop: true)` | play it |
+| `Accompaniment(.waltz)`, `BeatAccents(downbeat: 110)` | a band from the chord symbols, and louder strong beats |
 | `tune.toSVG()`, `tune.toMIDI()`, `tune.toPDF()` | export it |
+| `Image(music: .trebleClef)` | a music sign in your app's own text |
 
-See <doc:PlayingAndExporting>.
+See <doc:PlayingAndExporting> and <doc:MusicSignsInText>.
