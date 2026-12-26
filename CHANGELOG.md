@@ -24,6 +24,30 @@ All notable changes to MusicNotationUI are listed here. The format follows
   `resume()`; and a second `play` replaces the first. The `play` that was called off throws `CancellationError`.
 - `mutedVoices` and `soloedVoices` work for a voice whose name has a space, for a score with one voice, and when they are
   set while the score loads.
+- `Fine()`, `Segno()`, `Coda()`, `DaCapo()`, `DalSegno()` and `Words(_:)` at the end of a repeated bar, or of an ending, are drawn.
+  They were left out.
+- Endings written inside a `Repeat` play once each: `Repeat { C; Ending(1) { D }; Ending(2) { E } }; F` plays C D C E F. It
+  played C again before F. The last ending no longer has a repeat sign.
+- `MusicGroup` and `Phrase`: `.length(_:)` reaches chords and rests, and `.staccato()`, `.accent()`, `.tenuto()` and `.marcato()` reach
+  chords. They were skipped, so a chord or rest without a length took another one and moved what came after it.
+  `augmented(by:)` and `diminished(by:)` on a list of components change chords and rests too.
+- `.lyric("Hello there")` stays under one note, and `.lyric("")` leaves its note without a syllable. Both moved the syllables after them.
+- `ScoreView` always ends up with its latest score: a long one still being drawn no longer replaces the one after it, and
+  a tune that can't be drawn no longer leaves the one before it on screen.
+- `ScoreView` lights the notes of a score drawn with a `visualTranspose`.
+- The page stays responsive while a long score's sound is written, at the start and when voices are muted or soloed.
+- A phone call on iPhone and iPad, and a change of output that stops the sound, pause the player. When `resume()` can't
+  start the sound, the player stays paused and `lastError` says why; `lastError` also tells of a failed mute or solo.
+
+### Added
+
+- A `tuplet-timing` warning in `Score.diagnostics` for a tuplet of mixed lengths, which abcjs plays out of time with the other
+  voices. The MIDI stays abcjs's; `Docs/KNOWN-ABCJS-ISSUES.md` has a workaround.
+
+### Documentation
+
+- `RenderOptions.visualTranspose` moves the drawing only, not the sound, and the `Tuplet` and `MusicGroup` examples are right.
+- On iPhone and iPad your app owns the audio session: set `.playback` to play through the silent switch.
 
 ## [0.8.0] - 2026-12-25
 

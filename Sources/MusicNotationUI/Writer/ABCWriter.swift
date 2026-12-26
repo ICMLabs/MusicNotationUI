@@ -233,7 +233,7 @@ enum ABCWriter {
       var music = ""
       for (k, bar) in bars.enumerated() {
         if k > 0 { music += bar.directives.isEmpty ? " " : " \\\n" + bar.directives.joined(separator: "\n") + "\n" }
-        music += bar.leading + bar.body + bar.close
+        music += bar.leading + bar.body + bar.endMarks + bar.close
       }
       if music.isEmpty { music = "x8|" }  // shortcut: a voice shorter than the first gets an invisible bar per line
       var lyrics: [String] = []

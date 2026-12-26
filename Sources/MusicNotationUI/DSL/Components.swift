@@ -198,6 +198,8 @@ public struct Repeat: VoiceComponent {
 /// Ending(1) { Measure { … } }
 /// Ending(2) { Measure { … }.barline(.final) }
 /// ```
+///
+/// Endings written last inside the `Repeat` play the same.
 public struct Ending: VoiceComponent {
   /// The ending numbers under this bracket.
   public let numbers: [Int]

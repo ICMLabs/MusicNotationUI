@@ -73,7 +73,8 @@ public extension NoteMarkable {
   func tied(_ isActive: Bool = true) -> Self { isActive ? marked(NoteMark(.tie)) : self }
   /// A chord symbol above the note: `"G"`, `"Am7"`.
   func chordSymbol(_ text: String) -> Self { marked(NoteMark(.chordSymbol(text))) }
-  /// A lyric syllable under the note. Notes without one in the voice get none.
+  /// A lyric syllable under the note, spaces included; an empty one leaves the note without. Notes without one in the
+  /// voice get none.
   func lyric(_ text: String) -> Self { marked(NoteMark(.lyric(text))) }
 
   private func decorated(_ name: String, _ isActive: Bool) -> Self {

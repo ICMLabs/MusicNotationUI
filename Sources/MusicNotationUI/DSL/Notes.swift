@@ -180,8 +180,10 @@ public struct Barline: MeasureComponent {
 /// A tuplet: `count` notes in the time of `inTimeOf`.
 ///
 /// ```swift
-/// Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d); Note(.e) }
+/// Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d).eighth; Note(.e).eighth }
 /// ```
+///
+/// Write every length: a note without one takes the score's ``DefaultNoteLength``, not the length before it.
 public struct Tuplet: MeasureComponent {
   public let count: Int
   public let inTimeOf: Int

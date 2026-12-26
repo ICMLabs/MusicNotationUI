@@ -87,7 +87,7 @@ Lyrics("Hap-py birth-day to you")
 
 ![A melody with lyrics.](doc-lyrics)
 
-To put a syllable on one note, use `.lyric("la")`.
+To put a syllable on one note, use `.lyric("la")`. Spaces in it stay under that note, and `.lyric("")` leaves the note without.
 
 ## Header fields
 

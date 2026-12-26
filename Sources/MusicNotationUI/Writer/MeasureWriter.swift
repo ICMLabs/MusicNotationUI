@@ -31,6 +31,8 @@ extension ABCWriter {
     /// The pitches the measure sounds, in the order written: notes, chord tones, grace notes and overlay layers.
     private(set) var sounded: [Pitch] = []
     private var accidentals: BarAccidentals
+    /// The written length of every note, chord and rest so far.
+    private var lengths: [Fraction] = []
 
     init(unit: Fraction, octave: Int, meter: Meter, voice: String, measure: Int, accidentals: BarAccidentals) {
       self.unit = unit
@@ -143,6 +145,7 @@ extension ABCWriter {
 
     /// Moves the clock by a written length; true when that lands on a beat, where the beam ends.
     private mutating func advance(_ duration: Fraction, scale: Fraction) -> Bool {
+      lengths.append(duration)
       position = position + duration * scale
       return (position / beat).den == 1
     }
@@ -190,13 +193,23 @@ extension ABCWriter {
     }
 
     private mutating func writeTuplet(_ tuplet: Tuplet, scale: Fraction) {
-      let start = tokens.count
+      let start = tokens.count, firstLength = lengths.count
       let inner = scale * Fraction(tuplet.inTimeOf, max(tuplet.count, 1))
       write(tuplet.components, scale: inner, chained: false)
       let timed = tokens[start...].filter { $0.isNote || $0.text.hasPrefix("z") }.count
       guard tokens.count > start else { return }
       for i in start..<tokens.count - 1 { tokens[i].spaceAfter = false }
       tokens[start].pre = "(\(tuplet.count):\(tuplet.inTimeOf):\(timed)" + tokens[start].pre
+      // abcjs ends such a tuplet after `count` times its first length, whatever its notes add up to.
+      let inside = lengths[firstLength...]
+      if inside.count == tuplet.count, let first = inside.first,
+         inside.reduce(.zero, +) != first * Fraction(tuplet.count, 1) {
+        diagnostics.append(DSLDiagnostic(
+          severity: .warning, code: DSLDiagnostic.Code.tupletTiming,
+          message: "the tuplet's lengths make it play too long or too short, so what follows it is out of time "
+            + "(Docs/KNOWN-ABCJS-ISSUES.md)",
+          voice: voice, measure: measure))
+      }
     }
 
     private mutating func writeOverlay(_ overlay: Overlay) {
@@ -245,8 +258,14 @@ extension ABCWriter {
       token.pre += symbols + texts + decorations + staccato
     }
 
+    /// The note's own syllable, kept to one note: a space inside is `~` in ABC, and `*` skips the note.
     private func lyric(_ marks: [NoteMark]) -> String? {
-      for mark in marks { if case .lyric(let text) = mark.kind { return ABCWriter.text(text) } }
+      for mark in marks {
+        if case .lyric(let text) = mark.kind {
+          let words = ABCWriter.text(text).split(whereSeparator: \.isWhitespace)
+          return words.isEmpty ? "*" : words.joined(separator: "~")
+        }
+      }
       return nil
     }
 

@@ -15,6 +15,10 @@ import Observation
 /// `AVAudioUnitSampler` loaded with that channel's General MIDI program from the file. The sounds come from
 /// GeneralUser GS, the General MIDI SoundFont built into the package, with the drum kit on channel 10, on the Mac and
 /// on iPad alike.
+///
+/// The app owns the audio session on iPhone and iPad: the player never sets its category. With the system's own, the silent
+/// switch mutes the music; set `.playback` on `AVAudioSession.sharedInstance()` to play through it. A phone call, or
+/// a change of output that stops the sound such as unplugged headphones, pauses the player; ``resume()`` carries on.
 @MainActor @Observable
 public final class ScorePlayer {
   /// Whether the score is sounding (paused counts as playing).
@@ -30,17 +34,18 @@ public final class ScorePlayer {
     didSet { sequencer?.rate = Float(rate) }
   }
   /// Voices to play silently, by the ID given to `Voice(_:)`; they are still drawn and highlighted. A change
-  /// applies at once while playing.
+  /// while playing is heard as soon as the sound is written again, from the same place.
   public var mutedVoices: Set<String> = [] {
     didSet { if mutedVoices != oldValue { remix() } }
   }
   /// Voices to play alone, by ID; the others play silently. Empty plays every voice; wins over ``mutedVoices``.
-  /// A change applies at once while playing.
+  /// A change while playing is heard as soon as the sound is written again, from the same place.
   public var soloedVoices: Set<String> = [] {
     didSet { if soloedVoices != oldValue { remix() } }
   }
 
-  /// Why the last ``PlayButton`` press failed to start, or nil.
+  /// Why the last ``PlayButton`` press or ``resume()`` failed to start, or a mute or solo change failed to be heard;
+  /// or nil.
   public internal(set) var lastError: (any Error)?
 
   /// The notes sounding now, in the drawing's coordinates, for `ScoreView`'s highlight.
@@ -50,7 +55,7 @@ public final class ScorePlayer {
   /// The tune and drawing options of the loaded note map, so a ``ScoreView`` lights notes only for its own score.
   private(set) var loaded: LayoutCache.Key?
 
-  @ObservationIgnored let audio = AVAudioEngine()
+  @ObservationIgnored let audio: AVAudioEngine
   /// One sampler for each of ``instruments``, in order, with the instrument loaded into it.
   @ObservationIgnored private var samplers: [(sampler: AVAudioUnitSampler, instrument: Int)] = []
   /// What each part of the loaded tune plays: a General MIDI program (0…127), or ``drumKit``. A voice is a part for
@@ -60,7 +65,7 @@ public final class ScorePlayer {
   @ObservationIgnored private var notes: [NoteBox] = []
   @ObservationIgnored private var clock: Task<Void, Never>?
   /// Goes up with every load and ``stop()``, so a load that waited can tell it is no longer wanted.
-  @ObservationIgnored private var generation = 0
+  @ObservationIgnored private(set) var generation = 0
   /// Between a load's start and its end, while the score renders.
   @ObservationIgnored private var isLoading = false
   /// Seconds of count-in before the music, at rate 1.
@@ -71,10 +76,36 @@ public final class ScorePlayer {
   private static let tick: Duration = .milliseconds(30)
   /// What is playing, so a mute or solo change can write the sound again: the tune, its voices and its options.
   @ObservationIgnored private var playing: (abc: String, voiceIDs: [String], options: EngineOptions, loop: Bool)?
+  /// Writes the sound again after the last mute or solo change.
+  @ObservationIgnored private(set) var remixing: Task<Void, Never>?
   /// The player behind `score.play()`, kept so playback outlives the call.
   static var current: ScorePlayer?
 
-  public init() {}
+  public convenience init() { self.init(audio: AVAudioEngine()) }
+
+  /// `audio` is given by the tests only.
+  init(audio: AVAudioEngine) {
+    self.audio = audio
+    let center = NotificationCenter.default
+    center.addObserver(self, selector: #selector(outputChanged), name: .AVAudioEngineConfigurationChange, object: audio)
+    #if os(iOS)
+      center.addObserver(self, selector: #selector(interrupted), name: AVAudioSession.interruptionNotification, object: nil)
+    #endif
+  }
+
+  /// The engine stops itself when the output's sample rate or channels change. Posted on any thread.
+  @objc nonisolated private func outputChanged() {
+    Task { @MainActor in if !audio.isRunning { pausePlaying() } }
+  }
+
+  #if os(iOS)
+    /// A phone call or another app has taken the sound. Posted on any thread.
+    @objc nonisolated private func interrupted(_ notification: Notification) {
+      let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+      guard type == AVAudioSession.InterruptionType.began.rawValue else { return }
+      Task { @MainActor in pause() }
+    }
+  #endif
 
   /// GeneralUser GS 2.0.3 by S. Christian Collins, the General MIDI SoundFont built into the package (its license,
   /// `GeneralUser-GS-LICENSE.txt`, is beside it). Fixed: this package plays with no other sounds.
@@ -112,43 +143,64 @@ public final class ScorePlayer {
       .map { ids.count == 1 ? "1" : ABCWriter.voiceID($0) }
   }
 
-  /// Writes the sound again with the current mutes and solos and carries on from the same place.
+  /// Writes the sound again with the current mutes and solos and carries on from the same place. The last change wins.
   private func remix() {
-    guard isPlaying, let playing, let old = sequencer else { return }
+    guard isPlaying, let playing else { return }
     var options = playing.options
     options.silentVoices = silent(playing.voiceIDs)
-    guard let midi = try? Engine.shared.midi(abc: playing.abc, options: options),
-          let events = try? Engine.shared.events(abc: playing.abc, options: options),
-          let fresh = try? makeSequencer(midi: midi, events: events, loop: playing.loop) else { return }
-    self.playing?.options = options
-    fresh.currentPositionInSeconds = old.currentPositionInSeconds
-    old.stop()
-    sequencer = fresh
-    guard !isPaused else { return }
-    fresh.prepareToPlay()
-    try? fresh.start()
+    let mine = generation
+    remixing?.cancel()
+    remixing = Task { [options] in
+      do {
+        let sound = try await Sound.make(abc: playing.abc, options: options)
+        guard generation == mine, !Task.isCancelled, let old = sequencer else { return }
+        let fresh = try makeSequencer(sound, loop: playing.loop)
+        self.playing?.options = options
+        fresh.currentPositionInSeconds = old.currentPositionInSeconds
+        old.stop()
+        sequencer = fresh
+        guard !isPaused else { return }
+        fresh.prepareToPlay()
+        try fresh.start()
+      } catch {
+        guard generation == mine, !Task.isCancelled else { return }
+        lastError = error
+        if sequencer?.isPlaying != true { pausePlaying() }
+      }
+    }
   }
 
   /// Pauses, keeping the place. A score still loading then waits at its start for ``resume()``.
   public func pause() {
     if isLoading { isPaused = true }
+    pausePlaying()
+  }
+
+  /// Pauses a score that is sounding; one still loading goes on.
+  private func pausePlaying() {
     guard isPlaying, !isPaused, let sequencer else { return }
     sequencer.stop()
     clock?.cancel()
     isPaused = true
   }
 
-  /// Carries on from where ``pause()`` stopped.
+  /// Carries on from where ``pause()`` stopped. If the sound can't start, the player stays paused and ``lastError`` says why.
   public func resume() {
     guard isPaused else { return }
-    isPaused = false
-    if !isLoading { try? play() }
+    lastError = nil
+    do {
+      if !isLoading { try play() }
+      isPaused = false
+    } catch {
+      lastError = error
+    }
   }
 
   /// Stops and goes back to the start. A score still loading doesn't start: its `play` throws `CancellationError`.
   public func stop() {
     generation += 1
     isLoading = false
+    remixing?.cancel()
     clock?.cancel()
     clock = nil
     sequencer?.stop()
@@ -178,15 +230,18 @@ public final class ScorePlayer {
     }
     let layout = try await ScoreLayout.make(abc: abc, options: options.drawing)
     guard generation == mine, !Task.isCancelled else { throw CancellationError() }
-    // From here on nothing waits, so a mute set while the drawing was made counts.
-    var options = options
-    options.silentVoices += silent(voiceIDs)
+    var sound: Sound, muted: [String]
+    repeat {  // again if a mute was set meanwhile
+      muted = silent(voiceIDs)
+      var options = options
+      options.silentVoices += muted
+      sound = try await Sound.make(abc: abc, options: options)
+      guard generation == mine, !Task.isCancelled else { throw CancellationError() }
+    } while muted != silent(voiceIDs)
     notes = layout.rendering.notes
-    let midi = try Engine.shared.midi(abc: abc, options: options)
     loaded = LayoutCache.Key(abc: abc, options: options.drawing)
-    leadIn = options.countIn ? Self.seconds(milliseconds: try Engine.shared.leadInMs(abc: abc, options: options)) : 0
-    let events = try Engine.shared.events(abc: abc, options: options)
-    let sequencer = try makeSequencer(midi: midi, events: events, loop: loop)
+    leadIn = Self.seconds(milliseconds: sound.leadInMs)
+    let sequencer = try makeSequencer(sound, loop: loop)
     let length = sequencer.tracks.map(\.lengthInSeconds).max() ?? 0
     loopLength = loop ? max(length - leadIn, 0) : nil
     duration = length / max(rate, 0.01)
@@ -194,11 +249,29 @@ public final class ScorePlayer {
     loadedAll = true
   }
 
-  /// A sequencer for `midi`, each part routed to a sampler with its instrument, at the player's rate.
-  private func makeSequencer(midi: Data, events: [NoteEvent], loop: Bool) throws -> AVAudioSequencer {
+  /// What the engine writes for the player: slow for a long score, so it is made off the main actor.
+  private struct Sound: Sendable {
+    var midi: Data
+    var events: [NoteEvent]
+    /// The count-in, 0 without one.
+    var leadInMs = 0.0
+
+    @concurrent
+    static func make(abc: String, options: EngineOptions) async throws -> Sound {
+      let midi = try Engine.shared.midi(abc: abc, options: options)
+      try Task.checkCancellation()
+      let events = try Engine.shared.events(abc: abc, options: options)
+      try Task.checkCancellation()
+      return Sound(midi: midi, events: events,
+                   leadInMs: options.countIn ? try Engine.shared.leadInMs(abc: abc, options: options) : 0)
+    }
+  }
+
+  /// A sequencer for `sound`, each part routed to a sampler with its instrument, at the player's rate.
+  private func makeSequencer(_ sound: Sound, loop: Bool) throws -> AVAudioSequencer {
     let sequencer = AVAudioSequencer(audioEngine: audio)
-    try sequencer.load(from: midi, options: [])
-    var parts = Self.parts(of: sequencer, events: events)
+    try sequencer.load(from: sound.midi, options: [])
+    var parts = Self.parts(of: sequencer, events: sound.events)
     // A score of rests alone still plays: the audio engine needs one sampler to start.
     if parts.isEmpty, let track = sequencer.tracks.last { parts = [(track, 0)] }
     instruments = parts.map(\.instrument)
@@ -338,6 +411,7 @@ public final class ScorePlayer {
     let end = Self.milliseconds(sequencer.tracks.map(\.lengthInSeconds).max() ?? 0)
     clock = Task { [weak self] in
       while !Task.isCancelled, let self, let sequencer = self.sequencer {
+        guard self.audio.isRunning else { return self.pausePlaying() }  // stopped by the system, not at the end
         let now = Self.milliseconds(
           Self.musicTime(sequencer.currentPositionInSeconds, leadIn: self.leadIn, loop: self.loopLength))
         self.position = now

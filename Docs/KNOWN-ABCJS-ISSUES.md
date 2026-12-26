@@ -78,6 +78,17 @@ now abcjs's file, byte for byte.
 - **Upstream:** [abcjs-music/obsidian-plugin-abcjs#51](https://github.com/abcjs-music/obsidian-plugin-abcjs/issues/51)
   reports `gchordoff` not working in a plugin built on abcjs. No issue found on abcjs itself.
 
+### A tuplet of mixed lengths plays too long or too short
+- **What you hear:** when a tuplet holds as many notes and rests as its number, but not all of one length, its last note
+  fills up the number times the *first* note's length. In `(3:2:3C3/2D/2E` the E lasts two and a half times
+  as long as it should, and everything after it in that voice is late: the voices stay apart to the end. The playback cursor agrees with the sound.
+- **Repro:** `X:1\nM:4/4\nL:1/8\nK:C\n(3:2:3C3/2D/2E G6|`. G starts a beat and a half into the bar, not one beat.
+- **In the DSL:** `Score.diagnostics` has a `tuplet-timing` warning for each one.
+- This is abcjs 6.7.3 behavior; MusicNotationUI renders abcjs output unchanged.
+- **Workaround:** a tuplet with fewer or more notes than its number is timed right, so up to a quadruplet write both numbers
+  doubled: `Tuplet(6, inTimeOf: 4)` for `Tuplet(3, inTimeOf: 2)`. It is drawn with a 6. (abcjs reads no number above 9.)
+- **Upstream:** not searched.
+
 ### D.C., D.S. and Fine are drawn but not played
 - **What you see:** `!D.C.!`, `!D.S.!`, `!fine!` and the coda signs are drawn. Playback runs through the tune once,
   without the jump. The playback cursor and the sound agree: both stop at the end of the single pass.

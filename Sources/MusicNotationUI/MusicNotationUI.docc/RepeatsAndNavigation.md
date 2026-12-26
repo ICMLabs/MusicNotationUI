@@ -19,6 +19,9 @@ Voice {
 
 ![A repeat with first and second endings.](doc-repeats)
 
+The endings can also come last inside the `Repeat`; they play the same. The last
+ending's bracket runs to the next double or final bar line, so where music follows, end it with `.barline(.double)`.
+
 `Ending(1, 2) { … }` is played on both the first and second times. `.barline(_:)` changes the bar line that ends a
 measure: `.double`, `.final`, `.dotted` and others.
 

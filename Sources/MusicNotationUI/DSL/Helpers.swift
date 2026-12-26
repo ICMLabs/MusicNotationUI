@@ -121,36 +121,85 @@ public extension Voice {
   /// The voice with every note `semitones` up (or down) from what it sounds in its key. The key signature is not changed.
   func transposed(by semitones: Int) -> Voice {
     var copy = self
-    copy.components = NoteMapping.mapVoice(components) { $0.transposed(by: semitones) }
+    copy.components = NoteMapping.mapVoice(components, .pitch { $0.transposed(by: semitones) })
     return copy
   }
 }
 
-/// Applies a note transform through measure and voice contents: notes, chords, tuplets, spans, grace notes,
+/// A change to every note of a group or phrase, and what it means for a chord and a rest.
+struct NoteEdit: Sendable {
+  var note: @Sendable (Note) -> Note = { $0 }
+  var chord: @Sendable (Chord) -> Chord = { $0 }
+  var rest: @Sendable (Rest) -> Rest = { $0 }
+
+  /// A change of pitch: it reaches the notes inside a chord.
+  static func pitch(_ change: @escaping @Sendable (Note) -> Note) -> NoteEdit {
+    NoteEdit(note: change, chord: { $0.mappingNotes(change) })
+  }
+
+  /// A change of length, given the written one. A chord has one length, its own, not its notes'.
+  static func length(_ change: @escaping @Sendable (NoteLength?) -> NoteLength) -> NoteEdit {
+    NoteEdit(note: { $0.length(change($0.duration)) }, chord: { $0.length(change($0.duration)) },
+             rest: { $0.length(change($0.duration)) })
+  }
+
+  /// Every length times `factor`, a quarter where none is written.
+  static func scaled(_ factor: Fraction) -> NoteEdit {
+    .length {
+      let length = Fraction($0 ?? ABCWriter.defaultLength) * factor
+      return .custom(length.num, length.den)
+    }
+  }
+
+  /// A mark on every note and chord.
+  static func mark(_ name: String) -> NoteEdit {
+    let mark = NoteMark(.decoration(name))
+    return NoteEdit(note: { $0.marked(mark) }, chord: { $0.marked(mark) })
+  }
+
+  /// This change, then `next`.
+  func then(_ next: NoteEdit) -> NoteEdit {
+    NoteEdit(note: { next.note(note($0)) }, chord: { next.chord(chord($0)) }, rest: { next.rest(rest($0)) })
+  }
+}
+
+/// Applies a change through measure and voice contents: notes, chords, tuplets, spans, grace notes,
 /// overlays and the helpers, which are lowered first.
 enum NoteMapping {
+  static func map(_ components: [any MeasureComponent], _ f: NoteEdit) -> [any MeasureComponent] {
+    map(components, note: f.note, chord: f.chord, rest: f.rest)
+  }
+
+  /// A change of pitch: `f` on every note, those inside a chord too.
   static func map(_ components: [any MeasureComponent], _ f: (Note) -> Note) -> [any MeasureComponent] {
-    components.flatMap { component -> [any MeasureComponent] in
+    map(components, note: f, chord: { $0.mappingNotes(f) }, rest: { $0 })
+  }
+
+  private static func map(_ components: [any MeasureComponent], note: (Note) -> Note, chord: (Chord) -> Chord,
+                          rest: (Rest) -> Rest) -> [any MeasureComponent] {
+    func all(_ inner: [any MeasureComponent]) -> [any MeasureComponent] { map(inner, note: note, chord: chord, rest: rest) }
+    return components.flatMap { component -> [any MeasureComponent] in
       switch component {
-      case let note as Note: [f(note)]
-      case let chord as Chord: [chord.mappingNotes(f)]
-      case let tuplet as Tuplet: [Tuplet(tuplet.count, inTimeOf: tuplet.inTimeOf) { map(tuplet.components, f) }]
-      case let slur as Slur: [Slur { map(slur.components, f) }]
-      case let span as Crescendo: [Crescendo { map(span.components, f) }]
-      case let span as Decrescendo: [Decrescendo { map(span.components, f) }]
+      case let it as Note: [note(it)]
+      case let it as Chord: [chord(it)]
+      case let it as Rest: [rest(it)]
+      case let tuplet as Tuplet: [Tuplet(tuplet.count, inTimeOf: tuplet.inTimeOf) { all(tuplet.components) }]
+      case let slur as Slur: [Slur { all(slur.components) }]
+      case let span as Crescendo: [Crescendo { all(span.components) }]
+      case let span as Decrescendo: [Decrescendo { all(span.components) }]
       case let grace as Grace:
-        [Grace(main: (grace.main as? Note).map(f) ?? (grace.main as? Chord)?.mappingNotes(f) ?? grace.main,
-               slashed: grace.slashed, graceNotes: grace.graceNotes.map { ($0 as? Note).map(f) ?? $0 })]
-      case let overlay as Overlay: [Overlay(layers: overlay.layers.map { layer in Layer { map(layer.components, f) } })]
-      case let lowering as MeasureLowering: map(lowering.lowered(), f)
+        [Grace(main: (grace.main as? Note).map(note) ?? (grace.main as? Chord).map(chord) ?? grace.main,
+               slashed: grace.slashed, graceNotes: grace.graceNotes.map { ($0 as? Note).map(note) ?? $0 })]
+      case let overlay as Overlay: [Overlay(layers: overlay.layers.map { layer in Layer { all(layer.components) } })]
+      case let lowering as MeasureLowering: all(lowering.lowered())
       default: [component]
       }
     }
   }
 
-  /// `f` on every note in `components`, and `measure` on every measure first.
+  /// `f` on every note, chord and rest in `components`, and `measure` on every measure first.
   static func mapVoice(_ components: [any VoiceComponent], measure g: (Measure) -> Measure = { $0 },
-                       _ f: (Note) -> Note) -> [any VoiceComponent] {
+                       _ f: NoteEdit) -> [any VoiceComponent] {
     components.flatMap { component -> [any VoiceComponent] in
       switch component {
       case let measure as Measure:
@@ -482,12 +531,12 @@ extension Notes: MeasureLowering, NoteMarkable, LengthSettable {
 /// measures treated as one, use ``Phrase``.
 ///
 /// ```swift
-/// Measure { MusicGroup { Note(.c); Note(.e); Note(.g) }.eighth.octave(by: 1) }
+/// Measure { MusicGroup { Note(.c); Note(.e); Note(.g) }.length(.eighth).octave(by: 1) }
 /// ```
 public struct MusicGroup: MeasureComponent {
   /// The notes.
   public let components: [any MeasureComponent]
-  private var transforms: [@Sendable (Note) -> Note] = []
+  private var edit = NoteEdit()
   private var dynamicMark: Dynamic?
 
   /// A group of notes, for a ``Measure``.
@@ -495,28 +544,28 @@ public struct MusicGroup: MeasureComponent {
     components = builder()
   }
 
-  /// The length of every note in the group that states none; a note with its own length keeps it.
-  /// - Parameter length: The length for notes without one.
+  /// The length of every note, chord and rest in the group that states none; one with its own length keeps it.
+  /// - Parameter length: The length for those without one.
   /// - Returns: A copy of the group.
-  public func length(_ length: NoteLength) -> MusicGroup { adding { $0.duration == nil ? $0.length(length) : $0 } }
+  public func length(_ length: NoteLength) -> MusicGroup { adding(.length { $0 ?? length }) }
   /// The octave of every note in the group that states none; a note with its own octave keeps it.
   /// - Parameter octave: The scientific octave (middle C is in octave 4) for notes without one.
   /// - Returns: A copy of the group.
   public func octave(_ octave: Int) -> MusicGroup {
-    adding { $0.scientificOctave == nil ? $0.octave(octave) : $0 }
+    adding(.pitch { $0.scientificOctave == nil ? $0.octave(octave) : $0 })
   }
   /// Every note moved by whole octaves.
-  public func octave(by shift: Int) -> MusicGroup { adding { $0.octave(by: shift) } }
+  public func octave(by shift: Int) -> MusicGroup { adding(.pitch { $0.octave(by: shift) }) }
   /// Every note `semitones` up (or down).
-  public func transposed(by semitones: Int) -> MusicGroup { adding { $0.transposed(by: semitones) } }
-  /// A staccato on every note.
-  public func staccato(_ isActive: Bool = true) -> MusicGroup { isActive ? adding { $0.staccato() } : self }
-  /// An accent on every note.
-  public func accent(_ isActive: Bool = true) -> MusicGroup { isActive ? adding { $0.accent() } : self }
-  /// A tenuto on every note.
-  public func tenuto(_ isActive: Bool = true) -> MusicGroup { isActive ? adding { $0.tenuto() } : self }
-  /// A marcato on every note.
-  public func marcato(_ isActive: Bool = true) -> MusicGroup { isActive ? adding { $0.marcato() } : self }
+  public func transposed(by semitones: Int) -> MusicGroup { adding(.pitch { $0.transposed(by: semitones) }) }
+  /// A staccato on every note and chord.
+  public func staccato(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("staccato")) : self }
+  /// An accent on every note and chord.
+  public func accent(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("accent")) : self }
+  /// A tenuto on every note and chord.
+  public func tenuto(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("tenuto")) : self }
+  /// A marcato on every note and chord.
+  public func marcato(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("marcato")) : self }
   /// A dynamic at the group's first note.
   public func dynamic(_ value: Dynamic) -> MusicGroup {
     var copy = self
@@ -524,18 +573,16 @@ public struct MusicGroup: MeasureComponent {
     return copy
   }
 
-  private func adding(_ transform: @escaping @Sendable (Note) -> Note) -> MusicGroup {
+  private func adding(_ next: NoteEdit) -> MusicGroup {
     var copy = self
-    copy.transforms.append(transform)
+    copy.edit = edit.then(next)
     return copy
   }
-
-  fileprivate func apply(_ note: Note) -> Note { transforms.reduce(note) { $1($0) } }
 }
 
 extension MusicGroup: MeasureLowering {
   func lowered() -> [any MeasureComponent] {
-    var notes = NoteMapping.map(components, apply)
+    var notes = NoteMapping.map(components, edit)
     if let dynamicMark, let i = notes.firstIndex(where: { $0 is Note || $0 is Chord }) {
       notes[i] = (notes[i] as? Note)?.dynamic(dynamicMark) ?? (notes[i] as! Chord).dynamic(dynamicMark)
     }
@@ -558,7 +605,7 @@ public struct Phrase: VoiceComponent {
   public private(set) var copyCount: Int
   /// The octave for notes that don't state one, set with ``octave(_:)``; `nil` takes the voice's.
   public internal(set) var octave: Int?
-  private var transforms: [@Sendable (Note) -> Note] = []
+  private var edit = NoteEdit()
   private var dynamicMark: Dynamic?
 
   /// Creates a phrase.
@@ -580,10 +627,10 @@ public struct Phrase: VoiceComponent {
     return copy
   }
 
-  /// The length of every note in the phrase that states none; a note with its own length keeps it.
-  /// - Parameter length: The length for notes without one.
+  /// The length of every note, chord and rest in the phrase that states none; one with its own length keeps it.
+  /// - Parameter length: The length for those without one.
   /// - Returns: A copy of the phrase.
-  public func length(_ length: NoteLength) -> Phrase { adding { $0.duration == nil ? $0.length(length) : $0 } }
+  public func length(_ length: NoteLength) -> Phrase { adding(.length { $0 ?? length }) }
   /// The octave of every note in the phrase that states none, in a measure that states none; a note or measure
   /// with its own octave keeps it. The first `.octave(_:)` in a chain wins.
   /// - Parameter octave: The scientific octave (middle C is in octave 4) for notes without one.
@@ -594,11 +641,11 @@ public struct Phrase: VoiceComponent {
     return copy
   }
   /// Every note moved by whole octaves.
-  public func octave(by shift: Int) -> Phrase { adding { $0.octave(by: shift) } }
+  public func octave(by shift: Int) -> Phrase { adding(.pitch { $0.octave(by: shift) }) }
   /// Every note `semitones` up (or down), each as ``Note/transposed(by:)`` moves it.
   /// - Parameter semitones: Semitones to move: positive is up.
   /// - Returns: A copy of the phrase.
-  public func transposed(by semitones: Int) -> Phrase { adding { $0.transposed(by: semitones) } }
+  public func transposed(by semitones: Int) -> Phrase { adding(.pitch { $0.transposed(by: semitones) }) }
   /// A dynamic at the phrase's first note or chord.
   /// - Parameter value: The dynamic.
   /// - Returns: A copy of the phrase.
@@ -607,18 +654,18 @@ public struct Phrase: VoiceComponent {
     copy.dynamicMark = value
     return copy
   }
-  /// A staccato on every note.
-  public func staccato(_ isActive: Bool = true) -> Phrase { isActive ? adding { $0.staccato() } : self }
-  /// An accent on every note.
-  public func accent(_ isActive: Bool = true) -> Phrase { isActive ? adding { $0.accent() } : self }
-  /// A tenuto on every note.
-  public func tenuto(_ isActive: Bool = true) -> Phrase { isActive ? adding { $0.tenuto() } : self }
-  /// A marcato on every note.
-  public func marcato(_ isActive: Bool = true) -> Phrase { isActive ? adding { $0.marcato() } : self }
+  /// A staccato on every note and chord.
+  public func staccato(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("staccato")) : self }
+  /// An accent on every note and chord.
+  public func accent(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("accent")) : self }
+  /// A tenuto on every note and chord.
+  public func tenuto(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("tenuto")) : self }
+  /// A marcato on every note and chord.
+  public func marcato(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("marcato")) : self }
 
-  private func adding(_ transform: @escaping @Sendable (Note) -> Note) -> Phrase {
+  private func adding(_ next: NoteEdit) -> Phrase {
     var copy = self
-    copy.transforms.append(transform)
+    copy.edit = edit.then(next)
     return copy
   }
 }
@@ -626,14 +673,11 @@ public struct Phrase: VoiceComponent {
 extension Phrase: VoiceLowering {
   func lowered() -> [any VoiceComponent] {
     let octave = self.octave
-    let transforms = self.transforms
     // The phrase's octave stands in for the voice's: measures that state their own keep it.
     let once = NoteMapping.mapVoice(components, measure: { measure in
       guard let octave, measure.octave == nil else { return measure }
       return measure.octave(octave)
-    }) { note in
-      transforms.reduce(note) { $1($0) }
-    }
+    }, edit)
     var measures = Array(repeating: once, count: copyCount).flatMap(\.self)
     if let dynamicMark, let i = measures.firstIndex(where: { $0 is Measure }), var first = measures[i] as? Measure {
       first.components = MusicGroup { first.components }.dynamic(dynamicMark).lowered()
@@ -739,14 +783,14 @@ public extension Array where Element == any MeasureComponent {
     NoteMapping.map(self) { [$0].inverted(around: axis, in: key)[0] }
   }
 
-  /// Every note's length times `factor`.
+  /// The length of every note, chord and rest times `factor`.
   func augmented(by factor: Int = 2) -> [any MeasureComponent] {
-    NoteMapping.map(self) { [$0].augmented(by: factor)[0] }
+    NoteMapping.map(self, .scaled(Fraction(Swift.max(factor, 1), 1)))
   }
 
-  /// Every note's length divided by `factor`.
+  /// The length of every note, chord and rest divided by `factor`.
   func diminished(by factor: Int = 2) -> [any MeasureComponent] {
-    NoteMapping.map(self) { [$0].diminished(by: factor)[0] }
+    NoteMapping.map(self, .scaled(Fraction(1, Swift.max(factor, 1))))
   }
 }
 

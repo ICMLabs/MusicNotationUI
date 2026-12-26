@@ -3,6 +3,7 @@
 // Every Swift block in the documentation's articles is copied from this file, and `DocExamplesTests` checks that it
 // still is. So each example compiles, and each score below renders without a diagnostic.
 
+import AVFoundation
 import Foundation
 import MusicNotationUI
 import SwiftUI
@@ -437,6 +438,13 @@ func docMigratedRhythm() -> Score {
     }
   }
 }
+
+#if os(iOS)
+  /// The audio session example.
+  func docSessionExample() throws {
+    try AVAudioSession.sharedInstance().setCategory(.playback)
+  }
+#endif
 
 /// The export example.
 func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {

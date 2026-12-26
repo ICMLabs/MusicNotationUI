@@ -26,8 +26,9 @@ extension PlayerSoundTests {
 
     /// A play that has started loading `score` and waits for its drawing.
     private func loading(_ score: Score) async -> Task<Void, any Error> {
+      let before = player.generation
       let task = Task { try await player.play(score) }
-      for _ in 0..<3 { await Task.yield() }
+      while player.generation == before { await Task.yield() }
       return task
     }
 
@@ -73,6 +74,7 @@ extension PlayerSoundTests {
       try await play.value
       #expect(player.instruments == [InstrumentSound.cello.rawValue])
       player.soloedVoices = ["Violin 1"]
+      await player.remixing?.value
       #expect(player.instruments == [InstrumentSound.violin.rawValue])
       player.stop()
     }
@@ -82,6 +84,58 @@ extension PlayerSoundTests {
       player.mutedVoices = ["Melody"]
       try await player.play(alone)
       #expect(player.instruments == [0])   // the stand-in for a score with nothing to play
+      player.stop()
+    }
+
+    /// The engine stops itself when the output changes; the music waits where it was.
+    @Test func aChangeOfOutputPausesInPlace() async throws {
+      try await player.play(Self.score("output"))
+      let buffer = try #require(AVAudioPCMBuffer(pcmFormat: player.audio.manualRenderingFormat, frameCapacity: 4096))
+      for _ in 0..<20 { _ = try player.audio.renderOffline(4096, to: buffer) }
+      try await Task.sleep(for: .milliseconds(100))
+      let place = player.position
+      #expect(place > 0)
+      player.audio.stop()
+      NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: player.audio)
+      try await Task.sleep(for: .milliseconds(100))
+      #expect(player.isPlaying && player.isPaused && player.position == place)
+      player.resume()
+      #expect(!player.isPaused && player.audio.isRunning && player.lastError == nil)
+      try await Task.sleep(for: .milliseconds(100))
+      #expect(abs(player.position - place) < 100, "\(player.position) \(place)")
+      player.stop()
+    }
+
+    /// An engine that won't start, as while a phone call holds the sound.
+    private final class BusyEngine: AVAudioEngine {
+      var isBusy = false
+      override func start() throws { if isBusy { throw CocoaError(.featureUnsupported) } else { try super.start() } }
+    }
+
+    @Test func aResumeThatFailsStaysPausedAndSaysWhy() async throws {
+      let audio = BusyEngine(), player = ScorePlayer(audio: audio)
+      try audio.enableManualRenderingMode(.offline, format: self.player.audio.manualRenderingFormat, maximumFrameCount: 4096)
+      try await player.play(Self.score("busy"))
+      player.pause()
+      audio.stop()
+      audio.isBusy = true
+      player.resume()
+      #expect(player.isPlaying && player.isPaused && player.lastError is CocoaError)
+      audio.isBusy = false
+      player.resume()
+      #expect(player.isPlaying && !player.isPaused && player.lastError == nil)
+      player.stop()
+    }
+
+    /// The main actor goes on while the engine writes a long score's sound.
+    @Test func loadingLeavesTheMainActorFree() async throws {
+      let score = Self.score("free")
+      _ = try await ScoreLayout.make(abc: score.abc)   // drawn already, so only the sound is left to write
+      let play = Task { try await player.play(score) }
+      var turns = 0
+      while !player.isPlaying, turns < 1_000_000 { turns += 1; await Task.yield() }
+      #expect(turns > 100)
+      try await play.value
       player.stop()
     }
   }

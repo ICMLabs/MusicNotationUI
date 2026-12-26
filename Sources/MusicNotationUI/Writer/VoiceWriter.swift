@@ -6,6 +6,8 @@ extension ABCWriter {
     /// Volta number and inline fields, written before the notes.
     var leading = ""
     var body = ""
+    /// Words and navigation marks after the last note, drawn at the bar line that ends the measure.
+    var endMarks = ""
     /// The bar line that ends the measure.
     var close = "|"
     /// A bar line the measure asked to start with; it replaces the previous measure's plain one.
@@ -98,7 +100,12 @@ extension ABCWriter {
           walk(section.components, &diagnostics)
           guard bars.count > start else { break }
           bars[start].openRepeat = true
-          if !endingNext { closeRepeat(bars.count - 1) }
+          // Endings written inside: only one that is played again gets the end sign, and the music goes on after the last.
+          let endings = section.components.compactMap { $0 as? Ending }
+          let last = section.components.last is Ending ? endings.last : nil
+          if last.map({ endings.count == 1 || $0.numbers.count > 1 || endingNext }) ?? !endingNext {
+            closeRepeat(bars.count - 1)
+          }
         case let ending as Ending:
           let start = bars.count
           walk(ending.components, &diagnostics)
@@ -174,7 +181,7 @@ extension ABCWriter {
                                  accidentals: BarAccidentals(key: key))
       writer.write(components)
       bar.body = writer.text
-      bar.close = writer.pending + bar.close
+      bar.endMarks = writer.pending
       bar.syllables = writer.syllables
       bar.pitches = writer.sounded
       bar.duration = writer.position

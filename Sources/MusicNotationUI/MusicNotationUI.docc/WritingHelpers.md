@@ -68,9 +68,9 @@ Phrase {
 
 `copies(_:)` writes a measure or a ``Phrase`` out again, rather than drawing repeat signs.
 
-A modifier on a ``MusicGroup`` or a ``Phrase`` reaches every note inside. `.length(_:)` and `.octave(_:)` give a
-length or octave to the notes that state none, and leave a note that states its own alone; `.octave(by:)`,
-`.transposed(by:)` and the articulations change every note.
+A modifier on a ``MusicGroup`` or a ``Phrase`` reaches every note and chord inside, and `.length(_:)` the rests too.
+`.length(_:)` and `.octave(_:)` give a length or octave to what states none, and leave a note that states its own alone;
+`.octave(by:)`, `.transposed(by:)` and the articulations change every note.
 
 ## Topics
 

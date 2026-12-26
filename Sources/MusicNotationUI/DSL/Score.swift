@@ -88,6 +88,8 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     public static let outOfRange = Code(rawValue: "out-of-range")
     /// A font family that isn't installed, so the usual font is drawn (``FontSpec/installedFamilies``).
     public static let missingFont = Code(rawValue: "missing-font")
+    /// A tuplet that abcjs plays out of time (Docs/KNOWN-ABCJS-ISSUES.md).
+    static let tupletTiming = Code(rawValue: "tuplet-timing")
   }
 
   /// How serious the finding is.

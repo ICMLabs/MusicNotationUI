@@ -6,8 +6,8 @@ import AbctsEngine
 
 /// How a score is drawn. The open edition has one option, the transposition.
 public struct RenderOptions: Sendable {
-  /// Semitones to move the music by, drawing and sound together: `2` draws G major as A major and plays it a
-  /// tone higher. `nil` or 0 leaves it as written.
+  /// Semitones to move the drawing by: `2` draws G major as A major. `nil` or 0 leaves it as written. The sound doesn't
+  /// move; to hear it a tone higher too, play it with ``ScorePlayer/play(_:transpose:loop:countIn:)`` and `transpose: 2`.
   public var visualTranspose: Int?
 
   public init() {}
