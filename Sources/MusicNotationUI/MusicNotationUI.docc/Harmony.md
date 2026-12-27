@@ -52,11 +52,12 @@ Measure { Chord(cMajor.relative!).half; Chord(cMajor.leadingToneExchange!).half 
 
 ## Inversions and slash chords
 
-`.inversion1`, `.inversion2` and `.inversion3` move a chord's lowest notes up an octave. `.over(_:)` puts a bass note
-under a chord and adds it to the chord symbol after a slash:
+`.inv1`, `.inv2` and `.inv3` (or `.inversion1` and so on) move a chord's lowest notes up an octave. `.inv(n)` takes
+the inversion as a number, 0 for none, when it comes from a picker or a loop. `.over(_:)` puts a bass note under a
+chord and adds it to the chord symbol after a slash:
 
 ```swift
-Measure { Chord(.c4, .major).quarter; Chord(.c4, .major).inversion1; Chord(.c4, .major).inversion2; Rest() }
+Measure { Chord(.c4, .major).quarter; Chord(.c4, .major).inv1; Chord(.c4, .major).inv2; Rest() }
 Measure { Chord(.c4, .major).chordSymbol("C").over(.e3).half; Chord(.g3, 7).chordSymbol("G7").over(.b2).half }
 ```
 

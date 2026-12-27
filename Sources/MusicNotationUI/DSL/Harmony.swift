@@ -24,12 +24,32 @@ public extension Notes {
 
 public extension Chord {
   /// First inversion: the lowest note moved up an octave, so the next one (the third, in a close triad) is in the
-  /// bass. `Chord(.c4, .major).inversion1` is E4 G4 C5.
-  var inversion1: Chord { inverted(1) }
+  /// bass. `Chord(.c4, .major).inv1` is E4 G4 C5.
+  var inv1: Chord { inv(1) }
   /// Second inversion: the two lowest notes moved up an octave.
-  var inversion2: Chord { inverted(2) }
+  var inv2: Chord { inv(2) }
   /// Third inversion, for a seventh chord: the three lowest notes moved up an octave.
-  var inversion3: Chord { inverted(3) }
+  var inv3: Chord { inv(3) }
+  /// The long name of ``inv1``.
+  var inversion1: Chord { inv1 }
+  /// The long name of ``inv2``.
+  var inversion2: Chord { inv2 }
+  /// The long name of ``inv3``.
+  var inversion3: Chord { inv3 }
+
+  /// The chord with its `n` lowest notes moved up an octave, for an inversion held in a variable, such as a picker's
+  /// selection: 0 leaves the chord as it is and 1 is ``inv1``.
+  ///
+  /// ```swift
+  /// for n in 0...2 { Measure { Chord(.c4, .major).inv(n).whole } }
+  /// ```
+  /// - Parameter n: The inversion. A number the chord has too few notes for gives its last inversion, and a negative
+  ///   one leaves it as it is, each with a ``DSLDiagnostic/Code/voicingSkipped`` warning in ``Score/diagnostics``.
+  func inv(_ n: Int) -> Chord {
+    var copy = inverted(max(n, 0))
+    if !(0..<max(noteList.count, 1)).contains(n) { copy.missingInversion = n }
+    return copy
+  }
 
   /// The chord over a bass note: `bass` is added below the lowest note, an octave lower if it would not be. A chord
   /// symbol on the chord gets the bass after a slash, so `"C"` becomes `"C/E"`.

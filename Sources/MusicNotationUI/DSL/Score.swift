@@ -86,6 +86,8 @@ public struct DSLDiagnostic: Error, Hashable, Sendable, CustomStringConvertible 
     public static let rhythmPattern = Code(rawValue: "rhythm-pattern")
     /// A note is outside the range of the voice's instrument (``InstrumentSound/range``).
     public static let outOfRange = Code(rawValue: "out-of-range")
+    /// An inversion the chord has too few notes for, so the nearest one is used (``Chord/inv(_:)``).
+    public static let voicingSkipped = Code(rawValue: "voicing-skipped")
     /// A font family that isn't installed, so the usual font is drawn (``FontSpec/installedFamilies``).
     public static let missingFont = Code(rawValue: "missing-font")
     /// A tuplet that abcjs plays out of time (Docs/KNOWN-ABCJS-ISSUES.md).

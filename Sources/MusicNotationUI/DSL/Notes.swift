@@ -134,6 +134,8 @@ public struct Chord: MeasureComponent, ExpressibleByArrayLiteral {
   var notes: [any ChordComponent]
   var duration: NoteLength?
   var marks: [NoteMark] = []
+  /// The inversion asked for when the chord has too few notes for it: the writer warns `voicing-skipped`.
+  var missingInversion: Int?
 
   /// Creates a chord from notes. The chord's length is the chord's, not its notes'.
   public init(_ length: NoteLength? = nil, @ChordBuilder _ builder: () -> [any ChordComponent]) {
