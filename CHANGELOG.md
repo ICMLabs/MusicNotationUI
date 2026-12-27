@@ -6,6 +6,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
 ### Added
 
 - `.inv1`, `.inv2` and `.inv3`, short for `.inversion1`, `.inversion2` and `.inversion3`, which stay.
