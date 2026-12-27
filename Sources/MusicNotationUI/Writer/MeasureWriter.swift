@@ -166,6 +166,11 @@ extension ABCWriter {
     }
 
     private mutating func chordToken(_ chord: Chord, chained: Bool, scale: Fraction) -> Token {
+      if let n = chord.missingInversion {
+        diagnostics.append(DSLDiagnostic(severity: .warning, code: DSLDiagnostic.Code.voicingSkipped,
+                                         message: "this chord has no inversion \(n); the nearest one is used",
+                                         voice: voice, measure: measure))
+      }
       let duration = resolve(chord.duration, chained: chained)
       let notes = chord.notes.compactMap { $0 as? Note }
       if notes.count != chord.notes.count {

@@ -24,6 +24,23 @@ import Testing
     #expect(Chord(.c4, .major).inversion1.pitches == [.e4, .g4, .c5])
     #expect(Chord(.c4, .major).inversion2.pitches == [.g4, .c5, .e5])
     #expect(Chord(.g3, 7).inversion3.pitches == [.f4, .g4, .b4, .d5])
+    let g7 = Chord(.g3, 7)
+    #expect((0...3).map { g7.inv($0).pitches } == [g7, g7.inversion1, g7.inversion2, g7.inversion3].map(\.pitches))
+    #expect([g7.inv1, g7.inv2, g7.inv3].map(\.pitches) == (1...3).map { g7.inv($0).pitches })
+    let looped = Score { Voice { for n in 0...2 { Measure { Chord(.c4, .major).inv(n).whole } } } }
+    #expect(looped.diagnostics.isEmpty)
+  }
+
+  @Test func anInversionTheChordDoesNotHaveWarns() {
+    let triad = Chord(.c4, .major)
+    func codes(_ component: any MeasureComponent) -> [DSLDiagnostic.Code] {
+      Score { Voice { Measure { component } } }.diagnostics.map(\.code)
+    }
+    #expect(triad.inv(3).pitches == triad.inv2.pitches)
+    #expect(triad.inv(-1).pitches == triad.pitches)
+    #expect(codes(triad.inv(3).whole) == [.voicingSkipped])
+    #expect(codes(triad.inv(-1).whole) == [.voicingSkipped])
+    #expect(codes(triad.inv2.whole).isEmpty)
   }
 
   @Test func slashBassGoesUnderTheChordAndIntoTheSymbol() {

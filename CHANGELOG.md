@@ -6,6 +6,13 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `.inv1`, `.inv2` and `.inv3`, short for `.inversion1`, `.inversion2` and `.inversion3`, which stay.
+- `Chord.inv(_:)` takes the inversion as a number, 0 for none, so a picker or a loop can choose it.
+- `Score.diagnostics` warns with `voicing-skipped` when a chord has too few notes for its inversion, such as
+  `.inversion3` on a triad. The chord is still written in its last inversion, as before.
+
 ## [0.9.0] - 2026-12-26
 
 ### Breaking

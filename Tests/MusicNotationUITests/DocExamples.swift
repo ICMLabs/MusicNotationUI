@@ -289,7 +289,7 @@ enum DocExamples {
   static let inversions = Score {
     TimeSignature(4, 4)
     Voice {
-      Measure { Chord(.c4, .major).quarter; Chord(.c4, .major).inversion1; Chord(.c4, .major).inversion2; Rest() }
+      Measure { Chord(.c4, .major).quarter; Chord(.c4, .major).inv1; Chord(.c4, .major).inv2; Rest() }
       Measure { Chord(.c4, .major).chordSymbol("C").over(.e3).half; Chord(.g3, 7).chordSymbol("G7").over(.b2).half }
     }
   }
