@@ -39,10 +39,25 @@ public struct NoteLetter: Sendable, Hashable {
   /// Double-flattened.
   public var doubleFlat: NoteLetter { NoteLetter(step, .doubleFlat) }
 
+  /// With `accidental`, for one held in a variable; nil for none.
+  public func altered(_ accidental: Accidental?) -> NoteLetter { NoteLetter(step, accidental) }
+
   var note: Note { Note(step, accidental: accidental) }
 }
 
 // Below, the forms that take a NoteLetter are disfavored: a plain letter stays a Step and nothing is ambiguous.
+
+public extension Note {
+  /// A note from a letter with its accidental, in the octave around it: `Note(.fs, .quarter)`, `Note(letter)`.
+  @_disfavoredOverload
+  init(_ letter: NoteLetter, _ length: NoteLength? = nil) { self.init(letter.step, length, accidental: letter.accidental) }
+}
+
+public extension Notes {
+  /// Notes from an array of letters with their accidentals, in the octave around them: `Notes(letters)`.
+  @_disfavoredOverload
+  init(_ letters: [NoteLetter]) { self.init(notes: letters.map(\.note)) }
+}
 
 public extension Measure {
   // One note and then any number: `Measure()` would fit every list otherwise.
@@ -54,6 +69,15 @@ public extension Measure {
   /// A measure that is one run of letters with their accidentals: `Measure(.d, .fs, .a).half`.
   @_disfavoredOverload
   init(_ first: NoteLetter, _ more: NoteLetter...) { self.init([first] + more, note: \.note) }
+
+  /// A measure that is one run of notes from an array: `Measure(pitches).quarter`.
+  init(_ pitches: [Pitch]) { self.init(pitches, note: { Note($0) }) }
+  /// The same with letters, in the octave around it.
+  @_disfavoredOverload
+  init(_ steps: [Step]) { self.init(steps, note: { Note($0) }) }
+  /// The same with letters and their accidentals.
+  @_disfavoredOverload
+  init(_ letters: [NoteLetter]) { self.init(letters, note: \.note) }
 
   private init<T>(_ notes: [T], note: (T) -> Note) { self.init { Notes(notes: notes.map(note)) } }
 }
@@ -70,26 +94,45 @@ extension Measure: LengthSettable {
   /// Not for a measure, which has no written length to dot.
   @available(*, unavailable, message: "a measure has no length of its own to dot: write .dottedHalf, .dottedQuarter, …")
   public var dotted: Measure { self }
+  /// Not for a measure, which has no written length to dot.
+  @available(*, unavailable, message: "a measure has no length of its own to dot: write .length(NoteLength.half.dots(2))")
+  public func dots(_ count: Int) -> Measure { self }
 }
 
 public extension Note {
   /// The note with grace notes before it: `Note(.d5).grace(.c5)`. For lengths, marks or a slash, use ``Grace``.
-  func grace(_ first: Pitch, _ more: Pitch...) -> Grace { graced(([first] + more).map { Note($0) }) }
+  func grace(_ first: Pitch, _ more: Pitch...) -> Grace { grace([first] + more) }
   /// The note with letters before it as grace notes, in the octave around it: `Note(.d).grace(.c, .e)`.
-  func grace(_ first: Step, _ more: Step...) -> Grace { graced(([first] + more).map { Note($0) }) }
+  func grace(_ first: Step, _ more: Step...) -> Grace { grace([first] + more) }
   /// The same with accidentals: `Note(.d).grace(.cs)`.
   @_disfavoredOverload
-  func grace(_ first: NoteLetter, _ more: NoteLetter...) -> Grace { graced(([first] + more).map(\.note)) }
+  func grace(_ first: NoteLetter, _ more: NoteLetter...) -> Grace { grace([first] + more) }
+  /// The note with the grace notes in an array: `.grace(pitches)`. An empty one adds none.
+  func grace(_ pitches: [Pitch]) -> Grace { graced(pitches.map { Note($0) }) }
+  /// The same with letters.
+  @_disfavoredOverload
+  func grace(_ steps: [Step]) -> Grace { graced(steps.map { Note($0) }) }
+  /// The same with letters and their accidentals.
+  @_disfavoredOverload
+  func grace(_ letters: [NoteLetter]) -> Grace { graced(letters.map(\.note)) }
   private func graced(_ notes: [Note]) -> Grace { Grace(main: self as any MeasureComponent, slashed: false, graceNotes: notes) }
 }
 
 public extension Chord {
   /// The chord with grace notes before it: `Chord([.c4, .e4]).grace(.b3)`. For lengths, marks or a slash, use ``Grace``.
-  func grace(_ first: Pitch, _ more: Pitch...) -> Grace { graced(([first] + more).map { Note($0) }) }
+  func grace(_ first: Pitch, _ more: Pitch...) -> Grace { grace([first] + more) }
   /// The chord with letters before it as grace notes, in the octave around it.
-  func grace(_ first: Step, _ more: Step...) -> Grace { graced(([first] + more).map { Note($0) }) }
+  func grace(_ first: Step, _ more: Step...) -> Grace { grace([first] + more) }
   /// The same with accidentals.
   @_disfavoredOverload
-  func grace(_ first: NoteLetter, _ more: NoteLetter...) -> Grace { graced(([first] + more).map(\.note)) }
+  func grace(_ first: NoteLetter, _ more: NoteLetter...) -> Grace { grace([first] + more) }
+  /// The chord with the grace notes in an array: `.grace(pitches)`. An empty one adds none.
+  func grace(_ pitches: [Pitch]) -> Grace { graced(pitches.map { Note($0) }) }
+  /// The same with letters.
+  @_disfavoredOverload
+  func grace(_ steps: [Step]) -> Grace { graced(steps.map { Note($0) }) }
+  /// The same with letters and their accidentals.
+  @_disfavoredOverload
+  func grace(_ letters: [NoteLetter]) -> Grace { graced(letters.map(\.note)) }
   private func graced(_ notes: [Note]) -> Grace { Grace(main: self as any MeasureComponent, slashed: false, graceNotes: notes) }
 }

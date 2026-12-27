@@ -208,8 +208,12 @@ public struct Ending: VoiceComponent {
 
   /// Creates a numbered ending: `Ending(1)`, or `Ending(1, 3)` for one bracket over two passes.
   public init(_ numbers: Int..., @VoiceBuilder content: () -> [any VoiceComponent]) {
-    self.numbers = numbers
-    components = content()
+    self.init(numbers, content: content)
+  }
+
+  /// The same with the numbers in an array: `Ending(passes) { … }`.
+  public init(_ numbers: [Int], @VoiceBuilder content: () -> [any VoiceComponent]) {
+    self.init(numbers: numbers, components: content())
   }
 
   init(numbers: [Int], components: [any VoiceComponent]) {

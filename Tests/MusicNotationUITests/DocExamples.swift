@@ -542,6 +542,15 @@ let fromData = Score {
   }
 }
 
+let chosenMark = NoteMark.trill, isMarked = true, dotCount = 2
+let letters: [NoteLetter] = [.d, .fs, .a]
+let chosen = Score {
+  Voice {
+    Measure { Note(.c5).half.dots(dotCount).marked(chosenMark, isMarked); Note(.b4).eighth }
+    Measure(letters).quarter
+  }
+}
+
 let startsOnUpbeat = true
 let pickup: Note? = startsOnUpbeat ? Note(.g4).quarter : nil
 let upbeat = Score { Voice { Measure { pickup; Note(.c5).half; Rest(.quarter) } } }

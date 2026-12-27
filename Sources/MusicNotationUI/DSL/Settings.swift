@@ -32,12 +32,12 @@ public extension Setting {
     /// Whether the tempo is printed above the music; it plays either way.
     case showsTempo(Bool = true)
     /// The font of one kind of text in the score: `Setting(.font(FontSpec(family: "Times", size: 24), for: .title))`.
-    /// ``Score/font(_:for:)`` sets the same thing for several kinds at once.
+    /// ``Score/font(_:for:)-(_,ScoreText...)`` sets the same thing for several kinds at once.
     case font(FontSpec, for: ScoreText)
   }
 }
 
-/// The kinds of text in a score: what ``Score/font(_:for:)`` and `Setting(.font(_:for:))` set the font of.
+/// The kinds of text in a score: what ``Score/font(_:for:)-(_,ScoreText...)`` and `Setting(.font(_:for:))` set the font of.
 public enum ScoreText: Sendable, Hashable, CaseIterable {
   /// The title (``Title``).
   case title
@@ -78,11 +78,14 @@ public extension Score {
   /// This score with `font` for the given kinds of text, or for all of them when none are given:
   /// `.font(FontSpec(family: "Times", size: 12), for: .lyrics, .composer)`. As in SwiftUI, a font set inside wins:
   /// a `Setting(.font(…, for: .title))` in the score keeps its own.
-  func font(_ font: FontSpec, for texts: ScoreText...) -> Score {
+  func font(_ font: FontSpec, for texts: ScoreText...) -> Score { self.font(font, for: texts.isEmpty ? ScoreText.allCases : texts) }
+
+  /// The same with the kinds of text in an array: `.font(font, for: chosen)`. An empty one changes nothing.
+  func font(_ font: FontSpec, for texts: [ScoreText]) -> Score {
     let own = Set(components.compactMap { component -> ScoreText? in
       if let setting = component as? Setting, case let .font(_, text) = setting.kind { text } else { nil }
     })
-    let added = (texts.isEmpty ? ScoreText.allCases : texts).filter { !own.contains($0) }
+    let added = texts.filter { !own.contains($0) }
     return Score(components: added.map { Setting(.font(font, for: $0)) } + components)
   }
 
@@ -96,8 +99,12 @@ public extension Score {
   ///   - size: The size, in points; 0 (the default) for each text's own.
   ///   - texts: The kinds of text; all of them when none are given.
   func font(_ family: String?, size: Double = 0, for texts: ScoreText...) -> Score {
-    guard let spec = family.map({ FontSpec(family: $0, size: size) }) else { return self }
-    return texts.isEmpty ? font(spec) : texts.reduce(self) { $0.font(spec, for: $1) }
+    font(family, size: size, for: texts.isEmpty ? ScoreText.allCases : texts)
+  }
+
+  /// The same with the kinds of text in an array. An empty one changes nothing.
+  func font(_ family: String?, size: Double = 0, for texts: [ScoreText]) -> Score {
+    family.map { font(FontSpec(family: $0, size: size), for: texts) } ?? self
   }
 }
 

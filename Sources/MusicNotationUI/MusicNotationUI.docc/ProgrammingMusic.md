@@ -46,6 +46,33 @@ let pickup: Note? = startsOnUpbeat ? Note(.g4).quarter : nil
 let upbeat = Score { Voice { Measure { pickup; Note(.c5).half; Rest(.quarter) } } }
 ```
 
+## Choices held in a variable
+
+A name such as `.trill()` is quickest when you know what you want as you write. When a person picks it, or your code works it
+out, every choice also takes a value:
+
+```swift
+let chosenMark = NoteMark.trill, isMarked = true, dotCount = 2
+let letters: [NoteLetter] = [.d, .fs, .a]
+let chosen = Score {
+  Voice {
+    Measure { Note(.c5).half.dots(dotCount).marked(chosenMark, isMarked); Note(.b4).eighth }
+    Measure(letters).quarter
+  }
+}
+```
+
+| To choose | Write | A picker lists |
+|---|---|---|
+| A mark, or several | `.marked(mark)`, `.marked(mark, isOn)`, `.marked([.accent, .trill])` | `NoteMark.allCases` |
+| A length and its dots | `.length(length)`, `.dots(n)` | `NoteLength.allCases` |
+| A dynamic | `.dynamic(dynamic)` | `Dynamic.allCases` |
+| An accidental, or none | `Note(.f4).altered(sign)` | `Accidental.allCases` |
+| A kind of chord, an inversion | `Chord(.c4, quality)`, `.inv(n)` | `ChordQuality.allCases` |
+
+A call that takes several things in commas takes them in an array too: `Notes(steps)`, `Measure(pitches)`, `.lyrics(syllables)`,
+`.grace(pitches)`, `Ending(passes) { … }`, `.font("Georgia", for: texts)`. An empty array adds or changes nothing.
+
 ## Your own components
 
 A component is a type with a `body`, as a view is. Adopt the level protocol it belongs at (``MeasureComponent``,

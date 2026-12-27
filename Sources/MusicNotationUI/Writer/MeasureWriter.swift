@@ -89,7 +89,7 @@ extension ABCWriter {
             diagnostics.append(ABCWriter.unsupported(grace.main, voice: voice, measure: measure))
             break
           }
-          token.pre = "{" + (grace.slashed ? "/" : "") + notes.joined() + "}" + token.pre
+          if !notes.isEmpty { token.pre = "{" + (grace.slashed ? "/" : "") + notes.joined() + "}" + token.pre }
           append(token)
           syllables.append(lyric(marks))
         case let slur as Slur:
