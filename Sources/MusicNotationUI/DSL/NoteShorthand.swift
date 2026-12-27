@@ -152,6 +152,8 @@ public extension Note {
   var doubleSharp: Note { withAccidental(.doubleSharp) }
   /// This note double-flattened. Replaces any accidental already set: `.f4.sharp`.
   var doubleFlat: Note { withAccidental(.doubleFlat) }
+  /// This note with `accidental`, for one held in a variable: `Note(.f4).altered(sign)`; nil for none.
+  func altered(_ accidental: Accidental?) -> Note { withAccidental(accidental) }
 }
 
 /// A note named by its pitch inside a measure: `Measure { .c4; .e4.half }`.
@@ -428,7 +430,7 @@ public extension MeasureComponent where Self == Chord {
 
 extension Note {
   /// This note with `accidental` written in place of any it had.
-  fileprivate func withAccidental(_ accidental: Accidental) -> Note {
+  fileprivate func withAccidental(_ accidental: Accidental?) -> Note {
     var copy = self
     copy.accidental = accidental
     return copy

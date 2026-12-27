@@ -10,6 +10,13 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 - `.inv1`, `.inv2` and `.inv3`, short for `.inversion1`, `.inversion2` and `.inversion3`, which stay.
 - `Chord.inv(_:)` takes the inversion as a number, 0 for none, so a picker or a loop can choose it.
+- Every choice can be made with a value, so a picker, a switch or a loop can make it:
+  - `NoteMark` has its marks as values (`.staccato`, `.trill`), for `.marked(mark)`, `.marked(mark, isOn)` and
+    `.marked([.accent, .trill])`.
+  - `Notes`, `Measure`, `grace`, `lyrics`, `Ending` and `font(_:for:)` take an array as well as a list with commas.
+  - `.dots(n)` on a length, note, chord, rest or run, for 0 to 3 dots, and `.altered(sign)` on a note, pitch or letter.
+  - `Note(_:)` takes a `NoteLetter`.
+  - `allCases` on `NoteMark`, `NoteLength`, `Dynamic`, `Accidental` and `ChordQuality`.
 - `Score.diagnostics` warns with `voicing-skipped` when a chord has too few notes for its inversion, such as
   `.inversion3` on a triad. The chord is still written in its last inversion, as before.
 

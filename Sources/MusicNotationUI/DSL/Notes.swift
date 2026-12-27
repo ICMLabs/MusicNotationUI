@@ -348,7 +348,10 @@ public extension Pitch {
   /// This pitch double-sharpened.
   var doubleSharp: Pitch { with(.doubleSharp) }
 
-  private func with(_ accidental: Accidental) -> Pitch {
+  /// This pitch with `accidental`, for one held in a variable: `Pitch.f4.altered(sign)`; nil for none.
+  func altered(_ accidental: Accidental?) -> Pitch { with(accidental) }
+
+  private func with(_ accidental: Accidental?) -> Pitch {
     var copy = self
     copy.accidental = accidental
     return copy

@@ -53,6 +53,11 @@ public extension ChordQuality {
   static let add9 = ChordQuality("add9", "added ninth", [(1, 0), (3, 4), (5, 7), (9, 14)])
   static let maj9 = ChordQuality("maj9", "major ninth", [(1, 0), (3, 4), (5, 7), (7, 11), (9, 14)])
   static let m9 = ChordQuality("m9", "minor ninth", [(1, 0), (3, 3), (5, 7), (7, 10), (9, 14)])
+
+  /// Every kind of chord, the triads first, for a picker: each one's ``symbol`` or ``name`` says which it is.
+  static let allCases: [ChordQuality] = [
+    .major, .m, .dim, .aug, .sus2, .sus4, 5, 6, .m6, .add9, 69, 7, .maj7, .m7, .mMaj7, .m7flat5, .dim7, 9, .maj9, .m9, 11, 13,
+  ]
 }
 
 /// A chord said by its number alone, as a chart does: `7` is the dominant seventh, `9`, `11` and `13` the dominant chords

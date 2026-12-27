@@ -1,7 +1,14 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 
 /// Something written on a note: an articulation, ornament, dynamic, tie, chord symbol or lyric.
-/// Made by the ``NoteMarkable`` modifiers (`.staccato()`, `.mf`, `.chordSymbol("G")`).
+/// The ``NoteMarkable`` modifiers (`.staccato()`, `.mf`, `.chordSymbol("G")`) write one for you. To choose a mark as the
+/// app runs, hold it in a variable and give it to ``NoteMarkable/marked(_:)``.
+///
+/// ```swift
+/// let mark = NoteMark.staccato
+/// Note(.c5).marked(mark)         // the same as .staccato()
+/// Note(.c5).marked(mark, isOn)   // the same as .staccato(isOn)
+/// ```
 public struct NoteMark: Sendable, Hashable {
   enum Kind: Sendable, Hashable {
     /// An ABC 2.1 decoration name, written `!name!`.
@@ -19,39 +26,87 @@ public struct NoteMark: Sendable, Hashable {
   init(_ kind: Kind) { self.kind = kind }
 }
 
+public extension NoteMark {
+  /// A staccato dot.
+  static let staccato = NoteMark(.decoration("staccato"))
+  /// An accent (>).
+  static let accent = NoteMark(.decoration("accent"))
+  /// A tenuto line.
+  static let tenuto = NoteMark(.decoration("tenuto"))
+  /// A fermata.
+  static let fermata = NoteMark(.decoration("fermata"))
+  /// A marcato (^).
+  static let marcato = NoteMark(.decoration("marcato"))
+  /// An up-bow mark.
+  static let upBow = NoteMark(.decoration("upbow"))
+  /// A down-bow mark.
+  static let downBow = NoteMark(.decoration("downbow"))
+  /// A breath mark after the note.
+  static let breathMark = NoteMark(.decoration("breath"))
+  /// A trill.
+  static let trill = NoteMark(.decoration("trill"))
+  /// A mordent.
+  static let mordent = NoteMark(.decoration("mordent"))
+  /// A turn.
+  static let turn = NoteMark(.decoration("turn"))
+  /// A roll (Irish ornament).
+  static let roll = NoteMark(.decoration("roll"))
+
+  /// Every mark that is on or off, for a picker. Each one's ``description`` names it.
+  static let allCases: [NoteMark] = [
+    .staccato, .accent, .tenuto, .marcato, .fermata, .breathMark, .trill, .mordent, .turn, .roll, .upBow, .downBow,
+  ]
+}
+
+extension NoteMark: CustomStringConvertible {
+  /// A mark of ``allCases`` by its name in code, `upBow`; anything else by what it sets.
+  public var description: String {
+    switch kind {
+    case .decoration("upbow"): "upBow"
+    case .decoration("downbow"): "downBow"
+    case .decoration("breath"): "breathMark"
+    case .decoration(let name): name
+    default: "\(kind)"
+    }
+  }
+}
+
 /// A note or chord that takes articulations, ornaments, dynamics, ties, chord symbols and lyrics.
 public protocol NoteMarkable: Sendable {
-  /// This element with `mark` added. The modifiers call it; it is not meant to be called directly, so it is left
-  /// out of the documentation.
-  @_documentation(visibility: internal)
+  /// This element with `mark` added, for a mark held in a variable: `Note(.c5).marked(choice)`. The modifiers call it.
   func marked(_ mark: NoteMark) -> Self
 }
 
 public extension NoteMarkable {
+  /// This element with `mark` added when `isActive` is true: `.marked(.trill, isOn)` is `.trill(isOn)`.
+  func marked(_ mark: NoteMark, _ isActive: Bool) -> Self { isActive ? marked(mark) : self }
+  /// This element with every one of `marks`: `.marked([.accent, .trill])`.
+  func marked(_ marks: [NoteMark]) -> Self { marks.reduce(self) { $0.marked($1) } }
+
   /// A staccato dot.
-  func staccato(_ isActive: Bool = true) -> Self { decorated("staccato", isActive) }
+  func staccato(_ isActive: Bool = true) -> Self { marked(.staccato, isActive) }
   /// An accent (>).
-  func accent(_ isActive: Bool = true) -> Self { decorated("accent", isActive) }
+  func accent(_ isActive: Bool = true) -> Self { marked(.accent, isActive) }
   /// A tenuto line.
-  func tenuto(_ isActive: Bool = true) -> Self { decorated("tenuto", isActive) }
+  func tenuto(_ isActive: Bool = true) -> Self { marked(.tenuto, isActive) }
   /// A fermata.
-  func fermata(_ isActive: Bool = true) -> Self { decorated("fermata", isActive) }
+  func fermata(_ isActive: Bool = true) -> Self { marked(.fermata, isActive) }
   /// A marcato (^).
-  func marcato(_ isActive: Bool = true) -> Self { decorated("marcato", isActive) }
+  func marcato(_ isActive: Bool = true) -> Self { marked(.marcato, isActive) }
   /// An up-bow mark.
-  func upBow(_ isActive: Bool = true) -> Self { decorated("upbow", isActive) }
+  func upBow(_ isActive: Bool = true) -> Self { marked(.upBow, isActive) }
   /// A down-bow mark.
-  func downBow(_ isActive: Bool = true) -> Self { decorated("downbow", isActive) }
+  func downBow(_ isActive: Bool = true) -> Self { marked(.downBow, isActive) }
   /// A breath mark after the note.
-  func breathMark(_ isActive: Bool = true) -> Self { decorated("breath", isActive) }
+  func breathMark(_ isActive: Bool = true) -> Self { marked(.breathMark, isActive) }
   /// A trill.
-  func trill(_ isActive: Bool = true) -> Self { decorated("trill", isActive) }
+  func trill(_ isActive: Bool = true) -> Self { marked(.trill, isActive) }
   /// A mordent.
-  func mordent(_ isActive: Bool = true) -> Self { decorated("mordent", isActive) }
+  func mordent(_ isActive: Bool = true) -> Self { marked(.mordent, isActive) }
   /// A turn.
-  func turn(_ isActive: Bool = true) -> Self { decorated("turn", isActive) }
+  func turn(_ isActive: Bool = true) -> Self { marked(.turn, isActive) }
   /// A roll (Irish ornament).
-  func roll(_ isActive: Bool = true) -> Self { decorated("roll", isActive) }
+  func roll(_ isActive: Bool = true) -> Self { marked(.roll, isActive) }
   /// Words above the note: `.words("dolce")`.
   func words(_ text: String) -> Self { marked(NoteMark(.text(text))) }
 
@@ -76,10 +131,6 @@ public extension NoteMarkable {
   /// A lyric syllable under the note, spaces included; an empty one leaves the note without. Notes without one in the
   /// voice get none.
   func lyric(_ text: String) -> Self { marked(NoteMark(.lyric(text))) }
-
-  private func decorated(_ name: String, _ isActive: Bool) -> Self {
-    isActive ? marked(NoteMark(.decoration(name))) : self
-  }
 }
 
 extension Note: NoteMarkable {
@@ -117,6 +168,9 @@ public extension LengthSettable {
   var thirtySecond: Self { length(.thirtySecond) }
   /// The written length with a dot; unchanged when no length is written.
   var dotted: Self { writtenLength.map { length($0.dotted) } ?? self }
+  /// The written length with `count` dots, for a count held in a variable: `Note(.c).half.dots(2)`; 0 takes a dot away.
+  /// Unchanged when no length is written.
+  func dots(_ count: Int) -> Self { writtenLength.map { length($0.dots(count)) } ?? self }
   var dottedWhole: Self { length(.dottedWhole) }
   var dottedHalf: Self { length(.dottedHalf) }
   var dottedQuarter: Self { length(.dottedQuarter) }

@@ -449,7 +449,11 @@ public struct Notes: MeasureComponent {
   var lyricSyllables: [String]?
 
   /// Notes on letters, in `octave` or the measure's.
-  public init(_ steps: Step..., octave: Int? = nil) {
+  public init(_ steps: Step..., octave: Int? = nil) { self.init(steps, octave: octave) }
+
+  /// The same from an array: `Notes(steps, octave: 5)`.
+  @_disfavoredOverload
+  public init(_ steps: [Step], octave: Int? = nil) {
     items = steps.map { Note($0, octave: octave) }
   }
 
@@ -501,7 +505,9 @@ public struct Notes: MeasureComponent {
   /// The notes backwards.
   public var retrograde: Notes { with { $0.items.reverse() } }
   /// Syllables for the notes in turn: `Notes(.c, .d, .e).lyrics("Twin-", "kle", "twin-")`.
-  public func lyrics(_ syllables: String...) -> Notes { with { $0.lyricSyllables = syllables } }
+  public func lyrics(_ syllables: String...) -> Notes { lyrics(syllables) }
+  /// The same from an array: `.lyrics(syllables)`.
+  public func lyrics(_ syllables: [String]) -> Notes { with { $0.lyricSyllables = syllables } }
 
   private func with(_ change: (inout Notes) -> Void) -> Notes {
     var copy = self

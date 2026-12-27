@@ -7,7 +7,7 @@ public enum Step: String, Sendable, Codable, CaseIterable, Hashable {
 }
 
 /// A written accidental.
-public enum Accidental: String, Sendable, Codable, Hashable {
+public enum Accidental: String, Sendable, Codable, Hashable, CaseIterable {
   case sharp
   case flat
   case natural

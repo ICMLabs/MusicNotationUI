@@ -38,7 +38,7 @@ extension FontSpec {
   }
 }
 
-/// A picker of the installed font families, for ``Score/font(_:size:for:)``.
+/// A picker of the installed font families, for ``Score/font(_:size:for:)-(_,_,ScoreText...)``.
 ///
 /// ```swift
 /// @State private var family: String?

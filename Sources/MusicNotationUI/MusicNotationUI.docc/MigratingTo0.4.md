@@ -47,7 +47,7 @@ A run of ``Notes`` with a length counts as stating it for each of its notes, so
 | `Note(.c4, length: .half)` | `Note(.c4, .half)` or `Note(.c4).half` |
 | `Note(.c, length: .half)`, `Note(.c, octave: 5, length: .half)` | `Note(.c, .half)`, `Note(.c, .half, octave: 5)` |
 | `Notes.duration`, `Scale.duration` | ``Notes/writtenLength``, ``Scale/writtenLength`` (read-only) |
-| `Notes.lyricSyllables` | set with ``Notes/lyrics(_:)``; no longer public |
+| `Notes.lyricSyllables` | set with ``Notes/lyrics(_:)-(String...)``; no longer public |
 
 Why: one spelling for a note's length (the positional one), and a run's settings are made with its modifiers, so
 there is nothing stored to read back that the modifiers didn't write.
