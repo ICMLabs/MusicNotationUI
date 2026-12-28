@@ -1,7 +1,7 @@
 # Known abcjs behavior
 
 MusicNotationUI draws and exports what abcjs 6.7.3 does: its engine, abcts, is a port of abcjs, and for every score in this
-package's tests the SVG and the MIDI file are abcjs's byte for byte. Some of that behavior may surprise you, so it is listed
+package's tests the drawing and the notes it plays are abcjs's byte for byte. Some of that behavior may surprise you, so it is listed
 here with a workaround where there is one. Where the package differs from abcjs on purpose, the entry says so.
 
 The examples are Swift. You never write ABC with this package, though it is what the engine reads: MusicNotationUI Pro reads
@@ -10,24 +10,6 @@ ABC text, this package doesn't.
 Links to abcjs issues are from a search on 2026-12-14.
 
 ## Sound
-
-### An exported MIDI file can have the wrong instruments
-- **What you hear:** in a MIDI file of a score with two instruments, a General MIDI player gives a voice the other one's
-  instrument, or a piano. abcjs writes every instrument on MIDI channel 0.
-  ```swift
-  Score {
-      Voice("Flute") { Measure { Notes(.c5, .d5, .e5, .f5) } }.instrument(.flute)
-      Voice("Cello") { Measure { Notes(.c3, .d3, .e3, .f3) } }.instrument(.cello)
-  }
-  ```
-- **In your app:** `ScorePlayer` and `PlayButton` play each voice on its own instrument. Only the file from `toMIDI()` is affected.
-- **Workaround:** none for the file. With one voice it is right.
-- **Upstream:** [paulrosen/abcjs#919](https://github.com/paulrosen/abcjs/issues/919) reports a symptom that may be related.
-
-### The accompaniment has one instrument in a MIDI file
-- **What you hear:** `Accompaniment(.waltz, bass: .acousticBass, chords: .acousticGuitarNylon)` is all guitar in the file, and an
-  `Accompaniment` with other instruments partway through the tune doesn't change them.
-- **In your app:** `ScorePlayer` plays the bass and the chords on their own instruments, and changes them where you do.
 
 ### D.C., D.S. and Fine are drawn but not played
 - **What you hear:** the music plays straight through once. The highlight does the same.

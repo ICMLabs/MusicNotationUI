@@ -65,7 +65,6 @@ package, on macOS and iPadOS alike.
 
 ```swift
 let svg = tune.toSVG()
-let midi = try tune.toMIDI()
 let pdf = tune.toPDF()
 ```
 

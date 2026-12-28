@@ -16,10 +16,10 @@ This package **shows and plays** music:
 - General MIDI instruments, beat accents and chord accompaniment, played with real instruments and drums on the Mac and
   iPad alike, from GeneralUser GS, the General MIDI SoundFont built into the package. The sounds are fixed: this
   package can't load another SoundFont.
-- Export to SVG, MIDI and PDF.
+- Export to SVG and PDF.
 - Writing helpers that turn into plain notes: scales, chord qualities, arpeggios, motifs and rhythm patterns.
 - Your choice of font for each kind of text, with a picker of the installed ones, and music signs in your app's own text.
-- MusicTheoryCore: pitches, pitch sets, intervals, keys and chord qualities.
+- MusicTheoryCore: pitches, intervals, keys and chord qualities.
 
 Music is written as Swift. This package doesn't read ABC text, as a file or as strings in the DSL: that is in MusicNotationUI Pro.
 
@@ -35,8 +35,8 @@ exchange** music:
 - MusicToolsKit: metronome, drone, practice timers, backing tracks and a speed trainer.
 - Import from MusicXML, MIDI files and iReal Pro.
 - ABC text: open a tune, share one, or write a measure as a string of ABC.
-- Export to MusicXML and EPUB, batch export, and a command-line tool.
+- Export to MIDI files, MusicXML and EPUB, batch export, and a command-line tool.
 - Transforms on a built score: slicing, appending, parts, comparison and analysis (key, harmony, voice leading).
 - Notation beyond abcjs: styled noteheads, tremolos and microtones.
-- A full music-theory library, with key estimation and analysis.
+- A full music-theory library, with pitch sets, chord moves, key estimation and analysis.
 - A commercial license and priority support.

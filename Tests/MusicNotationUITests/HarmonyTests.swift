@@ -4,22 +4,6 @@ import MusicNotationUI
 import Testing
 
 @Suite struct HarmonyTests {
-  @Test func pitchSetKeepsOneSpellingPerSoundLowestFirst() {
-    let set = PitchSet(.g4, .c4, .e4, .c4, .d4.flat, .c4.sharp)
-    #expect(set.pitches == [.c4, .d4.flat, .e4, .g4])
-    #expect(set.pitchClasses == [0, 1, 4, 7])
-    #expect(set.contains(.c4.sharp))
-  }
-
-  @Test func pitchSetAlgebraAndTransposition() {
-    let c = PitchSet(.c4, .e4, .g4), am = PitchSet(.a3, .c4, .e4)
-    #expect(c.union(am).pitches == [.a3, .c4, .e4, .g4])
-    #expect(c.intersection(am).pitches == [.c4, .e4])
-    #expect(c.subtracting(am).pitches == [.g4])
-    #expect((PitchSet(.c4, .e4) + .majorSecond).pitches == [.d4, .f4.sharp])
-    #expect((c - .octave).pitches == [.c3, .e3, .g3])
-  }
-
   @Test func inversionsMoveTheLowestNotesUp() {
     #expect(Chord(.c4, .major).inversion1.pitches == [.e4, .g4, .c5])
     #expect(Chord(.c4, .major).inversion2.pitches == [.g4, .c5, .e5])
@@ -70,18 +54,6 @@ import Testing
     #expect(Progression(romanNumerals: "I IV Ger+6", in: .cMajor) == nil)
     #expect(Progression(romanNumerals: "I V", in: .modal(.d, .dorian)) == nil)
     #expect(Progression(romanNumerals: "I Q", in: .cMajor) == nil)
-  }
-
-  @Test func neoRiemannianMovesChangeOneNote() {
-    let c = PitchSet(.c4, .e4, .g4), am = PitchSet(.a3, .c4, .e4)
-    #expect(c.parallel?.pitches == [.c4, .e4.flat, .g4])
-    #expect(c.relative?.pitches == [.c4, .e4, .a4])
-    #expect(c.leadingToneExchange?.pitches == [.b3, .e4, .g4])
-    #expect(am.relative?.pitches == [.g3, .c4, .e4])
-    #expect(PitchSet(.e4, .g4, .b4).leadingToneExchange?.pitches == [.e4, .g4, .c5])
-    #expect(c.parallel?.parallel == c)
-    #expect(PitchSet(.c4, .e4, .g4, .b4).relative == nil)
-    #expect(PitchSet(.c4, .e4, .g4.sharp).parallel == nil)
   }
 
   @Test func rangeOfAVoiceAndOfTheScore() {

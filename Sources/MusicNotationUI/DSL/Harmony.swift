@@ -1,24 +1,6 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 //
-// Harmony helpers: pitch sets as chords, inversions, slash chords and Roman-numeral progressions. Each builds plain
-// notes, so abcts draws and plays ordinary ABC.
-
-// MARK: - Pitch sets
-
-public extension Chord {
-  /// A chord of a pitch set's pitches, lowest first: `Chord(PitchSet(.c4, .e4, .g4)).half`.
-  init(_ set: PitchSet, length: NoteLength? = nil) {
-    self.init(notes: set.pitches.map { Note($0) }, length: length)
-  }
-
-  /// The chord's sounding pitches as a set; an unstated octave is taken as 4.
-  var pitchSet: PitchSet { PitchSet(pitches) }
-}
-
-public extension Notes {
-  /// A pitch set's pitches one after another, lowest first.
-  init(_ set: PitchSet) { self.init(set.pitches) }
-}
+// Harmony helpers: inversions, slash chords and Roman-numeral progressions. Each builds plain notes, so abcts draws and plays ordinary ABC.
 
 // MARK: - Inversions and slash chords
 

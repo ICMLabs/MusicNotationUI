@@ -5,8 +5,8 @@ Write music in Swift, then show it, play it and export it in SwiftUI on macOS an
 ## Overview
 
 You build a score with the `Score { }` DSL: voices, measures, notes, chords, lyrics, marks and repeats.
-``ScoreView`` draws it, ``ScorePlayer`` plays it with a moving highlight, and the score exports itself as SVG,
-a Standard MIDI File or a vector PDF.
+``ScoreView`` draws it, ``ScorePlayer`` plays it with a moving highlight, and the score exports itself as SVG
+or a vector PDF.
 
 ```swift
 import MusicNotationUI
@@ -26,7 +26,7 @@ struct TuneView: View {
 ```
 
 The drawing and the sound come from abcts, a TypeScript port of abcjs, running in JavaScriptCore. A score is drawn as
-abcjs 6.7.3 draws it, and its MIDI file is abcjs's. ``ScorePlayer`` plays those notes on the instruments built into the package.
+abcjs 6.7.3 draws it, and ``ScorePlayer`` plays abcjs's notes on the instruments built into the package.
 [Known abcjs issues](https://github.com/ICMLabs/MusicNotationUI/blob/main/Docs/KNOWN-ABCJS-ISSUES.md) lists the behavior
 you may run into, and the one place the drawing differs.
 

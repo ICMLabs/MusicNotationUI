@@ -70,14 +70,14 @@ More, each picture with its code:
 
 - **A declarative score DSL.** Notes, rests, chords, ties, tuplets, grace notes, chord symbols, lyrics,
   dynamics and articulations; repeats, endings and jumps; several voices, staves, grand staves and staff
-  groups; scales, arpeggios and transposition helpers; intervals, pitch sets, inversions, slash chords and
+  groups; scales, arpeggios and transposition helpers; intervals, inversions, slash chords and
   Roman-numeral progressions. Mistakes come back as diagnostics, not crashes.
 - **`ScoreView`** draws the score with SwiftUI, and lights the notes as they play (`.highlighting(player)`).
 - **`ScorePlayer`** plays it, with tempo, transposition, muting and looping, on real instruments and drums
   from a built-in General MIDI SoundFont, on the Mac and iPad alike.
 - **Fonts and signs.** Any installed font for each kind of text (`.font("Georgia")`), with a ready-made picker, and
   music signs for your app's own text (`Image(music: .trebleClef)`).
-- **Export** to SVG (`toSVG()`), MIDI (`toMIDI()`) and vector PDF (`toPDF()`).
+- **Export** to SVG (`toSVG()`) and vector PDF (`toPDF()`).
 - **Works in UIKit and AppKit apps too.** Host `ScoreView` in a `UIHostingController` or `NSHostingView`;
   the DSL, the player and export are plain Swift. See
   [Using MusicNotationUI in UIKit and AppKit](https://swiftpackageindex.com/ICMLabs/MusicNotationUI/documentation/musicnotationui/uikitandappkit).
