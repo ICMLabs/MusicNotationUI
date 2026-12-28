@@ -6,6 +6,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
 ### Breaking
 
 This package shows and plays music; exchanging files with other apps and analyzing chords are in MusicNotationUI Pro. These
