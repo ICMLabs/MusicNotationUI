@@ -1,5 +1,6 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 import AudioToolbox
+import CryptoKit
 import Foundation
 import Testing
 @testable import AbctsEngine
@@ -58,7 +59,7 @@ func midiNotes(_ data: Data) throws -> [[UInt8]] {
     let svg = try engine.svg(abc: try fixture(name, "abc"))
     let golden = try fixture("\(name).abcjs-strict", "svg")
     // The goldens are the bundle run under Node, and each is byte-identical to real abcjs 6.7.3's `dump-svg.js`
-    // output at `{staffwidth: 670}` (checked 2026-12-14, Docs/BUG-TRIAGE.md).
+    // output at `{staffwidth: 670}` (checked 2026-12-14).
     #expect(svg == golden, "JavaScriptCore and Node differ for \(name)")
     // Strict inlines every glyph as a path: no <defs>/<use> to resolve.
     #expect(!svg.contains("<use"))
@@ -157,5 +158,13 @@ func midiNotes(_ data: Data) throws -> [[UInt8]] {
     guard let w = svg.firstMatch(of: /<svg[^>]* width="([^"]+)"/).flatMap({ Double($0.1) }),
           let h = svg.firstMatch(of: /<svg[^>]* height="([^"]+)"/).flatMap({ Double($0.1) }) else { return nil }
     return CGRect(x: 0, y: 0, width: w, height: h)
+  }
+
+  /// The bundle is the one `ENGINE-VERSION.txt` names, with its notices beside it. After Scripts/build-engine.sh, set the new digest.
+  @Test func theBundleIsTheOneItsVersionNames() throws {
+    let data = try Data(contentsOf: #require(Engine.resource("abcts.min.js")))
+    #expect(SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() == "fb050468f449ced9e6ef0a35bd4f887b49f7a86353812920e3a3cc0ecf611f86")
+    #expect(try String(contentsOf: #require(Engine.resource("ENGINE-VERSION.txt")), encoding: .utf8).contains("587f69dabab0bd3b162a1a30d947d66b92a96d51"))
+    #expect(try String(contentsOf: #require(Engine.resource("NOTICE.txt")), encoding: .utf8).contains("abcjs"))
   }
 }

@@ -196,10 +196,51 @@ enum NoteMapping {
         [Grace(main: (grace.main as? Note).map(note) ?? (grace.main as? Chord).map(chord) ?? grace.main,
                slashed: grace.slashed, graceNotes: grace.graceNotes.map { ($0 as? Note).map(note) ?? $0 })]
       case let overlay as Overlay: [Overlay(layers: overlay.layers.map { layer in Layer { all(layer.components) } })]
+      case let rhythm as RhythmicNotes: [RhythmicNotes(components: all(rhythm.lowered()), problems: rhythm.problems)]
       case let lowering as MeasureLowering: all(lowering.lowered())
       default: [component]
       }
     }
+  }
+
+  /// Every length times `factor`, where a note, chord or rest with none takes the one before it, as it is written.
+  static func scaled(_ components: [any MeasureComponent], by factor: Fraction) -> [any MeasureComponent] {
+    var current = ABCWriter.defaultLength
+    return scaled(components, by: factor, after: &current)
+  }
+
+  private static func scaled(_ components: [any MeasureComponent], by factor: Fraction,
+                             after current: inout NoteLength) -> [any MeasureComponent] {
+    var out: [any MeasureComponent] = []
+    for component in components {
+      switch component {
+      case let it as Note:
+        current = it.duration ?? current
+        out += map([it.length(current)], .scaled(factor))
+      case let it as Chord:
+        current = it.duration ?? current
+        out += map([it.length(current)], .scaled(factor))
+      case let it as Rest where it.measures == nil:
+        current = it.duration ?? current
+        out += map([it.length(current)], .scaled(factor))
+      case is Rest: out.append(component)
+      case let slur as Slur:
+        let inner = scaled(slur.components, by: factor, after: &current)
+        out.append(Slur { inner })
+      case let span as Crescendo:
+        let inner = scaled(span.components, by: factor, after: &current)
+        out.append(Crescendo { inner })
+      case let span as Decrescendo:
+        let inner = scaled(span.components, by: factor, after: &current)
+        out.append(Decrescendo { inner })
+      case let overlay as Overlay:
+        out.append(Overlay(layers: overlay.layers.map { layer in Layer { scaled(layer.components, by: factor) } }))
+      case is Tuplet, is Grace: out += map([component], .scaled(factor))  // written with lengths of their own
+      case let lowering as MeasureLowering: out += scaled(lowering.lowered(), by: factor, after: &current)
+      default: out.append(component)
+      }
+    }
+    return out
   }
 
   /// `f` on every note, chord and rest in `components`, and `measure` on every measure first.
@@ -509,7 +550,7 @@ public struct Notes: MeasureComponent {
   /// The same from an array: `.lyrics(syllables)`.
   public func lyrics(_ syllables: [String]) -> Notes { with { $0.lyricSyllables = syllables } }
 
-  private func with(_ change: (inout Notes) -> Void) -> Notes {
+  fileprivate func with(_ change: (inout Notes) -> Void) -> Notes {
     var copy = self
     change(&copy)
     return copy
@@ -800,23 +841,23 @@ public extension Array where Element == any MeasureComponent {
 
   /// The length of every note, chord and rest times `factor`.
   func augmented(by factor: Int = 2) -> [any MeasureComponent] {
-    NoteMapping.map(self, .scaled(Fraction(Swift.max(factor, 1), 1)))
+    NoteMapping.scaled(self, by: Fraction(Swift.max(factor, 1), 1))
   }
 
   /// The length of every note, chord and rest divided by `factor`.
   func diminished(by factor: Int = 2) -> [any MeasureComponent] {
-    NoteMapping.map(self, .scaled(Fraction(1, Swift.max(factor, 1))))
+    NoteMapping.scaled(self, by: Fraction(1, Swift.max(factor, 1)))
   }
 }
 
 public extension Notes {
   /// Each note `steps` letter names up (or down) in `key`.
   func transposed(steps: Int, in key: KeySignature) -> Notes {
-    Notes(notes: items.transposed(steps: steps, in: key), duration: duration, marks: marks)
+    with { $0.items = $0.items.transposed(steps: steps, in: key) }
   }
   /// Each note mirrored around `axis` in `key`.
   func inverted(around axis: Pitch, in key: KeySignature) -> Notes {
-    Notes(notes: items.inverted(around: axis, in: key), duration: duration, marks: marks)
+    with { $0.items = $0.items.inverted(around: axis, in: key) }
   }
   /// Every length times `factor`.
   func augmented(by factor: Int = 2) -> Notes {

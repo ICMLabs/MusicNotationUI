@@ -45,8 +45,9 @@ struct TuneView: View {
     var body: some View {
         VStack {
             ScoreView(score: tune).highlighting(player)
-            Button("Play") { Task { try await player.play(tune) } }
+            PlayButton(tune)
         }
+        .scorePlayer(player)
     }
 }
 ```

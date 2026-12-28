@@ -33,7 +33,7 @@ CDEF GABc|cBAG FEDC|CEGc cGEC|C8|]
     #expect(texts.contains("Tile Test"))
   }
 
-  /// Item 1 of Docs/BUG-TRIAGE.md: abcjs draws a `%%score {…}` brace about 6 units wide at the page's left edge,
+  /// abcjs draws a `%%score {…}` brace about 6 units wide at the page's left edge,
   /// and a bracket inside the page; both must come through the SVG reader whole, with no widening.
   @Test func braceAndBracketAreDrawnInsideThePage() async throws {
     for (group, minWidth) in [("{RH LH}", 4.0), ("[RH LH]", 3.0)] {
