@@ -664,6 +664,40 @@
         }
       }
     },
+    "Sheet music" : {
+      "comment" : "What VoiceOver calls a score with no title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partition"
+          }
+        }
+      }
+    },
+    "Sheet music: %@" : {
+      "comment" : "What VoiceOver calls a score; %@ is its title",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Noten: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Partition : %@"
+          }
+        }
+      }
+    },
     "Sixteenth note" : {
       "comment" : "A music sign's name, read by VoiceOver",
       "localizations" : {

@@ -6,6 +6,19 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Words and jump marks before, or at the end of, an `Overlay`'s layers stay where they are written. Layers of different lengths
+  are reported.
+- `Notes(…).lyrics(…)` keeps its syllables when transposed by steps or inverted.
+- `augmented(by:)` and `diminished(by:)` on a list of measure parts also scale the notes, chords and rests that take the length
+  before them.
+- Values music can't have are reported in `Score.diagnostics` as `invalid-value`: a tempo or length of 0, a 4/0 meter, an empty
+  chord (now written as a rest), and two voices with one name. A `RhythmPattern` inside a `Phrase` reports what it can't read.
+- VoiceOver's "Sheet music" follows the reader's language (French and German so far).
+- `Interval.octave.inverted()` is a unison.
+- The engine's notices ship beside it.
+
 ## [0.11.0] - 2026-12-27
 
 ### Breaking

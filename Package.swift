@@ -13,7 +13,8 @@ let package = Package(
   targets: [
     .target(
       name: "AbctsEngine",
-      resources: [.copy("Resources/abcts.min.js"), .copy("Resources/ENGINE-VERSION.txt"), .copy("Resources/THIRD-PARTY-LICENSES.txt")]
+      resources: [.copy("Resources/abcts.min.js"), .copy("Resources/ENGINE-VERSION.txt"), .copy("Resources/NOTICE.txt"),
+                  .copy("Resources/THIRD-PARTY-LICENSES.txt")]
     ),
     // Pitch, interval and key: the theory types the DSL is written in.
     .target(name: "MusicTheoryCore"),

@@ -133,7 +133,7 @@ public struct ScoreView: View {
     let title = abc.split(whereSeparator: \.isNewline)
       .first { $0.hasPrefix("T:") }
       .map { $0.dropFirst(2).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "\\%", with: "%") }
-    return title.map { "Sheet music: \($0)" } ?? "Sheet music"
+    return title.map { String(localized: "Sheet music: \($0)", bundle: .module) } ?? String(localized: "Sheet music", bundle: .module)
   }
 }
 

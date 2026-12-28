@@ -119,8 +119,10 @@ extension ABCWriter {
           pendingFields += "[K:\(ABCWriter.key(key.value))]"
         case let time as TimeSignature:
           meter = time.value
+          if let problem = ABCWriter.problem(time.value) { diagnostics.append(problem) }
           pendingFields += "[M:\(ABCWriter.meter(time.value))]"
         case let tempo as Tempo:
+          if let problem = ABCWriter.problem(tempo) { diagnostics.append(problem) }
           pendingFields += "[Q:\(ABCWriter.tempo(tempo))]"
         case let clef as Clef:
           pendingFields += "[K:clef=\(ABCWriter.clef(clef.value))]"

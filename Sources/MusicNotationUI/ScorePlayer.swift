@@ -22,7 +22,7 @@ public final class ScorePlayer {
   public private(set) var isPlaying = false
   /// Whether playback is paused.
   public private(set) var isPaused = false
-  /// The length of the loaded score in seconds, at the current rate.
+  /// The length of the loaded score in seconds, as written: at a ``rate`` of 2 it plays in half of it.
   public private(set) var duration: TimeInterval = 0
   /// How far through the score playback is, 0…1.
   public private(set) var progress: Double = 0

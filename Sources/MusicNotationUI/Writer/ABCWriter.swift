@@ -75,6 +75,11 @@ enum ABCWriter {
       }
     }
     if voices.isEmpty { voices = [Voice("1") {}] }
+    var ids: Set<String> = []
+    for voice in voices where !ids.insert(voiceID(voice.id)).inserted {
+      diagnostics.append(invalid("two voices are named \(voice.id), so they are written as one", voice: voice.id))
+    }
+    diagnostics += [header.tempo.flatMap(problem), header.meter.flatMap(problem)].compactMap(\.self)
 
     let unit = header.unit ?? defaultLength
     let meter = header.meter ?? .fractional(4, 4)
@@ -386,6 +391,19 @@ extension ABCWriter {
     case .cutTime: "C|"
     case .fractional(let n, let d): "\(n)/\(d)"
     }
+  }
+
+  static func problem(_ meter: Meter) -> DSLDiagnostic? {
+    if case .fractional(let n, let d) = meter, n < 1 || d < 1 { return invalid("\(n)/\(d) is not a time signature") }
+    return nil
+  }
+
+  static func problem(_ tempo: Tempo) -> DSLDiagnostic? {
+    tempo.bpm < 1 || Fraction(tempo.beat) <= .zero ? invalid("a tempo has to be at least 1 beat a minute") : nil
+  }
+
+  static func invalid(_ message: String, voice: String? = nil, measure: Int? = nil) -> DSLDiagnostic {
+    DSLDiagnostic(severity: .warning, code: DSLDiagnostic.Code.invalidValue, message: message, voice: voice, measure: measure)
   }
 
   static func tempo(_ tempo: Tempo) -> String {

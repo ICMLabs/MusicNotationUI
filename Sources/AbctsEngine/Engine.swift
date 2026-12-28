@@ -108,6 +108,9 @@ package final class Engine: Sendable {
     startupMs = (CFAbsoluteTimeGetCurrent() - start) * 1000
   }
 
+  /// A file shipped with the engine, by its whole name.
+  static func resource(_ name: String) -> URL? { Bundle.module.url(forResource: name, withExtension: nil) }
+
   /// The abcts commit the bundle was built from.
   package static var engineVersion: String {
     guard let url = Bundle.module.url(forResource: "ENGINE-VERSION", withExtension: "txt") else { return "unknown" }

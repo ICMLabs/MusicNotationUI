@@ -145,6 +145,9 @@ extension ABCWriter {
 
     /// Moves the clock by a written length; true when that lands on a beat, where the beam ends.
     private mutating func advance(_ duration: Fraction, scale: Fraction) -> Bool {
+      if duration <= .zero {
+        diagnostics.append(ABCWriter.invalid("a length has to be more than zero", voice: voice, measure: measure))
+      }
       lengths.append(duration)
       position = position + duration * scale
       return (position / beat).den == 1
@@ -175,6 +178,10 @@ extension ABCWriter {
       let notes = chord.notes.compactMap { $0 as? Note }
       if notes.count != chord.notes.count {
         diagnostics.append(ABCWriter.unsupported(chord.notes.first { !($0 is Note) }!, voice: voice, measure: measure))
+      }
+      if notes.isEmpty {
+        diagnostics.append(ABCWriter.invalid("a chord with no notes is written as a rest", voice: voice, measure: measure))
+        return Token(text: "z" + length(duration), spaceAfter: advance(duration, scale: scale))
       }
       var token = Token(text: "[" + notes.map { pitch($0) }.joined() + "]" + length(duration), isNote: true)
       decorate(&token, chord.marks)
@@ -231,7 +238,12 @@ extension ABCWriter {
       syllables += first.syllables
       diagnostics += layers.flatMap(\.diagnostics)
       sounded += layers.flatMap(\.sounded)
-      tokens.append(Token(text: layers.map(\.text).joined(separator: " & "), isNote: true))
+      if Set(layers.map(\.position)).count > 1 {
+        diagnostics.append(DSLDiagnostic(severity: .warning, code: DSLDiagnostic.Code.measureLength,
+                                         message: "the overlay's layers have different lengths", voice: voice, measure: measure))
+      }
+      append(Token(text: layers.map(\.text).joined(separator: " & "), isNote: true))
+      pending = layers.map(\.pending).joined()  // what ends a layer goes before the next note, or the bar line
     }
 
     private mutating func span(_ components: [any MeasureComponent], scale: Fraction, chained: Bool,

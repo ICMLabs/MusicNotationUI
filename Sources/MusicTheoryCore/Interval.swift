@@ -155,7 +155,7 @@ public extension Interval {
               semitones: high.midiNoteNumber - low.midiNoteNumber)
   }
 
-  /// The same interval, inverted within the octave: a major 3rd becomes a minor 6th.
+  /// The same interval, inverted within the octave: a major 3rd becomes a minor 6th, an octave a unison.
   func inverted() -> Interval {
     let flipped: IntervalQuality = switch quality {
     case .doublyDiminished: .doublyAugmented
@@ -166,7 +166,7 @@ public extension Interval {
     case .augmented: .diminished
     case .doublyAugmented: .doublyDiminished
     }
-    return Interval(number: 9 - simpleNumber, quality: flipped) ?? self
+    return Interval(number: number == 8 ? 1 : 9 - simpleNumber, quality: flipped) ?? self
   }
 }
 
