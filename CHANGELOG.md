@@ -6,6 +6,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-28
+
 ### Fixed
 
 - Words and jump marks before, or at the end of, an `Overlay`'s layers stay where they are written. Layers of different lengths
