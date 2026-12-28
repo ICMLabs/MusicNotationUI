@@ -18,7 +18,7 @@ body:
     id: expected
     attributes:
       label: What you expected, and what happened
-      description: A screenshot or the exported SVG/MIDI helps.
+      description: A screenshot or the exported SVG helps.
     validations:
       required: true
   - type: input

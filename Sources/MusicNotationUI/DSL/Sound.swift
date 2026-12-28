@@ -1,7 +1,7 @@
 // Copyright (c) 2026 ICM Labs LLC. Licensed under the Apache License, Version 2.0.
 //
 // How a score sounds: General MIDI instruments, beat accents and the accompaniment abcts plays from chord symbols.
-// Each is written as a `%%MIDI` line abcts reads, for the player and the exported MIDI file.
+// Each is written as a `%%MIDI` line abcts reads, for the player.
 
 /// The sound a voice or accompaniment part plays: the 128 General MIDI programs by name (`.instrument(.oboe)`), the raw
 /// value being the program number, counted from 0. For a number an app keeps, use ``Voice/instrument(program:)``.

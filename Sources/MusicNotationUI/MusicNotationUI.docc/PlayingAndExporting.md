@@ -1,6 +1,6 @@
 # Playing and exporting
 
-Choose the sound of each part, play a score with its notes lit as they sound, and save it as SVG, MIDI or PDF.
+Choose the sound of each part, play a score with its notes lit as they sound, and save it as SVG or PDF.
 
 ## The sound of a score
 
@@ -68,12 +68,11 @@ A `visualTranspose` in ``RenderOptions`` moves the drawing only. Give `play` the
 
 ```swift
 let svg = tune.toSVG()
-let midi = try tune.toMIDI()
 let pdf = tune.toPDF()
 ```
 
-``Score/toSVG(options:)`` returns the drawing as SVG text, ``Score/toMIDI()`` a Standard MIDI File, and ``Score/toPDF(options:)`` a
-vector PDF.
+``Score/toSVG(options:)`` returns the drawing as SVG text, and ``Score/toPDF(options:)`` a vector PDF.
+MusicNotationUI Pro also saves MIDI files.
 
 ## Topics
 

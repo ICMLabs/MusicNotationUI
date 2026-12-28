@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 extension LabPage {
   static let export = LabPage(
     id: "export", title: "Export",
-    summary: "The same score as SVG, a Standard MIDI File and a vector PDF.",
+    summary: "The same score as SVG and as a vector PDF.",
     file: #filePath, scores: [exportScore]) { AnyView(ExportSample()) }
 }
 
@@ -25,16 +25,14 @@ let exportScore = Score {
 struct ExportSample: View {
   var body: some View {
     let svg = Data(exportScore.toSVG().utf8)
-    let midi = (try? exportScore.toMIDI()) ?? Data()
     let pdf = exportScore.toPDF() ?? Data()
     VStack(alignment: .leading, spacing: 12) {
       LabScore(exportScore)
       HStack {
         Button("Save SVG…") { save(svg, as: .svg) }
-        Button("Save MIDI…") { save(midi, as: .midi) }
         Button("Save PDF…") { save(pdf, as: .pdf) }
       }
-      Text("SVG \(svg.count) bytes, MIDI \(midi.count) bytes, PDF \(pdf.count) bytes").foregroundStyle(.secondary)
+      Text("SVG \(svg.count) bytes, PDF \(pdf.count) bytes").foregroundStyle(.secondary)
     }
   }
 

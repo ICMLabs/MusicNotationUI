@@ -6,6 +6,16 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Breaking
+
+This package shows and plays music; exchanging files with other apps and analyzing chords are in MusicNotationUI Pro. These
+moved there, with the same names:
+
+- `Score.toMIDI()`. `toSVG()` and `toPDF()` stay, and `ScorePlayer` plays as before.
+- `PitchSet`, with its `union`, `intersection`, `subtracting`, `parallel`, `relative` and `leadingToneExchange`, and
+  `Chord(_: PitchSet)`, `Notes(_: PitchSet)` and `Chord.pitchSet`. Write the pitches themselves: `Chord([.c4, .e4, .g4])`.
+  Intervals, inversions, slash chords and `Progression` stay.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added

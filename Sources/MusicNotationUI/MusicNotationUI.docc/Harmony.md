@@ -1,7 +1,7 @@
 # Harmony
 
-Intervals, pitch sets, chord moves, inversions, slash chords, Roman-numeral progressions and ranges. Like the
-other helpers, each one writes plain notes.
+Intervals, inversions, slash chords, Roman-numeral progressions and ranges. Like the other helpers, each one writes
+plain notes.
 
 ## Intervals
 
@@ -14,41 +14,6 @@ Measure { Note(.c4); Note(.c4 + .majorThird); Note(.c4 + .perfectFifth); Note(.c
 
 The names run from `.perfectUnison` and `.minorSecond` to `.octave` and `.majorThirteenth`, with `.tritone` for the
 augmented fourth. `Interval(number:quality:)` builds any other.
-
-## Pitch sets
-
-A `PitchSet` holds sounding pitches, lowest first, each once. Combine sets, move them by an interval, and draw one
-as a chord or as single notes:
-
-```swift
-let cMajor = PitchSet(.c4, .e4, .g4)
-let aMinor = PitchSet(.a3, .c4, .e4)
-```
-
-```swift
-Measure { Chord(cMajor).half; Chord(cMajor + .perfectFifth).half }
-Measure { Chord(cMajor.union(aMinor)).half; Chord(cMajor.intersection(aMinor)).half }
-```
-
-- `union(_:)`, `intersection(_:)` and `subtracting(_:)` combine sets. C♯4 and D♭4 count as the same pitch, so
-  two spellings of one sound are kept once.
-- `+` and `-` move every pitch by an interval.
-- `pitchClasses` lists the pitch classes the set uses, 0 to 11 with C as 0, whatever the octave.
-- `Chord(_:)` and `Notes(_:)` write a set; `chord.pitchSet` reads one back.
-
-## Chord moves
-
-Three moves turn a major or minor triad into another by moving one note a step, the changes film scores lean on.
-Each keeps the voicing and returns `nil` unless the set is a major or minor triad:
-
-```swift
-Measure { Chord(cMajor).half; Chord(cMajor.parallel!).half }
-Measure { Chord(cMajor.relative!).half; Chord(cMajor.leadingToneExchange!).half }
-```
-
-- `parallel` swaps major and minor on the same root: C to C minor.
-- `relative` goes to the relative minor or major: C to A minor, A minor to C.
-- `leadingToneExchange` goes from a major triad to the minor triad on its third, or back: C to E minor.
 
 ## Inversions and slash chords
 
@@ -116,7 +81,8 @@ know. It replaces the instrument's range, and works on a voice with no instrumen
 Voice("Soprano") { Measure { Notes(.c4, .e4, .g4, .c5) } }.playableRange(.c4 ... .a5)
 ```
 
-The Pro edition also reads the augmented sixths (`It+6`, `Fr+6`, `Ger+6`) and names a chord from its notes.
+The Pro edition also reads the augmented sixths (`It+6`, `Fr+6`, `Ger+6`), names a chord from its notes, and has pitch sets
+(`PitchSet`) with the parallel, relative and leading-tone chord moves.
 
 ## Topics
 

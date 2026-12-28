@@ -21,9 +21,8 @@ public extension Score {
     (try? Engine.shared.svg(abc: abc, options: options.engine)).map(ScoreDrawing.xmlSafe) ?? ""
   }
 
-  /// The score as a Standard MIDI File (format 1, 480 ticks per quarter). ``ScorePlayer`` plays its notes, but gives each voice
-  /// its own instrument, which the file can't always say: see Docs/KNOWN-ABCJS-ISSUES.md.
-  func toMIDI() throws -> Data {
+  /// The notes ``ScorePlayer`` plays, as a Standard MIDI File, for the package's own tests: saving one is in Pro.
+  package func toMIDI() throws -> Data {
     try Engine.shared.midi(abc: abc)
   }
 

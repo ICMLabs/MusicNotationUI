@@ -9,7 +9,7 @@ Swift that any app can call from a view controller or a document class:
 
 - ``Score`` and the `Score { … }` DSL: building and changing music.
 - ``ScorePlayer``: playback, tempo, transposition, muting and looping.
-- Export: `toPDF()`, `toSVG()` and `toMIDI()`.
+- Export: `toPDF()` and `toSVG()`.
 
 To show a score, host a ``ScoreView`` the way you host any SwiftUI view.
 
@@ -83,5 +83,5 @@ inside the hosted ``ScoreView`` on their own once it is given the player with `.
 
 ### Sharing
 
-Write the score to a file with the export methods above (a PDF from `toPDF()`, a MIDI file from `toMIDI()`) and
+Write the score to a file with the export methods above (a PDF from `toPDF()`, a drawing from `toSVG()`) and
 hand the file to `UIActivityViewController` or `NSSharingServicePicker`.

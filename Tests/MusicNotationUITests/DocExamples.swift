@@ -11,9 +11,6 @@ import Testing
 
 let motif: [Note] = [Note(.c).eighth, Note(.d).eighth, Note(.e).quarter]
 
-let cMajor = PitchSet(.c4, .e4, .g4)
-let aMinor = PitchSet(.a3, .c4, .e4)
-
 let progression = Progression(romanNumerals: "I vi ii7 V7 I", in: .cMajor)!
 
 /// The README's first example.
@@ -278,14 +275,6 @@ enum DocExamples {
     }
   }
 
-  static let pitchSets = Score {
-    TimeSignature(4, 4)
-    Voice {
-      Measure { Chord(cMajor).half; Chord(cMajor + .perfectFifth).half }
-      Measure { Chord(cMajor.union(aMinor)).half; Chord(cMajor.intersection(aMinor)).half }
-    }
-  }
-
   static let inversions = Score {
     TimeSignature(4, 4)
     Voice {
@@ -300,14 +289,6 @@ enum DocExamples {
       for (chord, symbol) in zip(progression.chords, progression.symbols) {
         Measure { chord.chordSymbol(symbol).whole }
       }
-    }
-  }
-
-  static let chordMoves = Score {
-    TimeSignature(4, 4)
-    Voice {
-      Measure { Chord(cMajor).half; Chord(cMajor.parallel!).half }
-      Measure { Chord(cMajor.relative!).half; Chord(cMajor.leadingToneExchange!).half }
     }
   }
 
@@ -363,8 +344,8 @@ enum DocExamples {
     ("groups", groups), ("lyrics", lyrics), ("header", header), ("grandStaff", grandStaff), ("choir", choir),
     ("overlay", overlay), ("layout", layout), ("fonts", fonts), ("fontNames", fontNames), ("repeats", repeats), ("navigation", navigation), ("marks", marks),
     ("spans", spans), ("helpers", helpers), ("rhythms", rhythms), ("copies", copies), ("band", band),
-    ("intervals", intervals), ("pitchSets", pitchSets), ("inversions", inversions),
-    ("progressionScore", progressionScore), ("chordMoves", chordMoves), ("violin", violin), ("singer", singer),
+    ("intervals", intervals), ("inversions", inversions),
+    ("progressionScore", progressionScore), ("violin", violin), ("singer", singer),
     ("migratedOctaves", migratedOctaves), ("migratedArpeggios", migratedArpeggios), ("migratedPhrase", migratedPhrase),
     ("groupDefaults", groupDefaults),
     ("fromData", fromData), ("upbeat", upbeat), ("cadences", cadences), ("twice", twice),
@@ -447,11 +428,10 @@ func docMigratedRhythm() -> Score {
 #endif
 
 /// The export example.
-func docExportExample(_ tune: Score) throws -> (String, Data, Data?) {
+func docExportExample(_ tune: Score) -> (String, Data?) {
   let svg = tune.toSVG()
-  let midi = try tune.toMIDI()
   let pdf = tune.toPDF()
-  return (svg, midi, pdf)
+  return (svg, pdf)
 }
 
 @Suite struct DocExamplesTests {

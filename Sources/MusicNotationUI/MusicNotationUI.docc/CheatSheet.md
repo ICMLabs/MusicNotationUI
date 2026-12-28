@@ -87,9 +87,7 @@ See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 | `Chord(.g3, 7)` | a chord by quality |
 | `.inv1`, `.inv(n)`, `.over(.e3)` | an inversion, a slash chord |
 | `.c4 + .majorThird` | a pitch an interval away |
-| `PitchSet(.c4, .e4, .g4)` | a set of pitches to combine and move |
 | `Progression(romanNumerals: "I vi IV V7", in: .cMajor)` | chords from Roman numerals |
-| `set.parallel`, `.relative`, `.leadingToneExchange` | the chord moves: C to Cm, Am, Em |
 | `score.range(of: "Violin")` | a voice's lowest and highest note |
 | `Voice("S") { … }.playableRange(.c4 ... .a5)` | warn about notes outside your own range |
 | `.arpeggiate()`, `.arpeggio(.up, .eighth)` | rolled and broken chords |
@@ -107,7 +105,7 @@ See <doc:WritingHelpers>.
 | `ScoreView(score: tune).highlighting(player)` | light the notes as they play |
 | `try await player.play(tune, transpose: 2, loop: true)` | play it |
 | `Accompaniment(.waltz)`, `BeatAccents(downbeat: 110)` | a band from the chord symbols, and louder strong beats |
-| `tune.toSVG()`, `tune.toMIDI()`, `tune.toPDF()` | export it |
+| `tune.toSVG()`, `tune.toPDF()` | export it |
 | `Image(music: .trebleClef)` | a music sign in your app's own text |
 
 See <doc:PlayingAndExporting> and <doc:MusicSignsInText>.
