@@ -6,6 +6,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-29
+
 ### Breaking
 
 One spelling for each thing. The old one is gone; the music is the same.
