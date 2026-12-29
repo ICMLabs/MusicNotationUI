@@ -22,8 +22,32 @@ public struct NoteMark: Sendable, Hashable {
   }
 
   let kind: Kind
+  /// Set for a mark taken away, `.staccato(false)`: a container's own doesn't put it back.
+  private(set) var isOff = false
 
   init(_ kind: Kind) { self.kind = kind }
+
+  /// This mark, taken away.
+  var off: NoteMark {
+    var copy = self
+    copy.isOff = true
+    return copy
+  }
+}
+
+extension [NoteMark] {
+  /// Adds the next mark of a chain, which wins over the ones before it.
+  mutating func add(_ mark: NoteMark) {
+    removeAll { $0.kind == mark.kind && (mark.isOff || $0.isOff) }
+    append(mark)
+  }
+}
+
+extension NoteMarkable {
+  /// This element with a container's `mark`, unless `marks`, its own, say otherwise.
+  func taking(_ mark: NoteMark, over marks: [NoteMark]) -> Self {
+    marks.contains { $0.kind == mark.kind && (mark.isOff || $0.isOff) } ? self : marked(mark)
+  }
 }
 
 public extension NoteMark {
@@ -78,8 +102,9 @@ public protocol NoteMarkable: Sendable {
 }
 
 public extension NoteMarkable {
-  /// This element with `mark` added when `isActive` is true: `.marked(.trill, isOn)` is `.trill(isOn)`.
-  func marked(_ mark: NoteMark, _ isActive: Bool) -> Self { isActive ? marked(mark) : self }
+  /// This element with `mark` when `isActive` is true and without it when it's false: `.marked(.trill, isOn)` is `.trill(isOn)`.
+  /// On a note or chord, false also wins over the mark of the run, group or phrase around it.
+  func marked(_ mark: NoteMark, _ isActive: Bool) -> Self { marked(isActive ? mark : mark.off) }
   /// This element with every one of `marks`: `.marked([.accent, .trill])`.
   func marked(_ marks: [NoteMark]) -> Self { marks.reduce(self) { $0.marked($1) } }
 
@@ -125,7 +150,7 @@ public extension NoteMarkable {
   var sfz: Self { dynamic(.sfz) }
 
   /// Ties the note to the next one.
-  func tied(_ isActive: Bool = true) -> Self { isActive ? marked(NoteMark(.tie)) : self }
+  func tied(_ isActive: Bool = true) -> Self { marked(NoteMark(.tie), isActive) }
   /// A chord symbol above the note: `"G"`, `"Am7"`.
   func chordSymbol(_ text: String) -> Self { marked(NoteMark(.chordSymbol(text))) }
   /// A lyric syllable under the note, spaces included; an empty one leaves the note without. Notes without one in the
@@ -137,7 +162,7 @@ extension Note: NoteMarkable {
   @_documentation(visibility: internal)
   public func marked(_ mark: NoteMark) -> Note {
     var copy = self
-    copy.marks.append(mark)
+    copy.marks.add(mark)
     return copy
   }
 }
@@ -146,7 +171,7 @@ extension Chord: NoteMarkable {
   @_documentation(visibility: internal)
   public func marked(_ mark: NoteMark) -> Chord {
     var copy = self
-    copy.marks.append(mark)
+    copy.marks.add(mark)
     return copy
   }
 }

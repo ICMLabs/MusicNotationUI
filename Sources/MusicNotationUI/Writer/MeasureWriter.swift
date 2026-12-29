@@ -260,7 +260,7 @@ extension ABCWriter {
 
     private func decorate(_ token: inout Token, _ marks: [NoteMark]) {
       var symbols = "", texts = "", decorations = "", staccato = ""
-      for mark in marks {
+      for mark in marks where !mark.isOff {
         switch mark.kind {
         case .chordSymbol(let text): symbols += quoted(text)
         case .text(let text): texts += quoted("^" + text)
@@ -277,7 +277,7 @@ extension ABCWriter {
 
     /// The note's own syllable, kept to one note: a space inside is `~` in ABC, and `*` skips the note.
     private func lyric(_ marks: [NoteMark]) -> String? {
-      for mark in marks {
+      for mark in marks where !mark.isOff {
         if case .lyric(let text) = mark.kind {
           let words = ABCWriter.text(text).split(whereSeparator: \.isWhitespace)
           return words.isEmpty ? "*" : words.joined(separator: "~")

@@ -21,6 +21,7 @@ Measure { Note(.g).chordSymbol("G7"); Note(.f).words("dolce"); Note(.e).half.bre
 - Text: `.chordSymbol(_:)` above the staff, `.words(_:)` above the note.
 
 Each articulation and ornament takes a `Bool`, so a mark can follow your data: `Note(.c).staccato(isShort)`.
+`false` takes the mark away. On a note, it also wins over the mark of the `Notes`, `MusicGroup` or `Phrase` around it.
 
 A ``Rest`` takes `.fermata()`, `.breathMark()`, `.chordSymbol(_:)` and dynamics too.
 
