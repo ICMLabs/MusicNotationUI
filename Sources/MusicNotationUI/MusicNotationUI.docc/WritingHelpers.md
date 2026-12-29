@@ -8,7 +8,7 @@ plain notes, so the result looks and plays as if you had written every note your
 ```swift
 Measure { Scale(.d4, .major).eighth }
 Measure { Scale(.a3, .minorPentatonic).eighth.first(6); Rest(.quarter) }
-Measure { Chord(.g3, 7).half.arpeggiate(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
+Measure { Chord(.g3, 7).half.arpeggio(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
 ```
 
 - ``Scale`` takes a ``ScaleKind`` (major and minor forms, the modes, pentatonics, blues, whole-tone and others) and
@@ -16,7 +16,7 @@ Measure { Chord(.g3, 7).half.arpeggiate(); Chord(.c4, .major).arpeggio(.up, .eig
   `chord(on:size:)` builds a chord on a degree.
 - `Chord(_:_:)` builds a chord from a quality: `.major`, `.m`, `7`, `.maj7`, `.m7`, `.dim7`, `.sus4`
   and more.
-- `.arpeggiate()` rolls a chord with a wavy line. `.arpeggio(_:_:)` writes it out as single notes, in a
+- `.arpeggio()` rolls a chord with a wavy line. `.arpeggio(_:_:)` writes it out as single notes, in a
   ``Direction`` (`.up`, `.down` or `.upAndDown`), and returns a ``Notes`` run, so `.staccato()`, `.lyrics(_:)` and
   the other run modifiers work on it.
 

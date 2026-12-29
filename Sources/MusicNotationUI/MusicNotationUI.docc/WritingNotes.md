@@ -51,19 +51,19 @@ don't fill the time signature.
 ```swift
 Measure { Rest(.half); Chord([.c4, .e4, .g4]).half }
 Measure { Chord { Note(.f); Note(.a); Note(.c, octave: 5) }.whole }
-Measure { Rest(measures: 2) }
+Measure { Rest(2) }
 ```
 
 ![Rests and chords.](doc-restsAndChords)
 
 A ``Chord`` takes pitch constants in an array, or notes in a block. Its length and marks apply to the whole chord.
-`Rest(measures:)` is a multi-measure rest.
+`Rest(2)` is two whole bars of rest, drawn as one numbered bar.
 
 ## Tuplets, grace notes, ties and beams
 
 ```swift
 Measure { Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d).eighth; Note(.e).eighth }; Note(.f).dottedHalf }
-Measure { Grace(main: Note(.g).half) { Note(.a).sixteenth }; Note(.e).half.tied() }
+Measure { Note(.g).half.grace { Note(.a).sixteenth }; Note(.e).half.tied() }
 Measure { Note(.e).quarter; Note(.d).eighth; BeamBreak(); Note(.c).eighth; Note(.d).half }
 ```
 
@@ -95,7 +95,7 @@ The header sits at the top of the score, before the voices.
 
 ```swift
 ReferenceNumber(1)
-Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Origin("Ireland")
+Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Credit(.origin, "Ireland")
 Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); DefaultNoteLength(.eighth)
 Tempo(116, beat: .dottedQuarter)
 ```
@@ -137,7 +137,7 @@ Tempo(116, beat: .dottedQuarter)
 - ``Title``
 - ``Subtitle``
 - ``Composer``
-- ``Origin``
+- ``Credit``
 - ``Rhythm``
 - ``RhythmStyle``
 - ``Key``

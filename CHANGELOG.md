@@ -6,6 +6,20 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Breaking
+
+One spelling for each thing. The old one is gone; the music is the same.
+
+| Before | Now |
+|---|---|
+| `Grace(main: Note(.d)) { Note(.c) }` | `Note(.d).grace { Note(.c) }` |
+| `Grace(main: Note(.d), slashed: true) { Note(.c) }` | `Note(.d).grace(.slashed) { Note(.c) }` |
+| `Chord(.c4, .major).arpeggiate()` | `Chord(.c4, .major).arpeggio()` |
+| `Rest(measures: 2)` | `Rest(2)` |
+| `Origin("Ireland")` | `Credit(.origin, "Ireland")` |
+
+`Rest(2)` is two whole bars, not two beats.
+
 ### Fixed
 
 - `false` takes a mark away: `.staccato().staccato(false)` has no staccato, and `Note(.c).staccato(false)` stays without one in a

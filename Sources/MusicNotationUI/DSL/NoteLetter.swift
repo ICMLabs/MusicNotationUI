@@ -100,7 +100,15 @@ extension Measure: LengthSettable {
 }
 
 public extension Note {
-  /// The note with grace notes before it: `Note(.d5).grace(.c5)`. For lengths, marks or a slash, use ``Grace``.
+  /// The note with grace notes before it: `Note(.d).grace { Note(.e).sixteenth }`.
+  func grace(@ChordBuilder _ notes: () -> [any ChordComponent]) -> Grace {
+    Grace(main: self as any MeasureComponent, slashed: false, graceNotes: notes())
+  }
+  /// The note with slashed grace notes before it, an acciaccatura: `.grace(.slashed) { … }`.
+  func grace(_ style: GraceStyle, @ChordBuilder _ notes: () -> [any ChordComponent]) -> Grace {
+    Grace(main: self as any MeasureComponent, slashed: style == .slashed, graceNotes: notes())
+  }
+  /// The note with grace notes before it, by their pitches: `Note(.d5).grace(.c5)`.
   func grace(_ first: Pitch, _ more: Pitch...) -> Grace { grace([first] + more) }
   /// The note with letters before it as grace notes, in the octave around it: `Note(.d).grace(.c, .e)`.
   func grace(_ first: Step, _ more: Step...) -> Grace { grace([first] + more) }
@@ -119,7 +127,15 @@ public extension Note {
 }
 
 public extension Chord {
-  /// The chord with grace notes before it: `Chord([.c4, .e4]).grace(.b3)`. For lengths, marks or a slash, use ``Grace``.
+  /// The chord with grace notes before it: `Chord([.c4, .e4]).grace { Note(.b3).sixteenth }`.
+  func grace(@ChordBuilder _ notes: () -> [any ChordComponent]) -> Grace {
+    Grace(main: self as any MeasureComponent, slashed: false, graceNotes: notes())
+  }
+  /// The chord with slashed grace notes before it, an acciaccatura: `.grace(.slashed) { … }`.
+  func grace(_ style: GraceStyle, @ChordBuilder _ notes: () -> [any ChordComponent]) -> Grace {
+    Grace(main: self as any MeasureComponent, slashed: style == .slashed, graceNotes: notes())
+  }
+  /// The chord with grace notes before it, by their pitches: `Chord([.c4, .e4]).grace(.b3)`.
   func grace(_ first: Pitch, _ more: Pitch...) -> Grace { grace([first] + more) }
   /// The chord with letters before it as grace notes, in the octave around it.
   func grace(_ first: Step, _ more: Step...) -> Grace { grace([first] + more) }

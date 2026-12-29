@@ -784,8 +784,9 @@ extension ArpeggiatedChord: MeasureLowering {
 }
 
 public extension Chord {
-  /// The chord rolled, bottom note first, with a wavy line before it.
-  func arpeggiate(step: NoteLength? = nil) -> ArpeggiatedChord { ArpeggiatedChord(chord: self, step: step) }
+  /// The chord rolled, bottom note first, with a wavy line before it. For its notes one after another, give a direction:
+  /// ``arpeggio(_:_:)``.
+  func arpeggio(step: NoteLength? = nil) -> ArpeggiatedChord { ArpeggiatedChord(chord: self, step: step) }
 
   /// The chord written out as single notes, one after another, in `direction`: an arpeggio.
   /// `Chord(.c4, .major).arpeggio(.up, .eighth)` is C4 E4 G4 in eighths.

@@ -85,7 +85,7 @@ enum DocExamples {
     Voice {
       Measure { Rest(.half); Chord([.c4, .e4, .g4]).half }
       Measure { Chord { Note(.f); Note(.a); Note(.c, octave: 5) }.whole }
-      Measure { Rest(measures: 2) }
+      Measure { Rest(2) }
     }
   }
 
@@ -93,7 +93,7 @@ enum DocExamples {
     TimeSignature(4, 4)
     Voice {
       Measure { Tuplet(3, inTimeOf: 2) { Note(.c).eighth; Note(.d).eighth; Note(.e).eighth }; Note(.f).dottedHalf }
-      Measure { Grace(main: Note(.g).half) { Note(.a).sixteenth }; Note(.e).half.tied() }
+      Measure { Note(.g).half.grace { Note(.a).sixteenth }; Note(.e).half.tied() }
       Measure { Note(.e).quarter; Note(.d).eighth; BeamBreak(); Note(.c).eighth; Note(.d).half }
     }
   }
@@ -109,7 +109,7 @@ enum DocExamples {
 
   static let header = Score {
     ReferenceNumber(1)
-    Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Origin("Ireland")
+    Title("The Kesh"); Subtitle("Jig"); Composer("Trad."); Credit(.origin, "Ireland")
     Rhythm(.jig); Key(.gMajor); TimeSignature(6, 8); DefaultNoteLength(.eighth)
     Tempo(116, beat: .dottedQuarter)
     Voice {
@@ -230,7 +230,7 @@ enum DocExamples {
     Voice {
       Measure { Scale(.d4, .major).eighth }
       Measure { Scale(.a3, .minorPentatonic).eighth.first(6); Rest(.quarter) }
-      Measure { Chord(.g3, 7).half.arpeggiate(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
+      Measure { Chord(.g3, 7).half.arpeggio(); Chord(.c4, .major).arpeggio(.up, .eighth); Rest(.eighth) }
       Measure { motif; motif.transposed(steps: 2, in: .cMajor) }
       Measure { motif.inverted(around: .e4, in: .cMajor); motif.retrograde }
     }

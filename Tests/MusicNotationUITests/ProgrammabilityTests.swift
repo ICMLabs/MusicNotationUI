@@ -120,8 +120,8 @@ private enum Part: CaseIterable { case melody, bass }
     let score = Score {
       Voice {
         Measure {
-          Grace(main: Chord(.c4, .major)) { Note(.b3) }
-          Grace(main: Note(.d4), slashed: true) { Note(.e4) }
+          Chord(.c4, .major).grace { Note(.b3) }
+          Note(.d4).grace(.slashed) { Note(.e4) }
           Note(.c4).half
         }
       }

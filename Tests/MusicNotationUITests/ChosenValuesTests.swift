@@ -73,4 +73,10 @@ private enum ChosenValues {
   static func choice33(a: Accidental?) -> Note { Note(.c4).altered(a) }
   /// Letter chosen.
   static func choice34(l: NoteLetter) -> Note { Note(l, .quarter) }
+  /// Number of bars of rest.
+  static func choice35(n: Int) -> Rest { Rest(n) }
+  /// Grace style.
+  static func choice36(s: GraceStyle) -> Grace { Note(.c4).grace(s) { Note(.b3) } }
+  /// List all credit kinds.
+  static func choice37(k: Credit.Kind) -> Credit { Credit(k, "x") }
 }
