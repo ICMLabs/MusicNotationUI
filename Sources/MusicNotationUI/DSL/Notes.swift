@@ -109,17 +109,17 @@ public struct Rest: MeasureComponent {
   }
 
   /// A fermata over the rest.
-  public func fermata(_ isActive: Bool = true) -> Rest { isActive ? adding(.decoration("fermata")) : self }
+  public func fermata(_ isActive: Bool = true) -> Rest { adding(.fermata, isActive) }
   /// A breath mark after the rest.
-  public func breathMark(_ isActive: Bool = true) -> Rest { isActive ? adding(.decoration("breath")) : self }
+  public func breathMark(_ isActive: Bool = true) -> Rest { adding(.breathMark, isActive) }
   /// A chord symbol over the rest.
-  public func chordSymbol(_ text: String) -> Rest { adding(.chordSymbol(text)) }
+  public func chordSymbol(_ text: String) -> Rest { adding(NoteMark(.chordSymbol(text))) }
   /// A dynamic marking at the rest.
-  public func dynamic(_ dynamic: Dynamic) -> Rest { adding(.dynamic(dynamic)) }
+  public func dynamic(_ dynamic: Dynamic) -> Rest { adding(NoteMark(.dynamic(dynamic))) }
 
-  private func adding(_ kind: NoteMark.Kind) -> Rest {
+  private func adding(_ mark: NoteMark, _ isActive: Bool = true) -> Rest {
     var copy = self
-    copy.marks.append(NoteMark(kind))
+    copy.marks.add(isActive ? mark : mark.off)
     return copy
   }
 }

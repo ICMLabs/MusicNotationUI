@@ -156,10 +156,10 @@ struct NoteEdit: Sendable {
     }
   }
 
-  /// A mark on every note and chord.
-  static func mark(_ name: String) -> NoteEdit {
-    let mark = NoteMark(.decoration(name))
-    return NoteEdit(note: { $0.marked(mark) }, chord: { $0.marked(mark) })
+  /// A container's marks on every note and chord, whose own win.
+  static func marks(_ marks: [NoteMark]) -> NoteEdit {
+    NoteEdit(note: { note in marks.reduce(note) { $0.taking($1, over: note.marks) } },
+             chord: { chord in marks.reduce(chord) { $0.taking($1, over: chord.marks) } })
   }
 
   /// This change, then `next`.
@@ -472,7 +472,7 @@ extension Scale: MeasureLowering, NoteMarkable, LengthSettable {
   /// Each note's length as written, or `nil` when it takes the length before it.
   public var writtenLength: NoteLength? { duration }
   @_documentation(visibility: internal)
-  public func marked(_ mark: NoteMark) -> Scale { with { $0.marks.append(mark) } }
+  public func marked(_ mark: NoteMark) -> Scale { with { $0.marks.add(mark) } }
   func lowered() -> [any MeasureComponent] { Notes(notes: notes, duration: duration, marks: marks).lowered() }
 }
 
@@ -561,7 +561,7 @@ extension Notes: MeasureLowering, NoteMarkable, LengthSettable {
   /// The notes' length as written, or `nil` when they take the length before them.
   public var writtenLength: NoteLength? { duration }
   @_documentation(visibility: internal)
-  public func marked(_ mark: NoteMark) -> Notes { with { $0.marks.append(mark) } }
+  public func marked(_ mark: NoteMark) -> Notes { with { $0.marks.add(mark) } }
 
   func lowered() -> [any MeasureComponent] {
     var notes = items
@@ -569,8 +569,8 @@ extension Notes: MeasureLowering, NoteMarkable, LengthSettable {
     if let duration { notes = notes.map { $0.length(duration) } }
     for mark in marks where !notes.isEmpty {
       switch mark.kind {
-      case .decoration: notes = notes.map { $0.marked(mark) }
-      case .tie: notes[notes.count - 1] = notes[notes.count - 1].marked(mark)
+      case .decoration: notes = notes.map { $0.taking(mark, over: $0.marks) }
+      case .tie: notes[notes.count - 1] = notes[notes.count - 1].taking(mark, over: notes[notes.count - 1].marks)
       default: notes[0] = notes[0].marked(mark)
       }
     }
@@ -593,6 +593,7 @@ public struct MusicGroup: MeasureComponent {
   /// The notes.
   public let components: [any MeasureComponent]
   private var edit = NoteEdit()
+  private var marks: [NoteMark] = []
   private var dynamicMark: Dynamic?
 
   /// A group of notes, for a ``Measure``.
@@ -615,17 +616,23 @@ public struct MusicGroup: MeasureComponent {
   /// Every note `semitones` up (or down).
   public func transposed(by semitones: Int) -> MusicGroup { adding(.pitch { $0.transposed(by: semitones) }) }
   /// A staccato on every note and chord.
-  public func staccato(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("staccato")) : self }
+  public func staccato(_ isActive: Bool = true) -> MusicGroup { marking(.staccato, isActive) }
   /// An accent on every note and chord.
-  public func accent(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("accent")) : self }
+  public func accent(_ isActive: Bool = true) -> MusicGroup { marking(.accent, isActive) }
   /// A tenuto on every note and chord.
-  public func tenuto(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("tenuto")) : self }
+  public func tenuto(_ isActive: Bool = true) -> MusicGroup { marking(.tenuto, isActive) }
   /// A marcato on every note and chord.
-  public func marcato(_ isActive: Bool = true) -> MusicGroup { isActive ? adding(.mark("marcato")) : self }
+  public func marcato(_ isActive: Bool = true) -> MusicGroup { marking(.marcato, isActive) }
   /// A dynamic at the group's first note.
   public func dynamic(_ value: Dynamic) -> MusicGroup {
     var copy = self
     copy.dynamicMark = value
+    return copy
+  }
+
+  private func marking(_ mark: NoteMark, _ isActive: Bool) -> MusicGroup {
+    var copy = self
+    copy.marks.add(isActive ? mark : mark.off)
     return copy
   }
 
@@ -638,7 +645,7 @@ public struct MusicGroup: MeasureComponent {
 
 extension MusicGroup: MeasureLowering {
   func lowered() -> [any MeasureComponent] {
-    var notes = NoteMapping.map(components, edit)
+    var notes = NoteMapping.map(components, edit.then(.marks(marks)))
     if let dynamicMark, let i = notes.firstIndex(where: { $0 is Note || $0 is Chord }) {
       notes[i] = (notes[i] as? Note)?.dynamic(dynamicMark) ?? (notes[i] as! Chord).dynamic(dynamicMark)
     }
@@ -662,6 +669,7 @@ public struct Phrase: VoiceComponent {
   /// The octave for notes that don't state one, set with ``octave(_:)``; `nil` takes the voice's.
   public internal(set) var octave: Int?
   private var edit = NoteEdit()
+  private var marks: [NoteMark] = []
   private var dynamicMark: Dynamic?
 
   /// Creates a phrase.
@@ -711,13 +719,19 @@ public struct Phrase: VoiceComponent {
     return copy
   }
   /// A staccato on every note and chord.
-  public func staccato(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("staccato")) : self }
+  public func staccato(_ isActive: Bool = true) -> Phrase { marking(.staccato, isActive) }
   /// An accent on every note and chord.
-  public func accent(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("accent")) : self }
+  public func accent(_ isActive: Bool = true) -> Phrase { marking(.accent, isActive) }
   /// A tenuto on every note and chord.
-  public func tenuto(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("tenuto")) : self }
+  public func tenuto(_ isActive: Bool = true) -> Phrase { marking(.tenuto, isActive) }
   /// A marcato on every note and chord.
-  public func marcato(_ isActive: Bool = true) -> Phrase { isActive ? adding(.mark("marcato")) : self }
+  public func marcato(_ isActive: Bool = true) -> Phrase { marking(.marcato, isActive) }
+
+  private func marking(_ mark: NoteMark, _ isActive: Bool) -> Phrase {
+    var copy = self
+    copy.marks.add(isActive ? mark : mark.off)
+    return copy
+  }
 
   private func adding(_ next: NoteEdit) -> Phrase {
     var copy = self
@@ -733,7 +747,7 @@ extension Phrase: VoiceLowering {
     let once = NoteMapping.mapVoice(components, measure: { measure in
       guard let octave, measure.octave == nil else { return measure }
       return measure.octave(octave)
-    }, edit)
+    }, edit.then(.marks(marks)))
     var measures = Array(repeating: once, count: copyCount).flatMap(\.self)
     if let dynamicMark, let i = measures.firstIndex(where: { $0 is Measure }), var first = measures[i] as? Measure {
       first.components = MusicGroup { first.components }.dynamic(dynamicMark).lowered()

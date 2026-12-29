@@ -216,7 +216,7 @@ extension RhythmicNotes: MeasureLowering, NoteMarkable {
   @_documentation(visibility: internal)
   public func marked(_ mark: NoteMark) -> RhythmicNotes {
     var copy = self
-    copy.marks.append(mark)
+    copy.marks.add(mark)
     return copy
   }
 
@@ -229,9 +229,9 @@ extension RhythmicNotes: MeasureLowering, NoteMarkable {
       out = NoteMapping.map(out) { note in
         defer { index += 1 }
         switch mark.kind {
-        case .decoration: return note.marked(mark)
-        case .tie: return index == count - 1 ? note.marked(mark) : note
-        default: return index == 0 ? note.marked(mark) : note
+        case .decoration: return note.taking(mark, over: note.marks)
+        case .tie: return index == count - 1 ? note.taking(mark, over: note.marks) : note
+        default: return index == 0 ? note.taking(mark, over: note.marks) : note
         }
       }
     }

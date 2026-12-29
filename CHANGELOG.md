@@ -6,6 +6,12 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `false` takes a mark away: `.staccato().staccato(false)` has no staccato, and `Note(.c).staccato(false)` stays without one in a
+  `MusicGroup { … }.staccato()` or `Phrase { … }.staccato()`. Before, `false` only added nothing. The same holds for every
+  mark that takes a `Bool`, for `.tied(false)` and for `.marked(mark, false)`.
+
 ## [0.11.1] - 2026-12-28
 
 ### Fixed

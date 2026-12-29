@@ -48,7 +48,7 @@ public extension Chord {
     var copy = self
     copy.notes = [Note(low)] + notes
     copy.marks = marks.map { mark in
-      guard case .chordSymbol(let text) = mark.kind, !text.contains("/") else { return mark }
+      guard !mark.isOff, case .chordSymbol(let text) = mark.kind, !text.contains("/") else { return mark }
       return NoteMark(.chordSymbol(text + "/" + bass.noteName.asciiName))
     }
     return copy
