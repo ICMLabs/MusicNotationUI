@@ -33,7 +33,7 @@ Links to abcjs issues are from a search on 2026-12-14.
 
 ### Rolls, grace notes, arpeggios and chord symbols play the abcjs way
 - **What you hear:** `.roll()` plays the note three times; a grace note takes half of its main note; the notes of an
-  `.arpeggiate()` chord sound together; chord symbols are voiced as abcjs voices them.
+  `.arpeggio()` chord sound together; chord symbols are voiced as abcjs voices them.
 - **Workaround:** `.arpeggio(.up, .eighth)` writes a broken chord out as notes, which are played one by one.
 
 ## Drawing

@@ -58,7 +58,7 @@ import Testing
 
   @Test func rangeOfAVoiceAndOfTheScore() {
     let score = Score {
-      Voice("high") { Measure { Note(.g4); Chord([.c5, .e5]); Grace(main: Note(.d5)) { Note(.a5) }; Note(.d5) } }
+      Voice("high") { Measure { Note(.g4); Chord([.c5, .e5]); Note(.d5).grace { Note(.a5) }; Note(.d5) } }
       Voice("low") { Measure { Note(.c3).whole } }
     }
     #expect(score.range(of: "high") == Pitch.g4...Pitch.a5)

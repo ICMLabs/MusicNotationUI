@@ -153,7 +153,7 @@ extension DSLFixtures {
   static let arpeggios = Score {
     Title("Arpeggios"); TimeSignature(4, 4)
     Voice("1") {
-      Measure { Chord([.c4, .e4, .g4]).half.arpeggiate(); Chord([.f4, .a4, .c5]).half.arpeggiate() }
+      Measure { Chord([.c4, .e4, .g4]).half.arpeggio(); Chord([.f4, .a4, .c5]).half.arpeggio() }
       Measure { Chord([.c4, .e4, .g4, .c5]).arpeggio(.up, .eighth); Chord([.c4, .e4, .g4, .c5]).arpeggio(.down, .eighth) }
       Measure { Chord([.d4, .f4, .a4]).arpeggio(.upAndDown, .eighth); Rest(.dottedQuarter) }
     }

@@ -45,10 +45,10 @@ private func heard(_ key: KeySignature = .cMajor, @MeasureBuilder _ notes: () ->
   }
 
   @Test func aGraceNotesAccidentalDoesNotReachATransposedMainNote() throws {
-    let bar = Measure { Grace(main: Note(.e4).half) { Note(.d4.sharp).eighth }; Note(.d4.natural); Note(.d4) }
+    let bar = Measure { Note(.e4).half.grace { Note(.d4.sharp).eighth }; Note(.d4.natural); Note(.d4) }
     #expect(try heard(Voice { bar }.transposed(by: 2)) == (try heard(Voice { bar })).map { $0 + 2 })
     // D♯ up a tone is E♯ (F), and the plain E after it stays E.
-    #expect(try heard { Grace(main: Note(.e4).whole) { Note(.d4.sharp).transposed(by: 1).eighth } }.last == 64)
+    #expect(try heard { Note(.e4).whole.grace { Note(.d4.sharp).transposed(by: 1).eighth } }.last == 64)
   }
 
   @Test func aKeyChangeMovesTheNotesThatFollowIt() throws {
@@ -108,7 +108,7 @@ private func heard(_ key: KeySignature = .cMajor, @MeasureBuilder _ notes: () ->
     case "title": Score { Title(text); voice() }
     case "subtitle": Score { Title("T"); Subtitle(text); voice() }
     case "composer": Score { Composer(text); voice() }
-    case "origin": Score { Origin(text); voice() }
+    case "origin": Score { Credit(.origin, text); voice() }
     case "rhythm": Score { Rhythm(text); voice() }
     case "Words": Score { Voice { Measure { Words(text); bars[0].components }; bars[1] } }
     case "words": Score { bar(Note(.c4).words(text)) }

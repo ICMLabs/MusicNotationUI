@@ -94,8 +94,10 @@ public struct Rest: MeasureComponent {
     duration = length
   }
 
-  /// A rest filling `measures` whole bars, drawn as one numbered bar.
-  public init(measures: Int) {
+  /// Whole bars of rest, drawn as one numbered bar: `Rest(4)` is four bars, not a quarter or four beats (`Rest(.quarter)`,
+  /// `Rest(.whole)`).
+  /// - Parameter measures: How many bars the rest spans (1 or more).
+  public init(_ measures: Int) {
     self.measures = max(1, measures)
   }
 
@@ -198,12 +200,17 @@ public struct Tuplet: MeasureComponent {
   }
 }
 
-/// Grace notes before a main note or chord. With `slashed: true` they are drawn with a slash through the stem
-/// (an acciaccatura, played as quickly as possible); without it, an appoggiatura.
+/// How grace notes are drawn, where that isn't the usual way.
+public enum GraceStyle: Sendable, Hashable, CaseIterable {
+  /// With a slash through the stem: an acciaccatura, played as quickly as possible.
+  case slashed
+}
+
+/// A note or chord with grace notes before it, as `.grace` makes it.
 ///
 /// ```swift
-/// Grace(main: Note(.d)) { Note(.e).sixteenth }
-/// Grace(main: Chord(.c4, .major), slashed: true) { Note(.b3) }
+/// Note(.d).grace { Note(.e).sixteenth }
+/// Chord(.c4, .major).grace(.slashed) { Note(.b3) }
 /// ```
 public struct Grace: MeasureComponent {
   /// The grace notes.
@@ -212,24 +219,6 @@ public struct Grace: MeasureComponent {
   public let main: any MeasureComponent
   /// Whether the grace notes are drawn slashed (an acciaccatura).
   public let slashed: Bool
-
-  /// Grace notes before a note.
-  /// - Parameters:
-  ///   - main: The note they lead into.
-  ///   - slashed: Draw them slashed, as an acciaccatura.
-  ///   - builder: The grace notes.
-  public init(main: Note, slashed: Bool = false, @ChordBuilder _ builder: () -> [any ChordComponent]) {
-    self.init(main: main as any MeasureComponent, slashed: slashed, graceNotes: builder())
-  }
-
-  /// Grace notes before a chord.
-  /// - Parameters:
-  ///   - main: The chord they lead into.
-  ///   - slashed: Draw them slashed, as an acciaccatura.
-  ///   - builder: The grace notes.
-  public init(main: Chord, slashed: Bool = false, @ChordBuilder _ builder: () -> [any ChordComponent]) {
-    self.init(main: main as any MeasureComponent, slashed: slashed, graceNotes: builder())
-  }
 
   init(main: any MeasureComponent, slashed: Bool, graceNotes: [any ChordComponent]) {
     self.main = main

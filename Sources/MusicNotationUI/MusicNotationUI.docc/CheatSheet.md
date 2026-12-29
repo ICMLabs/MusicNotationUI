@@ -41,10 +41,10 @@ Putting something at the wrong level is a compile error that says where it belon
 | `Measure { .c4; .e4.half; .fs4; .rest(.quarter); .chord(.c4, .e4, .g4) }` | the short form: a pitch name is the note |
 | `.whole` `.half` `.quarter` `.eighth` `.sixteenth` | lengths; a note with none takes the one before it |
 | `.dottedHalf`, `.dotted`, `.dots(2)`, `.length(.custom(3, 4))` | dotted and other lengths |
-| `Rest()`, `Rest(.half)`, `Rest(measures: 2)` | rests |
+| `Rest()`, `Rest(.half)`, `Rest(2)` | rests |
 | `Chord([.c4, .e4, .g4])`, `Chord { … }` | chords |
 | `Tuplet(3, inTimeOf: 2) { … }` | tuplets |
-| `Note(.d5).grace(.c5)`, `Grace(main: …) { … }` | grace notes |
+| `Note(.d5).grace(.c5)`, `Note(.d5).grace { … }`, `.grace(.slashed) { … }` | grace notes |
 | `.tied()` | a tie to the next note |
 | `Lyrics("Hap-py birth-day")`, `.lyric("la")` | words under a voice's notes, or under one note |
 
@@ -90,7 +90,7 @@ See <doc:StavesAndLayout> and <doc:RepeatsAndNavigation>.
 | `Progression(romanNumerals: "I vi IV V7", in: .cMajor)` | chords from Roman numerals |
 | `score.range(of: "Violin")` | a voice's lowest and highest note |
 | `Voice("S") { … }.playableRange(.c4 ... .a5)` | warn about notes outside your own range |
-| `.arpeggiate()`, `.arpeggio(.up, .eighth)` | rolled and broken chords |
+| `.arpeggio()`, `.arpeggio(.up, .eighth)` | rolled and broken chords |
 | `motif.transposed(steps: 2, in: .cMajor)`, `.retrograde`, `.inverted(around:in:)` | motif transforms |
 | `RhythmPattern("q. q. q").notes(.c4, .e4, .g4)` | a rhythm given pitches |
 | `Measure { … }.copies(2)`, `Phrase { … }.copies(2)` | written-out repeats |

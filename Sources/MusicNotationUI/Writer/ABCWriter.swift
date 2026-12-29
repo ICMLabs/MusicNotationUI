@@ -337,7 +337,8 @@ extension ABCWriter {
       case let c as Title: titles = [c.value]
       case let c as Subtitle: subtitles = [c.value]
       case let c as Composer: composer = c.value
-      case let c as Origin: origin = c.value
+      case let c as Credit:
+        switch c.kind { case .origin: origin = c.text }
       case let c as Rhythm: rhythm = c.value
       case let c as TimeSignature: meter = c.value
       case let c as DefaultNoteLength: unit = c.value

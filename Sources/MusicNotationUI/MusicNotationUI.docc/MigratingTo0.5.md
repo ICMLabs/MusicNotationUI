@@ -21,10 +21,10 @@ Later versions changed some names again: see the
   ``OverlayBuilder`` now take `if`, `switch` and `for`, as the other builders do.
 - `Voice { … }` makes a voice without a name; the score numbers it.
 - `Score.font(_:for:)` sets the font of several kinds of text at once.
-- ``Grace`` takes a ``Chord`` as its main note, and `slashed: true` draws an acciaccatura:
+- `Grace` takes a ``Chord`` as its main note, and `slashed: true` draws an acciaccatura:
   `Grace(main: Chord(.c4, .major), slashed: true) { Note(.b3) }`.
 - A ``RhythmicNotes`` (what `pattern.notes(…)` makes) takes the note modifiers: `.staccato()`, `.f`, `.tied()`.
-- ``Origin`` takes any string, or a `LocalizedStringResource` looked up in your app's string catalog.
+- `Origin` takes any string, or a `LocalizedStringResource` looked up in your app's string catalog.
 
 ## Settings
 

@@ -27,9 +27,9 @@ import Testing
   }
 
   @Test func graceNotesThatAreOnlyPitches() {
-    #expect(abc { Measure { Note(.d5).whole.grace(.c5) } } == abc { Measure { Grace(main: Note(.d5).whole) { Note(.c5) } } })
-    #expect(abc { Measure { Note(.d).whole.grace(.c, .e) } } == abc { Measure { Grace(main: Note(.d).whole) { Note(.c); Note(.e) } } })
+    #expect(abc { Measure { Note(.d5).whole.grace(.c5) } } == abc { Measure { Note(.d5).whole.grace { Note(.c5) } } })
+    #expect(abc { Measure { Note(.d).whole.grace(.c, .e) } } == abc { Measure { Note(.d).whole.grace { Note(.c); Note(.e) } } })
     #expect(abc { Measure { Chord([.c4, .e4]).whole.grace(.b3.flat) } }
-      == abc { Measure { Grace(main: Chord([.c4, .e4]).whole) { Note(.b3.flat) } } })
+      == abc { Measure { Chord([.c4, .e4]).whole.grace { Note(.b3.flat) } } })
   }
 }

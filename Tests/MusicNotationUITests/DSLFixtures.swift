@@ -49,7 +49,7 @@ enum DSLFixtures {
     Voice("1") {
       Measure { Note(.c); Rest(); Note(.e) }
       Measure { Rest(.half); Note(.g).eighth; Rest(.eighth) }
-      Measure { Rest(measures: 2) }
+      Measure { Rest(2) }
       Measure { Note(.c, octave: 5).half; Rest(.quarter) }
     }
   }
@@ -74,7 +74,7 @@ enum DSLFixtures {
   static let grace = Score {
     Title("Grace notes"); Key(.dMajor); TimeSignature(4, 4)
     Voice("1") {
-      Measure { Grace(main: Note(.d).quarter) { Note(.e).sixteenth }; Note(.f); Grace(main: Note(.a).half) { Note(.b).sixteenth; Note(.a).sixteenth } }
+      Measure { Note(.d).quarter.grace { Note(.e).sixteenth }; Note(.f); Note(.a).half.grace { Note(.b).sixteenth; Note(.a).sixteenth } }
       Measure { Note(.d, octave: 5).whole }
     }
   }
@@ -211,7 +211,7 @@ enum DSLFixtures {
 
   static let header = Score {
     ReferenceNumber(7); Title("Header fields"); Subtitle("every one"); Composer("ICM Labs")
-    Origin("Test suite"); Rhythm(.jig); DefaultNoteLength(.eighth); Tempo(116, beat: .dottedQuarter)
+    Credit(.origin, "Test suite"); Rhythm(.jig); DefaultNoteLength(.eighth); Tempo(116, beat: .dottedQuarter)
     Key(.modal(.d, .dorian)); TimeSignature(6, 8)
     Voice("1") {
       Measure { Note(.d); Note(.e); Note(.f); Note(.g); Note(.a); Note(.b) }
