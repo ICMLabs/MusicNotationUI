@@ -16,11 +16,6 @@ Playback and MIDI files only; no drawing in the reference tunes changed.
 - A chord tied through a chain of chords holds its common notes for the full length, and a tie at the end of a first ending
   no longer lengthens a note that starts the second one.
 
-### Changed
-
-- A whole-bar rest (`Rest(1)`) after a time signature change now lasts as long as the piece's first bar, as in abcjs. Write the
-  rest's length instead where the bars differ: see `Docs/KNOWN-ABCJS-ISSUES.md`.
-
 ## [0.12.0] - 2026-12-29
 
 ### Breaking

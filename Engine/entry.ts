@@ -6,6 +6,7 @@ import { parse } from './src/parser/parser.js'
 import { layout } from './src/renderer/layout.js'
 import { toSVG } from './src/renderer/svg.js'
 import { flattenAudio } from './src/audio/flatten.js'
+import { meterOf } from './src/audio/timing.js'
 import { midiFile } from './src/audio/midi-file.js'
 import { setTextMeasurer } from './src/renderer/text-measure.js'
 import { STAFF_SPACE_PX, STEP_PX } from './src/renderer/abcjs-constants.js'
@@ -23,12 +24,41 @@ const MODE = 'abcjs-strict'
 /** A tune without `Q:` plays at 120 quarter notes a minute. */
 const QUARTERS_PER_MINUTE = 120
 
+/** The rests `withBarRestsInTheirOwnMeter` replaced, by the rest as drawn: element timings are kept by event. */
+const playedAs = new WeakMap<object, object>()
+
+/**
+ * Different from abcjs on purpose: it plays every whole-bar rest (`Z`) as long as the tune's FIRST bar, so after a
+ * time signature change that voice falls out of step. Here the rest counts as many first bars as fill its own.
+ */
+function withBarRestsInTheirOwnMeter(score: any): any {
+  const length = (m: any): number => m.numerator / m.denominator
+  const first = length(meterOf(score))
+  const voices = score.voices.map((voice: any) => {
+    let bar = score.meter === null ? first : length(score.meter)
+    const measures = voice.measures.map((measure: any) => {
+      if (measure.meterChange !== null) bar = length(measure.meterChange)
+      if (bar === first) return measure
+      const events = measure.events.map((event: any) => {
+        if (event.type !== 'rest' || !(event.measureCount > 0)) return event
+        const played = { ...event, measureCount: (event.measureCount * bar) / first }
+        playedAs.set(event, played)
+        return played
+      })
+      return { ...measure, events }
+    })
+    return { ...voice, measures }
+  })
+  return { ...score, voices }
+}
+
 /**
  * The score the audio is made from: a tune without a tempo gets `Q:1/4=120`. Given to the audio calls only, so
  * nothing is drawn for it. (abcts's `defaultQpm` option is not enough: it counts in the meter's beat, and the
  * MIDI writer's x/8 tempo rule re-reads the tune's own tempo, defaulting to 180.)
  */
-function forAudio(score: any): any {
+function forAudio(written: any): any {
+  const score = withBarRestsInTheirOwnMeter(written)
   if (score.tempo && score.tempo.bpm) return score
   return { ...score, tempo: { beatUnit: { numerator: 1, denominator: 4 }, bpm: QUARTERS_PER_MINUTE, text: null } }
 }
@@ -141,7 +171,7 @@ function parsed(abc: string, o: Options) {
             if (el.type !== 'note' || el.sourceEvent === undefined) continue
             const ev = el.sourceEvent
             const range = el.sourceRange ?? ev.sourceRange
-            const ms = [...(timings.get(ev)?.milliseconds ?? [])]
+            const ms = [...(timings.get(playedAs.get(ev) ?? ev)?.milliseconds ?? [])]
             notes.push({
               x: el.x, y: top, w: (el.rodWidth ?? el.width) + (el.ledgerExtra ?? 0), h: bottom - top,
               system: systemIndex, staff: staffIndex, voice: voiceIndex,

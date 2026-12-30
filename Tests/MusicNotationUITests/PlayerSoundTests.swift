@@ -130,4 +130,14 @@ import Testing
     let parts = try Self.parts("X:1\nM:4/4\nL:1/4\nK:C\n|:f4|[K:G]f4:|\n")
     #expect(parts.first?.keys == [77, 78, 77, 78])
   }
+
+  /// A whole-bar rest fills its own bar after a time signature change (abcjs plays the first bar's length).
+  @Test func aWholeBarRestLastsItsOwnBar() throws {
+    func starts(_ rest: String) throws -> [String] {
+      try Engine.shared.events(
+        abc: "X:1\nM:4/4\nL:1/4\nK:C\nV:1\nc4|[M:3/4]\(rest)|e3|\nV:2\nC4|[M:3/4]D3|E3|\n", options: EngineOptions()
+      ).map { "\($0.pitch)@\($0.start)" }
+    }
+    #expect(try starts("Z") == starts("z3"))
+  }
 }

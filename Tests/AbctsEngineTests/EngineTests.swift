@@ -163,7 +163,7 @@ func midiNotes(_ data: Data) throws -> [[UInt8]] {
   /// The bundle is the one `ENGINE-VERSION.txt` names, with its notices beside it. After Scripts/build-engine.sh, set the new digest.
   @Test func theBundleIsTheOneItsVersionNames() throws {
     let data = try Data(contentsOf: #require(Engine.resource("abcts.min.js")))
-    #expect(SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() == "f983c55a5c901ffb8f6c5e51bb02d1260cfe79c67a1a9c9a2fb87e9d1fdb6ee2")
+    #expect(SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() == "9937e7bbb49e1ab865a98ea2ee1ae6d4175632a67d84050b242bc2b6687ad44e")
     #expect(try String(contentsOf: #require(Engine.resource("ENGINE-VERSION.txt")), encoding: .utf8).contains("b25b9d415a07d1f431ce299a5ab9cda9cc7289fb"))
     #expect(try String(contentsOf: #require(Engine.resource("NOTICE.txt")), encoding: .utf8).contains("abcjs"))
   }
