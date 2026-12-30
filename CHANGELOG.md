@@ -6,6 +6,21 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+Playback and MIDI files only; no drawing in the reference tunes changed.
+
+- A chord name plays every note it names. `add9`, `m9`, `aug`, `7#9`, `7#11`, `13#11`, `maj11`, `maj13`, `m13` and other extended
+  or altered names played a plain or wrong chord.
+- A repeat starts again in the opening key when the key changes before the repeat sign.
+- A chord tied through a chain of chords holds its common notes for the full length, and a tie at the end of a first ending
+  no longer lengthens a note that starts the second one.
+
+### Changed
+
+- A whole-bar rest (`Rest(1)`) after a time signature change now lasts as long as the piece's first bar, as in abcjs. Write the
+  rest's length instead where the bars differ: see `Docs/KNOWN-ABCJS-ISSUES.md`.
+
 ## [0.12.0] - 2026-12-29
 
 ### Breaking

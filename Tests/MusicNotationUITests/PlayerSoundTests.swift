@@ -116,4 +116,18 @@ import Testing
     for (name, peak) in peaks { #expect(peak <= 1 && peak > 0.05, "\(name) \(peak)") }
     #expect(peaks[1].1 > 0.5)
   }
+
+  /// A chord name sounds every note it names, not the plain triad.
+  @Test(arguments: [("Cadd9", [48, 52, 55, 62]), ("Cm9", [48, 51, 55, 58, 62]), ("Caug", [48, 52, 56])])
+  func aChordNameSoundsAllItsNotes(_ name: String, _ keys: [Int]) throws {
+    let parts = try Self.parts("X:1\nM:4/4\nL:1/4\nK:C\n\"\(name)\"c4|\n")
+    let chords = try #require(parts.last).keys.filter { $0 >= 48 }
+    #expect(Set(chords) == Set(keys))
+  }
+
+  /// Going back over a repeat, the opening key returns: the first F is natural both times.
+  @Test func aRepeatStartsAgainInTheOpeningKey() throws {
+    let parts = try Self.parts("X:1\nM:4/4\nL:1/4\nK:C\n|:f4|[K:G]f4:|\n")
+    #expect(parts.first?.keys == [77, 78, 77, 78])
+  }
 }
