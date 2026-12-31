@@ -6,7 +6,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 ABCTS="${1:?usage: Scripts/build-engine.sh <abcts-repo> [commit]}"
-COMMIT="${2:-587f69da}"  # the abcts commit in Sources/AbctsEngine/Resources/ENGINE-VERSION.txt
+COMMIT="${2:-b25b9d41}"  # the abcts commit in Sources/AbctsEngine/Resources/ENGINE-VERSION.txt
 OUT="$HERE/Sources/AbctsEngine/Resources"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

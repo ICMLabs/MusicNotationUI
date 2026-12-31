@@ -31,6 +31,10 @@ Links to abcjs issues are from a search on 2026-12-14.
 - **Workaround:** a tuplet with fewer or more notes than its number is timed right, so up to a quadruplet write both numbers
   doubled: `Tuplet(6, inTimeOf: 4)` for `Tuplet(3, inTimeOf: 2)`. It is drawn with a 6. No number may be above 9.
 
+### A whole-bar rest after a time signature change is right here, not in abcjs
+- abcjs plays `Rest(1)` as long as the piece's *first* bar, so after a change from 4/4 to 3/4 that voice falls a beat behind.
+  This package differs on purpose: the rest fills its own bar.
+
 ### Rolls, grace notes, arpeggios and chord symbols play the abcjs way
 - **What you hear:** `.roll()` plays the note three times; a grace note takes half of its main note; the notes of an
   `.arpeggio()` chord sound together; chord symbols are voiced as abcjs voices them.
