@@ -3,7 +3,7 @@
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FICMLabs%2FMusicNotationUI%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/ICMLabs/MusicNotationUI)
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2FICMLabs%2FMusicNotationUI%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/ICMLabs/MusicNotationUI)
 
-Write music in Swift, and show it, play it and export it in SwiftUI.
+Create music notation programmatically in Swift, then show it, play it and export it in SwiftUI.
 
 <table>
 <tr><th>Swift</th><th>Notation</th></tr>

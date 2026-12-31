@@ -1,6 +1,6 @@
 # ``MusicNotationUI``
 
-Write music in Swift, then show it, play it and export it in SwiftUI on macOS and iPadOS.
+Create music notation programmatically in Swift, then show it, play it and export it in SwiftUI on macOS and iPadOS.
 
 ## Overview
 
