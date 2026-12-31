@@ -6,6 +6,8 @@ All notable changes to MusicNotationUI are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-31
+
 ### Fixed
 
 Playback and MIDI files only; no drawing in the reference tunes changed.
